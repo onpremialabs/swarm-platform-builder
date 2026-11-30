@@ -50,6 +50,7 @@ EXPIRING = {
     "publication_gate_reports": "RETENTION_GATE_REPORTS_DAYS",
     "citation_links": "RETENTION_CITATION_LINKS_DAYS",
     "context_conversations": "RETENTION_CONTEXT_CONVERSATIONS_DAYS",
+    "agent_plans": "RETENTION_AGENT_PLANS_DAYS",
     "flow_checkpoints": "RETENTION_CHECKPOINTS_DAYS",
     "notifications": "RETENTION_NOTIFICATIONS_DAYS",
     "orphan_assets": "RETENTION_ORPHAN_ASSETS_DAYS",

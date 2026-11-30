@@ -40,6 +40,7 @@ explícita de su propietario, no por un proceso automático.
 | `citation_links` | mapa cita→fragmento por versión del texto (SPEC-035): frase citada, documento, página, extracto y huella, estado y confirmación manual (quién y cuándo) | Referencia (usuario que confirma) | **90 días**, solo de artículos no publicados | `RETENTION_CITATION_LINKS_DAYS` |
 | `search_logs` | registro de búsqueda bibliográfica (SPEC-034): cadena de búsqueda, bases, filtros, recuentos y fecha de corte | Posible (la cadena la escribe el autor) | **365 días**, salvo las de artículos publicados | `RETENTION_SEARCH_LOGS_DAYS` |
 | `context_conversations` | diálogo del agente conversacional de contexto (SPEC-043): cada turno con rol, texto libre de la persona, modelo y fecha, y el contexto estructurado validado | Posible (texto libre de la persona) | **30 días** desde el último turno | `RETENTION_CONTEXT_CONVERSATIONS_DAYS` |
+| `agent_plans` | plan de agentes de un artículo (SPEC-043): propuesta, resumen del contexto **sin datos personales**, modelo, resultado de cada regla de validación, preguntas, cada edición (diff, quién y cuándo) y quién aprobó y cuándo | Referencia (usuarios que editan y aprueban) | **90 días**, solo de artículos no publicados | `RETENTION_AGENT_PLANS_DAYS` |
 | `flow_checkpoints` | estado intermedio para reanudar un pipeline | Posible | **30 días** | `RETENTION_CHECKPOINTS_DAYS` |
 | `notifications` (leídas) | avisos en la aplicación | Referencia | **90 días** | `RETENTION_NOTIFICATIONS_DAYS` |
 | Figuras huérfanas | imágenes que ningún artículo referencia | Posible | **30 días** | `RETENTION_ORPHAN_ASSETS_DAYS` |
@@ -79,6 +80,13 @@ Por qué esas ventanas:
   (`planner.context_ttl_minutes` en `template.yaml`, 60 por defecto), que solo cierra un
   diálogo abierto sin respuesta; los mensajes no salen hacia ningún servicio que no sea el
   proveedor de LLM configurado.
+- **`agent_plans`, 90 días y solo si el artículo no está publicado** (SPEC-043/T31.4).
+  Es la traza de por qué un plan se propuso, se editó y se aprobó, y de quién lo hizo, así
+  que no caduca mientras exista un artículo `published`; los de borradores caducan a la par
+  que las ejecuciones. No guarda el diálogo de contexto (eso es `context_conversations`):
+  solo un resumen estructurado —enfoque, palabras clave, formato y las *preguntas* hechas,
+  nunca las respuestas literales— con correos y teléfonos enmascarados. Se borra en cascada
+  con el artículo; las referencias a usuarios pasan a nulo si la persona se borra.
 - **`citation_links`, 90 días y solo si el artículo no está publicado**
   (SPEC-035/T23.2). Es la evidencia de qué fragmento respalda cada cita de cada
   versión del texto, así que no caduca mientras exista un artículo `published` que
@@ -175,6 +183,7 @@ retention:
   gate_reports_days: 90
   citation_links_days: 90
   context_conversations_days: 30
+  agent_plans_days: 90
   search_logs_days: 365
   checkpoints_days: 30
   notifications_days: 90

@@ -74,6 +74,7 @@ from app.models.citation_link import (
     CitationLinkModel,
     CitationLinkResponse,
 )
+from app.models.agent_plan import AgentPlanModel, PLAN_STATUSES
 from app.models.context_conversation import (
     ContextConversationModel,
 )
@@ -154,6 +155,8 @@ __all__ = [
     "SearchLogModel",
     "CitationLinkModel",
     "ContextConversationModel",
+    "AgentPlanModel",
+    "PLAN_STATUSES",
     "CitationLinkResponse",
     "CITATION_STATUSES",
     "SourceDB",
