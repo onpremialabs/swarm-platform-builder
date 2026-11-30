@@ -27,11 +27,14 @@ class AgentRunModel(Base):
 
 class AgentRunRequest(BaseModel):
     """Request for running the agent pipeline."""
-    flow_sequence: list[str] = Field(..., min_length=1)
+    flow_sequence: list[str] = Field(default_factory=list)
     agent_settings: dict[str, dict] = Field(default={})
     keywords: list[str] = Field(default=[])
     context_description: str = Field(default="")
     article_outline: str = Field(default="")
+    # SPEC-043 / T31.5: ejecutar el plan aprobado. Con `plan_id` la secuencia sale del plan
+    # y `flow_sequence` (si llega) se ignora; sin él, el comportamiento de siempre.
+    plan_id: UUID | None = None
 
 
 class AgentRunDetailResponse(BaseModel):

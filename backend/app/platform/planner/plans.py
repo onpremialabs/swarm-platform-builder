@@ -314,6 +314,7 @@ def plan_as_dict(p: AgentPlanModel) -> Dict[str, Any]:
         "approved_by": str(p.approved_by) if p.approved_by else None, "approved_at": iso(p.approved_at),
         "superseded_by": str(p.superseded_by) if p.superseded_by else None,
         "superseded_at": iso(p.superseded_at),
+        "launches": p.launches or [],
         "ready_to_launch": bool((p.validation or {}).get("ready_to_launch")) and p.status == PROPOSED,
     }
 
@@ -355,5 +356,14 @@ def trace_steps(plans: Sequence[AgentPlanModel]) -> List[Dict[str, Any]]:
             pasos.append({
                 "agent_name": TRACE_AGENT, "step": "approval", "plan_id": str(p.id),
                 "at": p.approved_at.isoformat(), "by": str(p.approved_by) if p.approved_by else None,
+            })
+        for e in (p.launches or []):
+            pasos.append({
+                "agent_name": TRACE_AGENT, "step": "launch", "plan_id": str(p.id),
+                "at": e["at"], "by": e.get("by"), "outcome": e.get("outcome"),
+                "resume": e.get("resume"), "output": {"sequence": e.get("sequence"),
+                                                      "models": e.get("models")},
+                "ignored_client_sequence": e.get("ignored_client_sequence"),
+                "decision": {"reasons": e.get("reasons", [])},
             })
     return sorted(pasos, key=lambda s: s["at"])

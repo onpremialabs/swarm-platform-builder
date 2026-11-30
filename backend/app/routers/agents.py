@@ -7,7 +7,7 @@ import uuid
 import yaml
 from uuid import UUID
 from pathlib import Path
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 
 # Slugs that are always protected and cannot be deleted
 _PROTECTED_SLUGS: frozenset[str] = frozenset({
@@ -20,7 +20,7 @@ _PROTECTED_SLUGS: frozenset[str] = frozenset({
 
 import httpx
 
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Request, UploadFile, File, Form
+from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Request, UploadFile, File, Form, Header
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -947,12 +947,60 @@ async def delete_rag_document(
     return {"status": "deleted", "doc_id": doc_id}
 
 
+async def _resolver_plan_a_lanzar(session, article, project, req, token_data, resume, x_project_id):
+    """Plan aprobado a ejecutar y avisos del lanzamiento (SPEC-043 / T31.5, AC7).
+
+    Fija `req.flow_sequence` a la del plan: lo que mande el cliente se ignora con aviso en el
+    log y en la traza del plan. Al **lanzar** (no al reanudar, que continúa algo ya autorizado)
+    revalida el plan contra el catálogo actual y vuelve a comprobar el RAG: la aprobación pudo
+    ser de hace días. Si ya no se cumple, 409 con el motivo por regla.
+    """
+    from app.platform.planner import launch as plan_launch, plans, validate_plan
+
+    if not x_project_id or x_project_id != str(project.project_id):
+        # El plan se resuelve en el proyecto de la cabecera, que debe ser el del artículo.
+        raise HTTPException(status_code=404, detail="Plan not found")
+    fila = await plans.get_plan(session, article.id, req.plan_id)
+    if fila is not None and fila.project_id != project.project_id:
+        fila = None
+    try:
+        fila = plan_launch.require_approved(fila)
+    except plans.PlanError as exc:
+        raise HTTPException(status_code=exc.status, detail=str(exc))
+
+    secuencia = plan_launch.plan_sequence(fila)
+    modelos = plan_launch.plan_models(fila)
+    usuario_id = UUID(token_data["user_id"])
+    nota = plan_launch.ignored_sequence_note(fila.id, req.flow_sequence, secuencia)
+    ignorada = list(req.flow_sequence) if nota else None
+    if nota:
+        logger.warning("Artículo %s: %s", article.id, nota)
+
+    if not resume:
+        catalogo, rag = await _catalogo_y_rag(session, project, secuencia)
+        validacion = validate_plan(secuencia, catalogo, bool((article.body or "").strip()))
+        motivos = plan_launch.denial_reasons(validacion, rag)
+        if motivos:
+            await plan_launch.record_launch(
+                session, fila, by=usuario_id, outcome="denied", resume=resume, sequence=secuencia,
+                models=modelos, ignored=ignorada, reasons=motivos)
+            raise HTTPException(status_code=409, detail={
+                "message": "El plan aprobado ya no se puede lanzar",
+                "plan_id": str(fila.id), "reasons": motivos})
+    await plan_launch.record_launch(
+        session, fila, by=usuario_id, outcome="launched", resume=resume, sequence=secuencia,
+        models=modelos, ignored=ignorada)
+    req.flow_sequence = secuencia
+    return fila, ([nota] if nota else [])
+
+
 @router.post("/{article_id}/run")
 async def run_agent_pipeline(
     article_id: UUID,
     req: AgentRunRequest,
     background_tasks: BackgroundTasks,
     resume: bool = False,
+    x_project_id: Optional[str] = Header(default=None, alias="X-Project-Id"),
     token_data=Depends(require_redactor),
     session: AsyncSession = Depends(get_session)
 ):
@@ -962,6 +1010,9 @@ async def run_agent_pipeline(
 
     When ``resume`` is true, the run continues from the last persisted checkpoint
     (the agent that previously failed) instead of restarting from the first agent.
+
+    With ``plan_id`` (SPEC-043 / T31.5) the sequence is the one of the **approved** plan,
+    not the client's; the run is uninterrupted (no human pause) until the Publicador.
     """
     # Verify article exists and belongs to the authenticated author
     stmt = select(ArticleModel).where(ArticleModel.id == article_id)
@@ -985,6 +1036,14 @@ async def run_agent_pipeline(
     usuario = await usuario_actual(session, token_data)
     project = await load_project_context(session, usuario, article.project_id)
 
+    plan_row = None
+    launch_notes: list[str] = []
+    if req.plan_id is not None:
+        plan_row, launch_notes = await _resolver_plan_a_lanzar(
+            session, article, project, req, token_data, resume, x_project_id)
+    elif not req.flow_sequence:
+        raise HTTPException(status_code=422, detail="Indica flow_sequence o un plan_id")
+
     # Reejecutar saca el artículo de «requiere revisión humana» (SPEC-032/AC7): es la
     # decisión de la persona. Los comentarios del revisor se conservan visibles y el
     # contador de vueltas arranca de cero porque el estado inicial lo reinicia. Una
@@ -994,8 +1053,9 @@ async def run_agent_pipeline(
         session.add(article)
         await session.commit()
 
-    # Una reanudación continúa una ejecución que ya pasó la validación al empezar.
-    if not resume:
+    # Una reanudación continúa una ejecución que ya pasó la validación al empezar. Con plan,
+    # `_resolver_plan_a_lanzar` ya validó la secuencia contra el catálogo (y el RAG).
+    if not resume and plan_row is None:
         issues = validate_sequence(
             req.flow_sequence,
             alejandria.package().flow_rules,
@@ -1033,6 +1093,11 @@ async def run_agent_pipeline(
     # Load stored agent profiles and merge into agent_settings as fallback.
     # This ensures persisted values (e.g. target_word_count, output_language)
     # are used even when the frontend doesn't forward them explicitly.
+    if plan_row is not None:
+        # Antes de rellenar con los perfiles: el modelo del plan es un ajuste de la ejecución
+        # (primer escalón de la cascada de `resolve_agent_model`), el perfil solo rellena lo que falta.
+        from app.platform.planner import launch as plan_launch
+        plan_launch.apply_plan_models(req.agent_settings, plan_launch.plan_models(plan_row))
     agent_slugs = list(req.flow_sequence)
     # `slug` no es único entre proyectos: dos proyectos creados desde la misma
     # plantilla tienen ambos un `investigador`. Sin el filtro por proyecto, esta
@@ -1106,10 +1171,16 @@ async def run_agent_pipeline(
         initial_draft_text=article.body or "",
         article_outline=req.article_outline,
         resume=resume,
+        plan_id=plan_row.id if plan_row is not None else None,
+        launch_notes=launch_notes,
     )
 
     action = "resumed" if resume else "started"
-    return {"status": "accepted", "message": f"Agent execution pipeline {action}", "resumed": resume}
+    resp = {"status": "accepted", "message": f"Agent execution pipeline {action}", "resumed": resume}
+    if plan_row is not None:
+        resp["plan_id"] = str(plan_row.id)
+        resp["flow_sequence"] = list(req.flow_sequence)
+    return resp
 
 
 @router.delete("/{article_id}/run", status_code=200)
