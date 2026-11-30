@@ -31,6 +31,9 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 from app.platform.flow_validation import ERROR
 from app.platform.llm import call_llm, resolve_agent_model, resolve_agent_temperature
 from app.platform.planner.catalog import Catalog
+from app.platform.planner.recommend import (
+    AgentRecommendation, InstalledModel, recommend_models,
+)
 from app.platform.planner.validate import PlanIssue, PlanValidation, validate_plan
 
 logger = logging.getLogger(__name__)
@@ -81,6 +84,8 @@ class PlanProposal:
     model: str
     attempts: int
     validation: PlanValidation
+    #: modelo recomendado por agente (T31.6, AC11); vacío si no se pasaron modelos instalados.
+    recommendations: Tuple[AgentRecommendation, ...] = ()
 
     @property
     def sequence(self) -> Tuple[str, ...]:
@@ -94,6 +99,7 @@ class PlanProposal:
             "attempts": self.attempts,
             "valid": True,
             "issues": [i.as_dict() for i in self.validation.issues],
+            "model_recommendations": [r.as_dict() for r in self.recommendations],
         }
 
 
@@ -210,6 +216,8 @@ async def propose_plan(
     context_hint: Optional[str] = None,
     agent_settings: Optional[dict] = None,
     timeout: float = 60.0,
+    installed_models: Optional[Sequence[InstalledModel]] = None,
+    review_pairs: Sequence[Tuple[str, str]] = (),
 ) -> PlanProposal:
     """Propone un plan válido para `article` o lanza `PlanProposalError`.
 
@@ -240,7 +248,10 @@ async def propose_plan(
         if pasos is not None:
             validacion = validate_plan([s.agent for s in pasos], catalog, existente)
             if validacion.valid:
-                return PlanProposal(pasos, rationale, modelo, intento, validacion)
+                recs = (recommend_models(
+                    [s.agent for s in pasos], catalog, installed_models, review_pairs=review_pairs,
+                ) if installed_models is not None else ())
+                return PlanProposal(pasos, rationale, modelo, intento, validacion, recs)
             problemas = list(validacion.blocking)
 
     detalle = "; ".join(f"[{i.code}] {i.message}" for i in problemas)
