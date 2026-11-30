@@ -1227,6 +1227,196 @@ async def context_turn(
     return respuesta.as_dict()
 
 
+# ── Plan de agentes (SPEC-043 / T31.4, AC10, AC15) ──────────────────────────
+
+class PlanRequestDTO(BaseModel):
+    #: Contexto estructurado ya validado; sin él se usa el de la última conversación `ready`.
+    context: dict | None = None
+    #: Respuestas a las preguntas del planificador: pregunta -> respuesta.
+    answers: dict[str, str] | None = None
+    #: Fuerza «el artículo ya tiene cuerpo»; por defecto se deduce de `article.body`.
+    existing_output: bool | None = None
+
+
+class PlanAgentDTO(BaseModel):
+    agent: str
+    reason: str | None = None
+    model: str | None = None
+
+
+class PlanEditDTO(BaseModel):
+    #: La lista completa y ordenada del plan editado: quitar, reordenar o añadir agentes del
+    #: catálogo y fijar el modelo de cada uno.
+    agents: list[PlanAgentDTO]
+
+
+async def _articulo_del_plan(article_id, session, project, token_data):
+    """Artículo del proyecto activo, de la persona autora o de una administradora (rol explícito)."""
+    article = (await session.execute(
+        select(ArticleModel).where(ArticleModel.id == article_id))).scalars().first()
+    if not article:
+        raise HTTPException(status_code=404, detail="Article not found")
+    if article.project_id is None or article.project_id != project.project_id:
+        raise HTTPException(status_code=404, detail="Article not found")
+    if str(article.author_id) != token_data["user_id"] and token_data.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Forbidden: You do not own this article")
+    return article
+
+
+async def _catalogo_y_rag(session, project, plan_agents):
+    """Catálogo del proyecto y comprobación de RAG para `plan_agents` (sin LLM)."""
+    from app.platform.planner import build_catalog, check_rag_readiness
+
+    paquete = alejandria.package()
+    catalogo = build_catalog(paquete)
+    investigan = [a.name for a in catalogo.agents
+                  if "rag_results" in a.capabilities and a.name not in catalogo.writer_agents]
+    ready = await check_rag_readiness(
+        session, project.project_id, plan_agents, research_agents=investigan,
+        min_sources=paquete.research.min_sources,
+        min_substantive_fragments=paquete.research.min_substantive_fragments,
+    )
+    return catalogo, ready
+
+
+@router.post("/{article_id}/plan", status_code=201)
+async def propose_article_plan(
+    article_id: UUID,
+    req: PlanRequestDTO,
+    token_data=Depends(require_redactor),
+    session: AsyncSession = Depends(get_session),
+    project: ProjectContext = Depends(get_project_context),
+):
+    """Propone y persiste el plan de agentes del artículo; **no ejecuta nada** (AC1, AC10).
+
+    Une el contexto (el del cuerpo o el de la última conversación `ready`) y las respuestas,
+    llama al planificador (falla cerrado, AC12), valida el plan contra las `flow_rules` y
+    comprueba el RAG. El plan anterior del artículo pasa a `superseded`.
+    """
+    from app.platform.planner import PlanProposalError, build_catalog, context_service, plans, propose_plan
+
+    article = await _articulo_del_plan(article_id, session, project, token_data)
+    contexto = req.context
+    if contexto is None:
+        conv = await context_service.latest_conversation(session, article_id)
+        if conv is not None and conv.status != "ready":
+            raise HTTPException(
+                status_code=409,
+                detail="La conversación de contexto no está cerrada; termínala o envía 'context'")
+        contexto = conv.context if conv is not None else None
+    existente = req.existing_output if req.existing_output is not None else bool((article.body or "").strip())
+    ctx = contexto or {}
+    foco = plans.texto_cita(ctx.get("focus"))
+    claves = [plans.texto_cita(k) for k in (ctx.get("keywords") or [])]
+    try:
+        propuesta = await propose_plan(
+            build_catalog(alejandria.package()),
+            {"title": article.title, "focus": foco, "keywords": claves, "existing_output": existente},
+            context_hint=plans.context_hint(contexto, req.answers),
+        )
+    except PlanProposalError as exc:
+        caido = any(i.code == "llm_unavailable" for i in exc.issues)
+        raise HTTPException(status_code=503 if caido else 422, detail=exc.as_dict())
+    _, rag = await _catalogo_y_rag(session, project, propuesta.sequence)
+    fila = await plans.create_plan(
+        session, article_id=article_id, project_id=project.project_id,
+        user_id=UUID(token_data["user_id"]), proposal=propuesta, context=contexto,
+        answers=req.answers, readiness=rag,
+    )
+    return plans.plan_as_dict(fila)
+
+
+@router.put("/{article_id}/plan/{plan_id}")
+async def edit_article_plan(
+    article_id: UUID,
+    plan_id: UUID,
+    req: PlanEditDTO,
+    token_data=Depends(require_redactor),
+    session: AsyncSession = Depends(get_session),
+    project: ProjectContext = Depends(get_project_context),
+):
+    """Edita el plan (quitar, reordenar, añadir agentes del catálogo, cambiar modelo) y lo
+    **revalida entero**. Devuelve la versión nueva; la anterior queda `superseded` con el diff,
+    quién y cuándo (AC10). Un plan inválido se guarda como tal (con sus motivos) y no se aprueba."""
+    from app.platform.planner import plans
+
+    article = await _articulo_del_plan(article_id, session, project, token_data)
+    plan = await plans.get_plan(session, article_id, plan_id)
+    if plan is None:
+        raise HTTPException(status_code=404, detail="Plan not found")
+    nombres = [a.agent for a in req.agents]
+    catalogo, rag = await _catalogo_y_rag(session, project, nombres)
+    try:
+        nuevo = await plans.edit_plan(
+            session, plan=plan, user_id=UUID(token_data["user_id"]),
+            agents=[a.model_dump(exclude_unset=True) for a in req.agents], catalog=catalogo,
+            existing_output=bool((article.body or "").strip()), readiness=rag,
+        )
+    except plans.PlanError as exc:
+        raise HTTPException(status_code=exc.status, detail=str(exc))
+    return plans.plan_as_dict(nuevo)
+
+
+@router.post("/{article_id}/plan/{plan_id}/approve")
+async def approve_article_plan(
+    article_id: UUID,
+    plan_id: UUID,
+    token_data=Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+    project: ProjectContext = Depends(get_project_context),
+):
+    """Aprueba el plan: solo la persona autora del artículo o una administradora con el rol
+    explícito; el resto recibe 403 (AC15). Guarda quién y cuándo. No aprueba la publicación."""
+    from app.platform.planner import plans
+
+    await _articulo_del_plan(article_id, session, project, token_data)
+    plan = await plans.get_plan(session, article_id, plan_id)
+    if plan is None:
+        raise HTTPException(status_code=404, detail="Plan not found")
+    try:
+        aprobado = await plans.approve_plan(session, plan=plan, user_id=UUID(token_data["user_id"]))
+    except plans.PlanError as exc:
+        raise HTTPException(status_code=exc.status, detail=str(exc))
+    return plans.plan_as_dict(aprobado)
+
+
+@router.get("/{article_id}/plan/explain")
+async def explain_article_plan(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+    project: ProjectContext = Depends(get_project_context),
+):
+    """Traza de explicabilidad del plan (T9.1, AC10): propuesta, ediciones y aprobación, en
+    orden, más todas las versiones. Es la lectura de `/explain` para el paso de plan."""
+    from app.platform.planner import plans
+
+    article = await _articulo_del_plan(article_id, session, project, token_data)
+    versiones = await plans.list_plans(session, article_id)
+    return {
+        "article_id": str(article_id), "title": article.title, "available": bool(versiones),
+        "steps": plans.trace_steps(versiones),
+        "plans": [plans.plan_as_dict(p) for p in versiones],
+    }
+
+
+@router.get("/{article_id}/plan")
+async def get_article_plan(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+    project: ProjectContext = Depends(get_project_context),
+):
+    """El plan vigente del artículo (el último), o 404 si no hay."""
+    from app.platform.planner import plans
+
+    await _articulo_del_plan(article_id, session, project, token_data)
+    plan = await plans.latest_plan(session, article_id)
+    if plan is None:
+        raise HTTPException(status_code=404, detail="Plan not found")
+    return plans.plan_as_dict(plan)
+
+
 @router.post("/{article_id}/decision", status_code=200)
 async def submit_pipeline_decision(
     article_id: UUID,

@@ -55,6 +55,8 @@ class Settings(BaseModel):
     RETENTION_CITATION_LINKS_DAYS: int = 90
     #: Conversaciones del agente de contexto (SPEC-043/T31.9): texto libre de la persona.
     RETENTION_CONTEXT_CONVERSATIONS_DAYS: int = 30
+    #: Planes de agentes (SPEC-043/T31.4): solo los de artículos no publicados.
+    RETENTION_AGENT_PLANS_DAYS: int = 90
     RETENTION_CHECKPOINTS_DAYS: int = 30
     RETENTION_NOTIFICATIONS_DAYS: int = 90
     RETENTION_ORPHAN_ASSETS_DAYS: int = 30
@@ -297,6 +299,7 @@ def _build_settings() -> Settings:
         "RETENTION_SEARCH_LOGS_DAYS": retention.get("search_logs_days", 365),
         "RETENTION_CITATION_LINKS_DAYS": retention.get("citation_links_days", 90),
         "RETENTION_CONTEXT_CONVERSATIONS_DAYS": retention.get("context_conversations_days", 30),
+        "RETENTION_AGENT_PLANS_DAYS": retention.get("agent_plans_days", 90),
         "RETENTION_CHECKPOINTS_DAYS": retention.get("checkpoints_days", 30),
         "RETENTION_NOTIFICATIONS_DAYS": retention.get("notifications_days", 90),
         "RETENTION_ORPHAN_ASSETS_DAYS": retention.get("orphan_assets_days", 30),

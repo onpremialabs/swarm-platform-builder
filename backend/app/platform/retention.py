@@ -45,6 +45,7 @@ from app.models.enums import ArticleStatus
 from app.models.publication_gate_report import PublicationGateReportModel
 from app.models.search_log import SearchLogModel
 from app.models.citation_link import CitationLinkModel
+from app.models.agent_plan import AgentPlanModel
 from app.models.context_conversation import ContextConversationModel
 
 logger = logging.getLogger(__name__)
@@ -174,6 +175,13 @@ async def purge(session: AsyncSession, *, apply: bool = False) -> PurgeResult:
         # inactividad. El contexto que valida ya vive en el plan, no aquí.
         ("context_conversations", ContextConversationModel, ContextConversationModel.updated_at,
          settings.RETENTION_CONTEXT_CONVERSATIONS_DAYS, None),
+        # Planes de agentes (SPEC-043/T31.4): quién aprobó qué plan es evidencia de un artículo
+        # publicado; los de borradores caducan a la par que las ejecuciones.
+        ("agent_plans", AgentPlanModel, AgentPlanModel.created_at,
+         settings.RETENTION_AGENT_PLANS_DAYS,
+         AgentPlanModel.article_id.notin_(
+             select(ArticleModel.id).where(ArticleModel.status == ArticleStatus.PUBLISHED)
+         )),
         ("flow_checkpoints", FlowCheckpointModel, FlowCheckpointModel.created_at,
          settings.RETENTION_CHECKPOINTS_DAYS, None),
         # Informes de la compuerta (SPEC-032/AC16): se conservan mientras el artículo
