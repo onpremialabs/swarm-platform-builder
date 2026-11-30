@@ -3,9 +3,9 @@ import { AGENT_CATALOG, agentMeta } from '../catalog';
 import Modal from '../../../platform/components/ui/Modal';
 import { EmptyState, ErrorState, LoadingState } from '../../../platform/components/ui/states';
 import ExplainPanel from '../../../platform/components/explain/ExplainPanel';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
-import { ArrowLeft, CheckCircle, XCircle, UserPlus, Clock, AlertCircle, Pencil, Save, X, GitBranch, FileText, Plus, Trash2, Palette } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, UserPlus, Clock, AlertCircle, Pencil, Save, X, GitBranch, FileText, Plus, Trash2, Palette, ListChecks } from 'lucide-react';
 import { useArticleStore } from '../store/articleStore';
 import { useAuthStore } from '../../../platform/store/authStore';
 import { agentsApi } from '../../../platform/api/agents';
@@ -590,6 +590,9 @@ export default function ArticleDetailPage() {
               >
                 <Palette size={13} /> {t('detail.designPaper')}
               </button>
+              {isAuthor && (<Link className="btn btn-ghost btn-sm w-full" to={`/dashboard/articles/${article.id}/plan`}>
+                <ListChecks size={13} /> {t('detail.writingPlan')}
+              </Link>)}
               <button
                 className="btn btn-ghost btn-sm w-full"
                 onClick={handleOpenPipelineModal}
