@@ -7,8 +7,8 @@
 - **ADR relacionado:** ninguno por ahora (si se añade un motor TeX al despliegue, hace falta un ADR; ver §9 Q2)
 - **Severidad:** 🟠 (el Formateador puede perder contenido y el pipeline sigue) / 🟡 (exportación)
 
-> **Estado de autoría:** Draft. Hay `[NEEDS CLARIFICATION]` abiertos (§9) que conviene
-> cerrar con `/speckit-clarify SPEC-044` antes de pasar a Ready.
+> **Estado de autoría:** Draft. Aclarada el 2026-11-30 con `/speckit-clarify` (ver
+> Clarifications): sin `[NEEDS CLARIFICATION]` abiertos; Q2 queda diferida a la segunda entrega.
 > Se apoya en [SPEC-032](SPEC-032-publication-gate-framework.md) (compuerta de
 > publicación y referencias deterministas), [SPEC-036](SPEC-036-scientific-review-by-criteria.md)
 > (revisión) y [SPEC-043](SPEC-043-agent-planner.md) (la observación del 2026-11-26 que
@@ -21,6 +21,24 @@
 > 2. Se pidió poder generar el artículo con un formato de salida tipo paper de revista
 >    (documento LaTeX tipografiado, con título, resumen, índice, tablas, citas
 >    numeradas y bibliografía), configurable (parte B).
+
+## Clarifications
+
+### Session 2026-11-30
+
+- Q: En la primera entrega de la exportación (parte B), ¿basta con `.tex` y `.bib` editables o el
+  PDF es imprescindible desde el principio? → A: Solo `.tex` y `.bib`. El PDF compilado queda para
+  una **segunda entrega**; hasta entonces `pdf` no es un formato disponible en `output.formats`.
+  Q2 (motor TeX) se difiere a esa segunda entrega, que es cuando hará falta el ADR.
+- Q: Además de la plantilla genérica, ¿qué plantilla LaTeX concreta trae la primera entrega? →
+  A: Solo la genérica (estilo arXiv). `generic` es la única plantilla válida en `output.template`
+  hasta que se añadan otras; cualquier otro valor falla al cargar el proyecto.
+- Q: Para un texto sin marcadores `[F#]`, ¿qué hace el Formateador con sus citas? → A: Respaldo con
+  LLM verificado: el modelo reescribe las citas por trozos y su salida solo se acepta si conserva
+  el texto (AC2); si no, se deja el original. Es lo implementado en la PR #694.
+- Q: ¿Se entrega la parte A (corrección del Formateador) por separado y antes de la parte B? →
+  A: Sí. La parte A (T32.1–T32.3, AC1–AC7) se entregó aparte en la PR #694, a petición del
+  2026-11-30; la parte B (T32.4, T32.5, T32.7 y, después, T32.6) sigue en esta spec.
 
 ## 1. Problema
 
@@ -60,7 +78,7 @@
   `[F#]`; el LLM, si se conserva como respaldo, no puede reducir el texto;
   (c) un renderizador **determinista y sin LLM** que emita `.tex` y `.bib` del artículo
   publicado, con una plantilla configurable;
-  (d) compilación opcional a PDF, en sandbox y sin red;
+  (d) en una **segunda entrega**, compilación opcional a PDF, en sandbox y sin red;
   (e) la configuración de salida se declara en `template.yaml` y se valida al cargar el
   proyecto, como el resto de la plantilla.
 - **No-objetivos:**
@@ -83,7 +101,9 @@
   cabecera (aunque mida más del 50 % del original) *When* el Formateador la valida *Then*
   **la descarta**, conserva el cuerpo original con las citas convertidas por el camino
   determinista, y deja un aviso en el log del pipeline y en la traza de explicabilidad. La
-  regla de longitud del 50 % deja de ser el criterio de aceptación.
+  regla de longitud del 50 % deja de ser el criterio de aceptación. El modelo solo interviene
+  para un texto sin marcadores `[F#]`, por trozos que caben en su ventana y siempre tras este
+  verificador.
 - [ ] **AC3** — *Given* un borrador con marcadores `[F#]` *When* se aplica un estilo
   (`apa`, `ieee`, `vancouver`, `chicago`, `nature`, `acl`) *Then* las citas se convierten
   **sin llamar al LLM**, resolviendo cada `[F#]` contra las fuentes del estado, y el
@@ -122,8 +142,9 @@
   SPEC-032 AC2).
 - [ ] **AC12** — *Given* un bloque `output:` en `template.yaml` *When* se carga el proyecto
   *Then* se valida (formatos y plantilla conocidos) y un valor desconocido **falla al
-  cargar**, no al exportar.
-- [ ] **AC13** — *Given* `output.formats` con `pdf` y un motor TeX disponible *When* se
+  cargar**, no al exportar. En la primera entrega `pdf` está reservado y también falla al
+  cargar, con un mensaje que dice que aún no está disponible.
+- [ ] **AC13** *(segunda entrega)* — *Given* `output.formats` con `pdf` y un motor TeX disponible *When* se
   compila *Then* corre en un sandbox **sin `shell-escape`, sin red y con límite de
   tiempo**; si falla o excede el límite, el `.tex` sigue disponible, el fallo se informa
   con su motivo y **no se marca el PDF como generado**.
@@ -131,7 +152,7 @@
   tablas LaTeX con el mismo contenido de celdas; una imagen solo se incluye si ya está
   almacenada y **nunca se descarga ninguna desde la red**.
 - [ ] **AC15** — *Given* un artículo publicado *When* la persona abre su ficha *Then* ve las
-  descargas disponibles según el proyecto (`.tex`, `.bib`, `.pdf`), con las cadenas por
+  descargas disponibles según el proyecto (`.tex` y `.bib`; el `.pdf` en la segunda entrega), con las cadenas por
   i18n (es/en), y los dos builds de Vite pasan.
 
 ## 4. Diseño propuesto
@@ -165,7 +186,7 @@
   ```yaml
   output:
     formats: [html, latex]      # html | latex | pdf
-    template: generic           # plantilla LaTeX (la primera entrega: generic)
+    template: generic           # plantilla LaTeX; `generic` es la única de la primera entrega
   ```
 - **Plantilla `generic`:** título, autores y afiliaciones, resumen, índice, secciones
   numeradas, tablas y bibliografía con `natbib` o `biblatex`. Más plantillas, después.
@@ -253,12 +274,12 @@ tasks:
     depends_on: []
     acceptance: [AC12]
   - id: T32.6
-    title: "Compilación opcional a PDF en sandbox, sin shell-escape ni red, con límite de tiempo"
+    title: "[Segunda entrega] Compilación opcional a PDF en sandbox, sin shell-escape ni red, con límite de tiempo (requiere ADR del motor TeX)"
     sev: medium
     depends_on: [T32.4]
     acceptance: [AC13]
   - id: T32.7
-    title: "Descargas .tex/.bib/.pdf en la ficha del artículo (es/en) y endpoints de exportación"
+    title: "Descargas .tex/.bib en la ficha del artículo (es/en) y endpoints de exportación"
     sev: low
     depends_on: [T32.4, T32.5]
     acceptance: [AC8, AC15]
@@ -266,16 +287,15 @@ tasks:
 
 ## 9. Preguntas abiertas
 
-- **Q1 — Alcance de la entrega.** `[NEEDS CLARIFICATION]` ¿Se publica la parte A (corrección
-  del Formateador) por separado y antes de la parte B? Se propone que sí, porque corrige un
-  fallo que ya ocurre.
-- **Q2 — Motor TeX.** `[NEEDS CLARIFICATION]` ¿Qué motor se usa para el PDF (por ejemplo
-  `tectonic` o TeX Live) y se instala en la imagen del backend o en un contenedor aparte?
-  Cualquiera de las dos opciones pide un ADR.
-- **Q3 — Plantillas.** `[NEEDS CLARIFICATION]` Además de la genérica, ¿qué plantilla o
-  revista concreta interesa primero?
-- **Q4 — PDF en la primera entrega.** `[NEEDS CLARIFICATION]` ¿Basta con `.tex` y `.bib`
-  editables, o el PDF compilado es imprescindible desde el principio?
-- **Q5 — Texto sin marcadores.** `[NEEDS CLARIFICATION]` Para texto que no lleva `[F#]`
-  (por ejemplo una revisión pegada a mano), ¿se conserva el respaldo con LLM tras el
-  verificador, o se rechaza y se pide marcar las citas?
+- **Q1 — Alcance de la entrega.** *Cerrada* (2026-11-30): la parte A se entrega por separado y
+  antes (PR #694).
+- **Q2 — Motor TeX.** *Diferida a la segunda entrega* (ver Clarifications, 2026-11-30): solo
+  hace falta cuando se añada el PDF. Entonces habrá que elegir motor (por ejemplo `tectonic` o
+  TeX Live), decidir si va en la imagen del backend o en un contenedor aparte, y escribir el ADR.
+- **Q3 — Plantillas.** *Cerrada* (2026-11-30): solo la genérica en la primera entrega.
+- **Q4 — PDF en la primera entrega.** *Cerrada* (2026-11-30): solo `.tex` y `.bib`; el PDF, en
+  una segunda entrega.
+- **Q5 — Texto sin marcadores.** *Cerrada* (2026-11-30): se conserva el respaldo con LLM,
+  siempre tras el verificador.
+
+Ninguna pregunta bloqueante queda abierta; Q2 se decide con la segunda entrega.
