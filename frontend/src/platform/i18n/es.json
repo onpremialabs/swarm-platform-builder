@@ -882,5 +882,106 @@
     "es": "Español",
     "en": "English",
     "changed": "Idioma cambiado a {language}"
+  },
+  "plan": {
+    "title": "Plan de redacción",
+    "subtitle": "Contexto, plan de agentes y lanzamiento",
+    "back": "Volver",
+    "loading": "Cargando el plan…",
+    "error": {
+      "forbidden": "Solo la persona autora o una administradora puede hacerlo.",
+      "revalidation": "El plan aprobado ya no se puede lanzar. Motivos:",
+      "conflict": "El estado del plan no lo permite.",
+      "invalid": "La solicitud no es válida.",
+      "unavailable": "El servicio de IA no respondió. Inténtalo de nuevo.",
+      "offline": "Sin conexión con el servidor.",
+      "other": "No se pudo completar la operación."
+    },
+    "context": {
+      "title": "Contexto del artículo",
+      "intro": "El agente de contexto te pregunta lo que falta (enfoque, palabras clave y formato científico). Solo se acepta lo que escribas tú.",
+      "status": {
+        "open": "En curso",
+        "ready": "Listo",
+        "failed": "Fallido"
+      },
+      "you": "Tú",
+      "agent": "Agente de contexto",
+      "turns": "Turnos usados: {used} de {max}",
+      "expiresAt": "Caduca a las {time} (en {minutes} min)",
+      "expired": "La conversación ha caducado. Empieza otra para continuar.",
+      "failed": "La conversación terminó sin un contexto válido: {reason}",
+      "noReason": "sin motivo",
+      "focus": "Enfoque",
+      "keywords": "Palabras clave",
+      "format": "Formato científico",
+      "discarded": "Descartado por la persona",
+      "placeholder": "Escribe tu respuesta (Ctrl+Enter para enviar)",
+      "inputAria": "Mensaje para el agente de contexto",
+      "send": "Enviar",
+      "restart": "Empezar de nuevo"
+    },
+    "rag": {
+      "title": "Estado del RAG",
+      "ready": "Suficiente",
+      "missing": "Insuficiente",
+      "unavailable": "No comprobado",
+      "notApplicable": "El plan no incluye un agente que consulte el RAG.",
+      "unknown": "Aún no se ha comprobado el RAG.",
+      "sources": "Fuentes verificadas: {have} de {need} necesarias",
+      "fragments": "Fragmentos sustantivos: {have} de {need} necesarios",
+      "actions": "Qué lo resuelve",
+      "addDocuments": "Añadir documentos",
+      "recheck": "Volver a comprobar"
+    },
+    "trace": {
+      "title": "Por qué este plan (traza)",
+      "error": "No se pudo cargar la traza.",
+      "empty": "Aún no hay traza.",
+      "sourcePlan": "Plan",
+      "sourceRun": "Ejecución",
+      "step": {
+        "proposal": "Propuesta",
+        "edit": "Edición",
+        "approval": "Aprobación",
+        "launch": "Lanzamiento"
+      }
+    },
+    "plan": {
+      "title": "Plan de agentes",
+      "status": {
+        "proposed": "Propuesto",
+        "approved": "Aprobado",
+        "superseded": "Reemplazado"
+      },
+      "propose": "Proponer plan",
+      "reproposal": "Volver a proponer",
+      "needContext": "Completa antes el contexto con el agente de contexto.",
+      "emptyTitle": "Sin plan todavía",
+      "emptyDescription": "Cuando el contexto esté listo, propón un plan: no se ejecuta nada hasta que lo apruebes y lo lances.",
+      "recommended": "Modelo recomendado: {model}. {reason}",
+      "noRecommendation": "Sin modelo recomendado. {reason}",
+      "defaultModel": "Modelo por defecto",
+      "modelAria": "Modelo de {agent}",
+      "moveUp": "Subir {agent}",
+      "moveDown": "Bajar {agent}",
+      "remove": "Quitar {agent}",
+      "addAria": "Agente a añadir",
+      "addPlaceholder": "Añadir agente…",
+      "add": "Añadir",
+      "notValid": "El plan no cumple las reglas:",
+      "unsaved": "Hay cambios sin guardar: guárdalos para revalidar el plan.",
+      "save": "Guardar cambios",
+      "approve": "Aprobar plan",
+      "launch": "Lanzar plan",
+      "approveHint": "Aprobar el plan solo autoriza lanzarlo; no aprueba la publicación.",
+      "launchHint": "El plan se ejecuta sin pausas hasta dejar el artículo en revisión; después, la autoría designa a una persona revisora.",
+      "superseded": "Este plan fue reemplazado por otra versión."
+    },
+    "toast": {
+      "proposed": "Plan propuesto",
+      "saved": "Plan guardado y revalidado",
+      "approved": "Plan aprobado"
+    }
   }
 }

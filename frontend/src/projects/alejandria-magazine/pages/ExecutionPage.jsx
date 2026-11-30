@@ -31,6 +31,8 @@ export default function ExecutionPage() {
   const { fetchArticle, assignReviewer } = useArticleStore();
 
   const flowSequence = location.state?.flowSequence || [];
+  // Lanzamiento por plan aprobado (SPEC-043 / T31.5): el servidor manda con la secuencia del plan.
+  const planId = location.state?.planId || null;
   const agentSettings = location.state?.agentSettings || {};
   const runKeywords = location.state?.keywords || [];
   const contextDescription = location.state?.contextDescription || '';
@@ -239,6 +241,7 @@ export default function ExecutionPage() {
       const isResume = resumeRef.current;
       resumeRef.current = false;
       const payload = {
+        ...(planId ? { plan_id: planId } : {}),
         flow_sequence: flowSequence,
         agent_settings: agentSettings,
         keywords: runKeywords,
@@ -248,7 +251,16 @@ export default function ExecutionPage() {
       const request = isResume
         ? agentsApi.resume(articleId, payload)
         : agentsApi.run(articleId, payload);
-      request.catch(() => {
+      request.catch((err) => {
+        // 409 con motivos: el plan aprobado ya no se puede lanzar; la pantalla del plan los explica.
+        const detail = err?.response?.data?.detail;
+        if (planId && err?.response?.status === 409 && Array.isArray(detail?.reasons)) {
+          navigate(`/dashboard/articles/${articleId}/plan`, {
+            replace: true,
+            state: { launchDenied: { message: detail.message || null, reasons: detail.reasons } },
+          });
+          return;
+        }
         toast.error(tr(isResume ? 'execution.resumeError' : 'execution.startError'));
       });
     }

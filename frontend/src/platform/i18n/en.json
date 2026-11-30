@@ -882,5 +882,106 @@
     "es": "Español",
     "en": "English",
     "changed": "Idioma cambiado a {language}"
+  },
+  "plan": {
+    "title": "Writing plan",
+    "subtitle": "Context, agent plan and launch",
+    "back": "Back",
+    "loading": "Loading the plan…",
+    "error": {
+      "forbidden": "Only the author or an administrator can do this.",
+      "revalidation": "The approved plan can no longer be launched. Reasons:",
+      "conflict": "The plan's current state does not allow this.",
+      "invalid": "The request is not valid.",
+      "unavailable": "The AI service did not respond. Try again.",
+      "offline": "No connection to the server.",
+      "other": "The operation could not be completed."
+    },
+    "context": {
+      "title": "Article context",
+      "intro": "The context agent asks you for what is missing (focus, keywords and scientific format). Only what you write yourself is accepted.",
+      "status": {
+        "open": "In progress",
+        "ready": "Ready",
+        "failed": "Failed"
+      },
+      "you": "You",
+      "agent": "Context agent",
+      "turns": "Turns used: {used} of {max}",
+      "expiresAt": "Expires at {time} (in {minutes} min)",
+      "expired": "The conversation has expired. Start another one to continue.",
+      "failed": "The conversation ended without a valid context: {reason}",
+      "noReason": "no reason given",
+      "focus": "Focus",
+      "keywords": "Keywords",
+      "format": "Scientific format",
+      "discarded": "Discarded by the person",
+      "placeholder": "Type your answer (Ctrl+Enter to send)",
+      "inputAria": "Message for the context agent",
+      "send": "Send",
+      "restart": "Start over"
+    },
+    "rag": {
+      "title": "RAG status",
+      "ready": "Sufficient",
+      "missing": "Insufficient",
+      "unavailable": "Not checked",
+      "notApplicable": "The plan has no agent that queries the RAG.",
+      "unknown": "The RAG has not been checked yet.",
+      "sources": "Verified sources: {have} of {need} required",
+      "fragments": "Substantive fragments: {have} of {need} required",
+      "actions": "What fixes it",
+      "addDocuments": "Add documents",
+      "recheck": "Check again"
+    },
+    "trace": {
+      "title": "Why this plan (trace)",
+      "error": "The trace could not be loaded.",
+      "empty": "There is no trace yet.",
+      "sourcePlan": "Plan",
+      "sourceRun": "Run",
+      "step": {
+        "proposal": "Proposal",
+        "edit": "Edit",
+        "approval": "Approval",
+        "launch": "Launch"
+      }
+    },
+    "plan": {
+      "title": "Agent plan",
+      "status": {
+        "proposed": "Proposed",
+        "approved": "Approved",
+        "superseded": "Superseded"
+      },
+      "propose": "Propose plan",
+      "reproposal": "Propose again",
+      "needContext": "Complete the context with the context agent first.",
+      "emptyTitle": "No plan yet",
+      "emptyDescription": "Once the context is ready, propose a plan: nothing runs until you approve and launch it.",
+      "recommended": "Recommended model: {model}. {reason}",
+      "noRecommendation": "No recommended model. {reason}",
+      "defaultModel": "Default model",
+      "modelAria": "Model for {agent}",
+      "moveUp": "Move {agent} up",
+      "moveDown": "Move {agent} down",
+      "remove": "Remove {agent}",
+      "addAria": "Agent to add",
+      "addPlaceholder": "Add agent…",
+      "add": "Add",
+      "notValid": "The plan breaks the rules:",
+      "unsaved": "There are unsaved changes: save them to revalidate the plan.",
+      "save": "Save changes",
+      "approve": "Approve plan",
+      "launch": "Launch plan",
+      "approveHint": "Approving the plan only authorises launching it; it does not approve publication.",
+      "launchHint": "The plan runs without pauses until the article is left in review; then the author assigns a reviewer.",
+      "superseded": "This plan was replaced by another version."
+    },
+    "toast": {
+      "proposed": "Plan proposed",
+      "saved": "Plan saved and revalidated",
+      "approved": "Plan approved"
+    }
   }
 }
