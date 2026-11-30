@@ -12,13 +12,15 @@ entera desde su última fila.
     "ready_to_launch": bool}`.
   - `questions`: las preguntas que el planificador hizo (claves de las respuestas).
   - `edits`: `[{at, by, from_plan_id, diff}]`.
+  - `launches`: cada intento de ejecutar el plan por `plan_id` (T31.5): `[{at, by, outcome:
+    launched|denied, resume, sequence, models, ignored_client_sequence, reasons}]`.
 Retención en `docs/governance/data-retention.md`.
 """
 from datetime import datetime
 from uuid import uuid4
 
 from sqlalchemy import (
-    CheckConstraint, Column, DateTime, ForeignKey, Index, JSON, String,
+    CheckConstraint, Column, DateTime, ForeignKey, Index, JSON, String, text,
     UUID as SA_UUID,
 )
 
@@ -49,6 +51,7 @@ class AgentPlanModel(Base):
     validation = Column(JSON, nullable=False, default=dict)
     questions = Column(JSON, nullable=False, default=list)
     edits = Column(JSON, nullable=False, default=list)
+    launches = Column(JSON, nullable=False, default=list, server_default=text("'[]'"))
     status = Column(String(16), nullable=False, default="proposed")
     created_by = Column(SA_UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)

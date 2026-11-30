@@ -61,3 +61,8 @@ class AgentState(TypedDict):
     user_decision: Optional[str]    # "add_source" | "continue" | None (per revisor pass)
     hitl: Optional[Dict[str, Any]]  # {origin, outcome, by, at}: persona o «sin respuesta» (SPEC-036/AC9)
     source_retries: int             # how many times the user added a source and retried
+    # Ejecución por plan (SPEC-043 / T31.5): `plan_id` del plan aprobado que la lanzó y
+    # `unattended`, que la hace ininterrumpida: ningún agente abre una pausa humana
+    # (`await_decision`) y el bucle de revisión sigue por umbral y vueltas.
+    plan_id: Optional[str]
+    unattended: bool

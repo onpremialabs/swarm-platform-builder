@@ -331,6 +331,10 @@ def make_node_wrapper(agent_name: str, run_fn):
             "current_step_index": state.get("current_step_index", 0),
             "loop_count": state.get("loop_count", 0),
         }
+        # La ejecución se liga al plan que la lanzó (T31.5). Va en el `input_payload` de
+        # `agent_runs` y no en `agent_run_steps`: un paso nuevo rompería `group_executions`.
+        if state.get("plan_id"):
+            input_data["plan_id"] = str(state["plan_id"])
 
         def log_fn(message: str, level: str = "info") -> None:
             """Emit a detailed SSE log event for this agent's execution."""
@@ -353,7 +357,10 @@ def make_node_wrapper(agent_name: str, run_fn):
         enriched_state = dict(state)
         enriched_state["_log"] = log_fn
         enriched_state["_emit_token"] = emit_token_fn
-        enriched_state["_request_decision"] = request_decision_fn
+        # Una ejecución por plan es ininterrumpida (SPEC-043/AC8): sin canal de decisión no
+        # hay `await_decision`, y quien lo pide cae en su rama «sin canal».
+        if not state.get("unattended"):
+            enriched_state["_request_decision"] = request_decision_fn
         # La ejecución en curso, para que quien persista un informe lo ligue a ella.
         enriched_state["_run_id"] = run_id
 
@@ -612,6 +619,8 @@ class Orchestrator:
         initial_draft_text: str = "",
         article_outline: str = "",
         resume: bool = False,
+        plan_id: Optional[uuid.UUID] = None,
+        launch_notes: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         """Execute the compiled LangGraph flow and return the final state.
 
@@ -660,6 +669,8 @@ class Orchestrator:
             agent_settings=agent_settings or {},
             context_description=context_description,
             article_outline=article_outline,
+            plan_id=str(plan_id) if plan_id else None,
+            unattended=plan_id is not None,
         )
 
         verb = "Resuming" if resume else "Starting"
@@ -701,6 +712,13 @@ class Orchestrator:
             f"Agentes     : {' → '.join(flow_sequence)}\n"
             f"{'='*60}"
         )
+        for nota in (launch_notes or []):
+            _log_buffers[article_id].append(f"[AVISO] {nota}")
+            publish_event(article_id, {
+                "type": "log", "agent": "pipeline", "message": nota, "level": "warn"})
+        if plan_id:
+            _log_buffers[article_id].append(
+                f"Ejecución por plan {plan_id}: ininterrumpida, sin pausas humanas")
         if resume:
             publish_event(article_id, {
                 "type": "log", "agent": "pipeline",
