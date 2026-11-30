@@ -74,6 +74,9 @@ from app.models.citation_link import (
     CitationLinkModel,
     CitationLinkResponse,
 )
+from app.models.context_conversation import (
+    ContextConversationModel,
+)
 from app.models.publication_gate_report import (
     GateReportResponse,
     PublicationGateReportModel,
@@ -150,6 +153,7 @@ __all__ = [
     "LibraryDocumentModel",
     "SearchLogModel",
     "CitationLinkModel",
+    "ContextConversationModel",
     "CitationLinkResponse",
     "CITATION_STATUSES",
     "SourceDB",

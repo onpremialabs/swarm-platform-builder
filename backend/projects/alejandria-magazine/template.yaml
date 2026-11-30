@@ -119,6 +119,18 @@ research:
   # evidencia sustantiva queda «sin cobertura» en la traza y el Redactor no la rellena.
   max_subqueries: 6
 
+# ── Planificador de agentes (SPEC-043) ──────────────────────────────────────
+# Agente conversacional de contexto (AC6, AC14): pregunta a la persona lo que falta
+# (enfoque, palabras clave, formato científico) antes de planificar. Tope y caducidad son
+# del proyecto y se validan al cargar la plantilla (platform/planner/config.py).
+planner:
+  # Máximo de mensajes de la persona por conversación. Entero >= 1, por defecto 8. Agotado
+  # sin un contexto válido, la conversación termina con error y motivo (no rellena huecos).
+  context_max_turns: 8
+  # Minutos de inactividad tras los que una conversación abierta caduca. Entero >= 1, por
+  # defecto 60.
+  context_ttl_minutes: 60
+
 # ── Compuerta de publicación (SPEC-032, ADR-0011) ───────────────────────────
 # Comprobaciones deterministas, sin LLM, sobre el texto final tras el Formateador.
 # Falla cerrada: lo que no se puede comprobar (`not_verified`) bloquea. Los criterios
