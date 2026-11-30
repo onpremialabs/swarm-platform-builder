@@ -1148,6 +1148,85 @@ class PipelineDecisionDTO(BaseModel):
     decision: str
 
 
+class ContextTurnDTO(BaseModel):
+    message: str
+    #: Empezar de cero aunque ya haya un contexto `ready` (no se pisa en silencio).
+    restart: bool = False
+
+
+async def _rag_notes_for_context(session: AsyncSession, project: ProjectContext) -> list[str]:
+    """Avisos de RAG por debajo del mínimo (sin LLM) para que el agente de contexto los comente.
+
+    Nunca bloquea el diálogo: si no se puede comprobar, no hay avisos (la comprobación
+    determinista de AC5 es la que decide si el plan está listo).
+    """
+    from app.platform.planner import build_catalog, check_rag_readiness
+
+    paquete = alejandria.package()
+    catalogo = build_catalog(paquete)
+    investigan = [a.name for a in catalogo.agents
+                  if "rag_results" in a.capabilities and a.name not in catalogo.writer_agents]
+    try:
+        r = await check_rag_readiness(
+            session, project.project_id, catalogo.template_sequence, research_agents=investigan,
+            min_sources=paquete.research.min_sources,
+            min_substantive_fragments=paquete.research.min_substantive_fragments,
+        )
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Contexto: no se pudo comprobar el RAG: %s", exc)
+        return []
+    return [] if r.ready else list(r.messages)
+
+
+@router.post("/{article_id}/context/turns")
+async def context_turn(
+    article_id: UUID,
+    req: ContextTurnDTO,
+    token_data=Depends(require_redactor),
+    session: AsyncSession = Depends(get_session),
+    project: ProjectContext = Depends(get_project_context),
+):
+    """Un turno del agente conversacional de contexto (SPEC-043 / AC6, AC14).
+
+    Devuelve la respuesta del agente y el estado `open|ready|failed`; con `ready`, el
+    contexto estructurado **validado** (nunca el texto libre del diálogo).
+    """
+    from app.platform.planner import context_service
+    from app.platform.planner.context_agent import ContextAgentUnavailable
+
+    mensaje = (req.message or "").strip()
+    if not mensaje:
+        raise HTTPException(status_code=422, detail="message no puede estar vacío")
+    if len(mensaje) > 4000:
+        raise HTTPException(status_code=422, detail="message supera los 4000 caracteres")
+
+    res = await session.execute(select(ArticleModel).where(ArticleModel.id == article_id))
+    article = res.scalars().first()
+    if not article:
+        raise HTTPException(status_code=404, detail="Article not found")
+    if str(article.author_id) != token_data["user_id"]:
+        raise HTTPException(status_code=403, detail="Forbidden: You do not own this article")
+    # El proyecto sale del artículo y debe ser el de la cabecera ya autorizada.
+    if article.project_id is None or article.project_id != project.project_id:
+        raise HTTPException(status_code=409, detail="El artículo no pertenece al proyecto activo")
+
+    notas = await _rag_notes_for_context(session, project)
+    try:
+        respuesta = await context_service.handle_turn(
+            session, article_id=article_id, project_id=project.project_id,
+            user_id=UUID(token_data["user_id"]), message=mensaje,
+            config=alejandria.package().planner,
+            article={"title": article.title}, rag_notes=notas, restart=req.restart,
+        )
+    except context_service.ContextConversationClosed:
+        raise HTTPException(
+            status_code=409,
+            detail="El contexto ya está listo; envía restart=true para empezar otra conversación")
+    except ContextAgentUnavailable as exc:
+        raise HTTPException(status_code=503, detail=f"El agente de contexto no respondió: {exc}")
+    return respuesta.as_dict()
+
+
 @router.post("/{article_id}/decision", status_code=200)
 async def submit_pipeline_decision(
     article_id: UUID,

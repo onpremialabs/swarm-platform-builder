@@ -37,6 +37,7 @@ from app.platform.capabilities.registry import get as get_capability
 from app.platform.engine.agents import AgentSpec, register_agent
 from app.platform.engine.graph import GraphSpec
 from app.platform.engine.routing import ReviewLoop
+from app.platform.planner.config import PlannerConfig, PlannerConfigError, parse_planner
 from app.platform.flow_validation import ERROR, NO_RULES, WARNING, FlowRules, Requirement
 from app.platform.publication_gate.config import GateConfig, GateConfigError, parse_gate
 
@@ -73,6 +74,8 @@ class ProjectPackage:
     gate: Optional[GateConfig] = None
     #: descubrimiento de literatura (`research:`, SPEC-034); por defecto OpenAlex y Crossref.
     research: ResearchConfig = ResearchConfig()
+    #: agente conversacional de contexto (`planner:`, SPEC-043): tope de turnos y caducidad.
+    planner: PlannerConfig = PlannerConfig()
 
     def profile_path(self, agent: str) -> Optional[Path]:
         return self.profiles.get(agent)
@@ -281,6 +284,13 @@ def _investigacion(datos: Dict[str, Any]) -> ResearchConfig:
         raise TemplateError(str(exc)) from exc
 
 
+def _planificador(datos: Dict[str, Any]) -> PlannerConfig:
+    try:
+        return parse_planner(datos.get("planner"))
+    except PlannerConfigError as exc:
+        raise TemplateError(str(exc)) from exc
+
+
 def load_from(raiz: Path) -> ProjectPackage:
     """Lee y valida el proyecto que hay en `raiz`."""
     plantilla = raiz / PLANTILLA
@@ -309,6 +319,7 @@ def load_from(raiz: Path) -> ProjectPackage:
         flow_rules=_reglas_de_flujo(datos, {a.name for a in agentes}),
         gate=_compuerta(datos, {a.name for a in agentes}),
         research=_investigacion(datos),
+        planner=_planificador(datos),
     )
 
 

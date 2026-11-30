@@ -97,6 +97,7 @@ agents:
 retention:
   audit_log_days: 365
   agent_runs_days: 90
+  context_conversations_days: 30
   checkpoints_days: 30
   notifications_days: 90
   orphan_assets_days: 30

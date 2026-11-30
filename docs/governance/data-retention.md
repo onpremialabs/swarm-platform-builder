@@ -39,6 +39,7 @@ explícita de su propietario, no por un proceso automático.
 | `publication_gate_reports` | informe de la compuerta de publicación: evidencia por criterio, huella del texto y fuentes resueltas (títulos y autores de las referencias) | Nombres de autor | **90 días**, solo de artículos no publicados | `RETENTION_GATE_REPORTS_DAYS` |
 | `citation_links` | mapa cita→fragmento por versión del texto (SPEC-035): frase citada, documento, página, extracto y huella, estado y confirmación manual (quién y cuándo) | Referencia (usuario que confirma) | **90 días**, solo de artículos no publicados | `RETENTION_CITATION_LINKS_DAYS` |
 | `search_logs` | registro de búsqueda bibliográfica (SPEC-034): cadena de búsqueda, bases, filtros, recuentos y fecha de corte | Posible (la cadena la escribe el autor) | **365 días**, salvo las de artículos publicados | `RETENTION_SEARCH_LOGS_DAYS` |
+| `context_conversations` | diálogo del agente conversacional de contexto (SPEC-043): cada turno con rol, texto libre de la persona, modelo y fecha, y el contexto estructurado validado | Posible (texto libre de la persona) | **30 días** desde el último turno | `RETENTION_CONTEXT_CONVERSATIONS_DAYS` |
 | `flow_checkpoints` | estado intermedio para reanudar un pipeline | Posible | **30 días** | `RETENTION_CHECKPOINTS_DAYS` |
 | `notifications` (leídas) | avisos en la aplicación | Referencia | **90 días** | `RETENTION_NOTIFICATIONS_DAYS` |
 | Figuras huérfanas | imágenes que ningún artículo referencia | Posible | **30 días** | `RETENTION_ORPHAN_ASSETS_DAYS` |
@@ -70,6 +71,14 @@ Por qué esas ventanas:
   ejecuciones del pipeline (`agent_runs`), que es de donde sale la evidencia. Se
   borran además en cascada con el artículo. Contienen títulos y autores de las
   referencias, nunca el texto del manuscrito.
+- **`context_conversations`, 30 días desde el último turno** (SPEC-043/T31.9). Guarda
+  lo que la persona escribió al agente de contexto, así que es texto libre y se purga por
+  inactividad, también con el artículo publicado: lo que sobrevive a la conversación es el
+  contexto validado que se entrega al planificador, no el diálogo. Se borra en cascada con
+  el artículo. Es distinta de la **caducidad de la conversación**
+  (`planner.context_ttl_minutes` en `template.yaml`, 60 por defecto), que solo cierra un
+  diálogo abierto sin respuesta; los mensajes no salen hacia ningún servicio que no sea el
+  proveedor de LLM configurado.
 - **`citation_links`, 90 días y solo si el artículo no está publicado**
   (SPEC-035/T23.2). Es la evidencia de qué fragmento respalda cada cita de cada
   versión del texto, así que no caduca mientras exista un artículo `published` que
@@ -165,6 +174,7 @@ retention:
   agent_run_steps_days: 90
   gate_reports_days: 90
   citation_links_days: 90
+  context_conversations_days: 30
   search_logs_days: 365
   checkpoints_days: 30
   notifications_days: 90

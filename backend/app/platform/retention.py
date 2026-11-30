@@ -45,6 +45,7 @@ from app.models.enums import ArticleStatus
 from app.models.publication_gate_report import PublicationGateReportModel
 from app.models.search_log import SearchLogModel
 from app.models.citation_link import CitationLinkModel
+from app.models.context_conversation import ContextConversationModel
 
 logger = logging.getLogger(__name__)
 
@@ -169,6 +170,10 @@ async def purge(session: AsyncSession, *, apply: bool = False) -> PurgeResult:
          settings.RETENTION_AGENT_RUNS_DAYS, None),
         ("agent_run_steps", AgentRunStepModel, AgentRunStepModel.created_at,
          settings.RETENTION_AGENT_RUN_STEPS_DAYS, None),
+        # Conversación de contexto (SPEC-043/T31.9): texto libre de la persona; caduca por
+        # inactividad. El contexto que valida ya vive en el plan, no aquí.
+        ("context_conversations", ContextConversationModel, ContextConversationModel.updated_at,
+         settings.RETENTION_CONTEXT_CONVERSATIONS_DAYS, None),
         ("flow_checkpoints", FlowCheckpointModel, FlowCheckpointModel.created_at,
          settings.RETENTION_CHECKPOINTS_DAYS, None),
         # Informes de la compuerta (SPEC-032/AC16): se conservan mientras el artículo
