@@ -54,7 +54,8 @@ def _contexto_del_agente(agent: str, mode: str) -> Dict[str, Any]:
         from app.platform.llm import resolve_agent_model
 
         return {
-            "model": resolve_agent_model(agent),
+            # El planificador se resuelve en la cascada con su nombre interno (SPEC-043).
+            "model": resolve_agent_model("planner" if agent == "planificador" else agent),
             "llm_provider": settings.LLM_PROVIDER,
         }
     except Exception as error:  # la plataforma puede no estar configurada
