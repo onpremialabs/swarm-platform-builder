@@ -1,10 +1,18 @@
 import logging
 import re
-from typing import Dict, Any
+from typing import Dict, Any, List, Optional
 
 from app.core.config import settings
 from app.platform.capabilities.binding import provider
+from app.platform.citation_style import EMPTY_VALUES as _EMPTY_VALUES, convert_citation_markers
+from app.platform.citations import MARKER_RE
 from app.platform.llm import call_llm, resolve_agent_model, resolve_agent_temperature
+from app.platform.manuscript import (
+    is_lossless,
+    split_chunks,
+    split_references_section,
+    structure_counts,
+)
 from app.platform.publication_gate.references import (
     check_reference_structure,
     is_citable,
@@ -31,8 +39,12 @@ _FORMAT_INSTRUCTIONS = {
     "acl": "Use ACL conference style for in-text citations: author-year, (Author et al., Year) or Author et al. (Year). Do NOT generate the References list.",
 }
 
-
-_EMPTY_VALUES = {"", "n/a", "none", "null", "na"}
+# Ventana con la que se llama al modelo y lo que cabe de manuscrito en ella. Con `num_ctx` de
+# 4096 tokens, prompt incluido, y una salida del mismo tamaño que la entrada, caben unos 1800
+# tokens de texto por llamada: a ~3 caracteres por token son ~5400. Se deja margen. Un trozo
+# mayor NO se manda recortado (SPEC-044/AC5): se deja como está.
+_NUM_CTX = 4096
+_MAX_CHARS_PER_CALL = 4000
 
 
 def _clean_source_fields(s: dict) -> tuple:
@@ -156,30 +168,146 @@ def format_source_deterministic(s: dict, style: str, index: int) -> str:
 
 
 def clean_references_section(text: str) -> str:
-    """Strip any References/Bibliography section from the text.
+    """Quita la lista de referencias del texto, y SOLO la lista.
 
-    Cuts from the LAST heading line onward, whether or not it uses a markdown
-    '#' heading — small models often emit a plain 'Referencias' line with their
-    own (hallucinated) citations, which must be removed before the deterministic
-    bibliography is appended.
+    Elimina el bloque que empieza en la última cabecera «Referencias/Bibliografía» y llega hasta
+    la siguiente cabecera de igual o mayor nivel; lo que vaya después (un apéndice, por ejemplo)
+    se conserva (SPEC-044/AC6). Los modelos pequeños emiten a veces una línea «Referencias» sin
+    `#` con citas inventadas, que también se retiran.
     """
-    if not text:
-        return ""
-    heading = re.compile(
-        r"(?im)^[ \t]*#{0,6}[ \t]*(referencias|references|bibliograf[ií]a|bibliography)[ \t:]*$"
-    )
-    matches = list(heading.finditer(text))
-    if matches:
-        return text[:matches[-1].start()].rstrip()
-    return text.strip()
+    before, after = split_references_section(text)
+    return before + (f"\n\n{after}" if after else "")
+
+
+_REFUSAL_PATTERNS = (
+    "i can't provide",
+    "i cannot provide",
+    "i'm unable",
+    "i am unable",
+    "here's how to",
+    "here is how to",
+    "follow these steps",
+    "to format the manuscript",
+    "you can follow",
+    "you should follow",
+)
+
+
+def _build_references(state: Dict[str, Any], log) -> tuple:
+    """Bibliografía determinista y el índice que liga cada documento a su número.
+
+    Devuelve `(fuentes_únicas, refs_por_doc, problemas)`. Una fuente incompleta no se imprime
+    y se informa (SPEC-032/AC2). `refs_por_doc[doc_id] = (n, fuente)` es lo que permite escribir
+    en el texto el mismo número, o el mismo autor-año, que lleva la bibliografía.
+    """
+    sources = [s for s in (state.get("sources") or []) if is_citable(s)]
+    reference_issues = check_reference_structure(sources).evidence
+    incomplete = {id(s) for s in sources if missing_fields(s)}
+    if incomplete:
+        log(
+            f"⚠️ {len(incomplete)} fuente(s) incompleta(s) no se imprimen en la bibliografía: "
+            + "; ".join(
+                f"{e['title']} (falta: {', '.join(e['missing'])})" for e in reference_issues
+            ),
+            "warning",
+        )
+    sources = [s for s in sources if id(s) not in incomplete]
+
+    unique_sources: List[Dict[str, Any]] = []
+    refs_by_doc: Dict[str, tuple] = {}
+    index_by_url: Dict[str, int] = {}
+    for s in sources:
+        url = s.get("url")
+        if url and url in index_by_url:
+            idx = index_by_url[url]
+        else:
+            unique_sources.append(s)
+            idx = len(unique_sources)
+            if url:
+                index_by_url[url] = idx
+        if s.get("doc_id") is not None:
+            refs_by_doc[str(s["doc_id"])] = (idx, unique_sources[idx - 1])
+    return unique_sources, refs_by_doc, reference_issues
+
+
+async def _rewrite_with_llm(
+    text: str, *, format_label: str, instruction: str, state: Dict[str, Any],
+    model: str, temperature: Optional[float], log, report: Dict[str, Any],
+) -> str:
+    """Respaldo para un texto SIN marcadores `[F#]`: reescribe solo sus citas, trozo a trozo.
+
+    Cada trozo se manda entero y cabe en la ventana (nunca recortado) y su resultado solo se
+    acepta si, retiradas las marcas de cita, es idéntico al original (SPEC-044/AC2, AC5). Un trozo
+    que el modelo omite, resume o altera, o que es demasiado largo para enviarlo, se deja como
+    estaba.
+    """
+    out: List[str] = []
+    for chunk in split_chunks(text, _MAX_CHARS_PER_CALL):
+        if not chunk.text.strip():
+            out.append(chunk.text)
+            continue
+        if not chunk.sendable:
+            report["chunks_kept_too_long"] += 1
+            out.append(chunk.text)
+            continue
+        prompt = (
+            f"You are a scientific manuscript formatter. Rewrite the manuscript section below "
+            f"applying {format_label} in-text citation style.\n\n"
+            f"MANDATORY RULES:\n"
+            f"1. Copy the ENTIRE section verbatim, preserving every paragraph, heading, and sentence. "
+            f"Do not summarize, shorten, reorder, translate or rephrase anything.\n"
+            f"2. Only modify in-text citations to match {format_label}.\n"
+            f"3. Do NOT output a 'References', 'Referencias', 'Bibliography' or 'Bibliografía' section.\n"
+            f"4. Do NOT write explanations, steps, guides, or commentary of any kind.\n"
+            f"5. Do NOT start with 'I can', 'I will', 'Here is', 'Sure', or any similar phrase.\n"
+            f"6. Begin your output directly with the first line of the section.\n\n"
+            f"In-text citation rules:\n{instruction}\n\n"
+            f"--- SECTION START ---\n{chunk.text.strip()}\n--- SECTION END ---\n\n"
+            f"Output the reformatted section now:"
+        )
+        try:
+            formatear = provider(state, "llm", call_llm)
+            result = await formatear(
+                prompt, model=model, timeout=300.0, num_ctx=_NUM_CTX, keep_alive=0,
+                temperature=temperature,
+            )
+        except Exception as exc:
+            logger.warning("Formateador LLM call failed: %s; keeping the original section.", exc)
+            report["llm_errors"] += 1
+            out.append(chunk.text)
+            continue
+        lowered = (result or "").lower()
+        if not result or any(p in lowered for p in _REFUSAL_PATTERNS):
+            report["llm_chunks_discarded"] += 1
+            out.append(chunk.text)
+            continue
+        check = is_lossless(chunk.text, result)
+        if not check.ok:
+            logger.warning("Formateador: salida del LLM descartada (%s).", check.reason)
+            report["llm_chunks_discarded"] += 1
+            out.append(chunk.text)
+            continue
+        lead = chunk.text[: len(chunk.text) - len(chunk.text.lstrip())]
+        trail = chunk.text[len(chunk.text.rstrip()):]
+        out.append(lead + result.strip() + trail)
+        report["llm_chunks_accepted"] += 1
+    return "".join(out)
 
 
 async def run_formateador(state: Dict[str, Any]) -> Dict[str, Any]:
     """
     Formateador Agent.
-    Applies a specific scientific citation format (APA, IEEE, Vancouver, Chicago, Nature)
-    to the draft. Uses native Python code to construct the References/Bibliography
-    deterministically from the state's 'sources' list, preventing LLM inventions.
+    Applies a specific scientific citation format (APA, IEEE, Vancouver, Chicago, Nature, ACL)
+    to the draft and appends the bibliography, built deterministically from the state's
+    'sources' list.
+
+    SPEC-044 (parte A): el Formateador **nunca elimina ni altera texto**. Solo cambia las marcas
+    de cita y añade la bibliografía, y lo comprueba en cada ejecución:
+
+    * si el borrador lleva marcadores `[F#]` (el contrato del Redactor), las citas se convierten en
+      código, sin modelo;
+    * si no los lleva, un modelo puede reescribir las citas trozo a trozo, y su salida solo se
+      acepta si, sin las marcas de cita, es idéntica al original.
     """
     draft_text = state.get("draft_text") or ""
     if not draft_text:
@@ -210,111 +338,90 @@ async def run_formateador(state: Dict[str, Any]) -> Dict[str, Any]:
     logger.info(f"Running Formateador — format: {scientific_format}, model: {model}")
     log(f"📄 Aplicando formato bibliográfico determinista ({format_label})...")
 
-    # 1. Clean the body draft from any existing bibliography
-    cleaned_draft = clean_references_section(draft_text)
+    # 1. Separa el cuerpo de la lista de referencias que ya trajera; lo posterior (un apéndice) se
+    #    conserva y la bibliografía nueva se coloca entre ambos.
+    before, after = split_references_section(draft_text)
+    original_body = before + (f"\n\n{after}" if after else "")
+    headings_in, paragraphs_in = structure_counts(original_body)
 
-    # 2. Format in-text citations in the body text using LLM
-    prompt = (
-        f"You are a scientific manuscript formatter. Rewrite the manuscript below applying "
-        f"{format_label} in-text citation style.\n\n"
-        f"MANDATORY RULES:\n"
-        f"1. Copy the ENTIRE manuscript text verbatim, preserving every paragraph, section, and sentence.\n"
-        f"2. Only modify in-text citations to match {format_label}.\n"
-        f"3. Do NOT output a 'References', 'Referencias', 'Bibliography' or 'Bibliografía' section at the end. Completely omit the references list.\n"
-        f"4. Do NOT write explanations, steps, guides, or commentary of any kind.\n"
-        f"5. Do NOT start with 'I can', 'I will', 'Here is', 'Sure', or any similar phrase.\n"
-        f"6. Begin your output directly with the first line of the manuscript.\n\n"
-        f"In-text citation rules:\n{instruction}\n\n"
-        f"--- MANUSCRIPT START ---\n"
-        f"{cleaned_draft}\n"
-        f"--- MANUSCRIPT END ---\n\n"
-        f"Output the reformatted manuscript now (no bibliography list):"
-    )
+    # 2. Bibliografía determinista y su índice por documento.
+    unique_sources, refs_by_doc, reference_issues = _build_references(state, log)
 
-    _REFUSAL_PATTERNS = (
-        "i can't provide",
-        "i cannot provide",
-        "i'm unable",
-        "i am unable",
-        "here's how to",
-        "here is how to",
-        "follow these steps",
-        "to format the manuscript",
-        "you can follow",
-        "you should follow",
-    )
-
-    formatted_body = cleaned_draft
-    try:
-        formatear = provider(state, "llm", call_llm)
-        result = await formatear(
-            prompt, model=model, timeout=300.0, num_ctx=4096, keep_alive=0,
-            temperature=temperature,
-        )
-        result_lower = result.lower() if result else ""
-        refused = any(pat in result_lower for pat in _REFUSAL_PATTERNS) if result else True
-        if not refused and result and len(result) >= len(cleaned_draft) * 0.5:
-            formatted_body = result.strip()
-        else:
-            logger.warning("Formateador: LLM failed or refused; falling back to original text body.")
-    except Exception as exc:
-        logger.warning("Formateador LLM call failed: %s; falling back to original body.", exc)
-
-    # The reformat step often re-introduces a (hallucinated) references section
-    # despite instructions — strip it again so only the deterministic one remains.
-    formatted_body = clean_references_section(formatted_body)
-
-    # 3. Assemble references section deterministically using Python code.
-    # Exclude non-citable placeholders: parametric LLM synthesis has no real
-    # bibliographic value and would otherwise render as a bogus "N/A" reference.
-    sources = [s for s in (state.get("sources") or []) if is_citable(s)]
-
-    # SPEC-032/AC2: una fuente incompleta ya no se imprime con el campo omitido en
-    # silencio. Se deja fuera de la bibliografía y se informa de qué le falta; la
-    # compuerta la trata como bloqueante.
-    reference_issues = check_reference_structure(sources).evidence
-    incomplete = {
-        id(s) for s in sources if missing_fields(s)
+    # 3. Citas del texto.
+    report: Dict[str, Any] = {
+        "path": "", "headings_in": headings_in, "paragraphs_in": paragraphs_in,
+        "citations_converted": 0, "unresolved_markers": [],
+        "llm_chunks_accepted": 0, "llm_chunks_discarded": 0, "chunks_kept_too_long": 0,
+        "llm_errors": 0, "fell_back_to_original": False,
     }
-    if incomplete:
-        log(
-            f"⚠️ {len(incomplete)} fuente(s) incompleta(s) no se imprimen en la bibliografía: "
-            + "; ".join(
-                f"{e['title']} (falta: {', '.join(e['missing'])})" for e in reference_issues
-            ),
-            "warning",
+    if MARKER_RE.search(original_body):
+        report["path"] = "deterministic"
+        cite_map = state.get("citation_map") or {}
+        converted_before = convert_citation_markers(before, cite_map, refs_by_doc, scientific_format)
+        converted_after = convert_citation_markers(after, cite_map, refs_by_doc, scientific_format)
+        body_before, body_after = converted_before.text, converted_after.text
+        report["citations_converted"] = converted_before.converted + converted_after.converted
+        report["unresolved_markers"] = list(dict.fromkeys(
+            converted_before.unresolved + converted_after.unresolved
+        ))
+        if report["unresolved_markers"]:
+            log(
+                "⚠️ Cita(s) sin resolver, se dejan como están en el texto: "
+                + ", ".join(report["unresolved_markers"]),
+                "warning",
+            )
+    else:
+        report["path"] = "llm"
+        common = dict(
+            format_label=format_label, instruction=instruction, state=state,
+            model=model, temperature=temperature, log=log, report=report,
         )
-    sources = [s for s in sources if id(s) not in incomplete]
+        body_before = await _rewrite_with_llm(before, **common)
+        body_after = await _rewrite_with_llm(after, **common) if after else ""
+        if report["llm_chunks_discarded"]:
+            log(
+                f"⚠️ {report['llm_chunks_discarded']} trozo(s) reescritos por el modelo se "
+                "descartaron por no conservar el texto; se mantiene el original.",
+                "warning",
+            )
 
-    formatted_refs = []
-    seen_urls = set()
-    unique_sources = []
-    for s in sources:
-        url = s.get("url")
-        if url and url not in seen_urls:
-            seen_urls.add(url)
-            unique_sources.append(s)
-        elif not url:
-            unique_sources.append(s)
+    # 4. Red de seguridad (AC1): sea cual sea el camino, el cuerpo tiene que ser el original salvo
+    #    las marcas de cita. Si no lo es, se publica el original, no una versión recortada.
+    check = is_lossless(original_body, body_before + (f"\n\n{body_after}" if body_after else ""))
+    if not check.ok:
+        logger.error("Formateador: el resultado no conserva el texto (%s); se usa el original.", check.reason)
+        log(f"⚠️ El resultado del formato no conservaba el texto ({check.reason}); se mantiene el original.", "warning")
+        body_before, body_after = before, after
+        report["fell_back_to_original"] = True
+    headings_out, paragraphs_out = structure_counts(
+        body_before + (f"\n\n{body_after}" if body_after else "")
+    )
+    report.update(headings_out=headings_out, paragraphs_out=paragraphs_out)
+    log(
+        f"🧾 Texto íntegro: {headings_out}/{headings_in} cabecera(s), "
+        f"{paragraphs_out}/{paragraphs_in} párrafo(s) (camino: {report['path']})."
+    )
 
-    for idx, source in enumerate(unique_sources, start=1):
-        ref_str = format_source_deterministic(source, scientific_format, idx)
-        formatted_refs.append(ref_str)
-
+    # 5. Bibliografía determinista, entre el cuerpo y lo que fuera tras las referencias.
+    formatted_refs = [
+        format_source_deterministic(source, scientific_format, idx)
+        for idx, source in enumerate(unique_sources, start=1)
+    ]
+    tail = f"\n\n{body_after}" if body_after.strip() else ""
     if formatted_refs:
         ref_title = "Referencias" if scientific_format in ("apa", "vancouver") else "References"
         # Two trailing spaces force a markdown hard line-break so each reference
         # renders on its own line instead of collapsing into one paragraph.
         refs_md = "  \n".join(formatted_refs)
-        bibliography_block = f"\n\n## {ref_title}\n\n{refs_md}"
-        final_text = formatted_body + bibliography_block
+        final_text = f"{body_before}\n\n## {ref_title}\n\n{refs_md}{tail}"
         log(f"✅ Formato bibliográfico determinista aplicado: {len(formatted_refs)} fuentes indexadas.")
     else:
-        final_text = formatted_body
+        final_text = f"{body_before}{tail}"
         log("ℹ️ No se encontraron fuentes en el estado del artículo para generar la bibliografía.")
 
     return {
         "formatted_text": final_text,
         "scientific_format": scientific_format,
         "reference_issues": reference_issues,
+        "formatter_report": report,
     }
