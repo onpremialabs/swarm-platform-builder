@@ -83,3 +83,13 @@ agents:
       # SPEC-032/AC2: una referencia que se imprime lleva año e identificador.
       reference_completeness: {min: 100, baseline: 100.0}
       budget: {min: 60, baseline: 83.33}
+
+  # SPEC-043 / T31.8 (AC13). El planificador decide qué agentes corren; el golden trae
+  # planes válidos y mínimos. Las dos métricas son deterministas y sin margen: un plan que
+  # el motor rechazaría, o con agentes de más, no es «un poco peor», es otro plan.
+  # `handwritten`, como el resto: mide las métricas, no al modelo que planifica.
+  planificador:
+    dataset: planificador-golden
+    metrics:
+      plan_validity: {min: 100, baseline: 100.0}
+      plan_minimality: {min: 100, baseline: 100.0}

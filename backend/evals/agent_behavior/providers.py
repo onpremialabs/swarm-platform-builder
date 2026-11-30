@@ -116,9 +116,63 @@ class PlatformProvider:
         }
 
 
+class PlannerProvider:
+    """Ejecuta el **planificador real** (`propose_plan`), con su modelo y su prompt.
+
+    El planificador no es un nodo del grafo (SPEC-043), así que no sale de
+    `resolve_runner`: se llama a su propia función, la misma que usa el endpoint. La
+    salida se serializa con la forma que el modelo devuelve (`agents: [{name, reason}]`),
+    de modo que `replay` y `live` pasan por las mismas métricas. Si el planificador falla
+    cerrado (`PlanProposalError`) no hay plan: la salida queda vacía y el motivo viaja en
+    la decisión, para que la métrica lo cuente como fallo y no como caso saltado.
+    """
+
+    mode = MODO_LIVE
+
+    async def run(self, caso: EvalCase) -> Tuple[str, Dict[str, Any]]:
+        import json
+
+        from app.platform import explainability
+        from app.platform.planner import build_catalog
+        from app.platform.planner.propose import PlanProposalError, propose_plan
+        from app.platform.projects import loader
+
+        entrada = dict(caso.input)
+        catalogo = build_catalog(loader.load(str(entrada.get("project") or "alejandria-magazine")))
+        inicio = time.perf_counter()
+        decision: Dict[str, Any] = {}
+        with explainability.collecting() as acumulador:
+            try:
+                plan = await propose_plan(
+                    catalogo, entrada, context_hint=entrada.get("context_hint"),
+                    agent_settings=entrada.get("agent_settings"),
+                )
+                salida = json.dumps(
+                    {"agents": [{"name": s.agent, "reason": s.reason} for s in plan.steps],
+                     "rationale": plan.rationale},
+                    ensure_ascii=False,
+                )
+                decision = {"attempts": plan.attempts}
+            except PlanProposalError as error:
+                salida = ""
+                decision = {"error": error.reason, "attempts": error.attempts}
+        return salida, {
+            "tokens_in": acumulador.tokens_in,
+            "tokens_out": acumulador.tokens_out,
+            "latency_ms": (time.perf_counter() - inicio) * 1000,
+            "decision": decision,
+        }
+
+
+#: Agente de los datasets del planificador (SPEC-043 / T31.8).
+AGENTE_PLANIFICADOR = "planificador"
+
+
 def build(mode: str, agent: str) -> Provider:
     if mode == MODO_REPLAY:
         return ReplayProvider()
     if mode == MODO_LIVE:
+        if agent == AGENTE_PLANIFICADOR:
+            return PlannerProvider()
         return PlatformProvider(agent)
     raise ValueError(f"Modo desconocido '{mode}'. Usa '{MODO_LIVE}' o '{MODO_REPLAY}'.")

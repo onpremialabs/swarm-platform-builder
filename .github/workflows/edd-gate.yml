@@ -28,6 +28,9 @@ on:
       - "backend/app/shared/agents_seed.py"
       # El motor que resuelve qué corre cada nodo.
       - "backend/app/platform/engine/**"
+      # El planificador (SPEC-043 / T31.8): su prompt, catálogo y validación fijan qué plan
+      # sale, y es lo que miden `planificador-golden` y sus métricas.
+      - "backend/app/platform/planner/**"
       # Y el propio harness: cambiar una métrica, un dataset o un umbral también
       # cambia lo que este gate afirma.
       - "backend/evals/agent_behavior/**"

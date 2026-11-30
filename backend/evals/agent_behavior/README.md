@@ -58,6 +58,7 @@ dataset crece por líneas, y así el diff de una PR enseña qué caso se añadi�
 | Dataset | Para qué |
 |---|---|
 | `<agente>-golden` | **Línea base.** Pasa entero, así que sirve de gate (T9.5). Uno por agente evaluable: investigador, redactor, revisor y formateador. |
+| `planificador-golden` / `planificador-regressions` | El planificador (SPEC-043/T31.8, AC13): decide qué agentes corren. El golden trae planes válidos y mínimos (sin cuerpo: pipeline completo; con cuerpo: sin investigador ni redactor; republicación). Las regresiones fallan a propósito: plan que omite el Publicador, con un agente inexistente, sin redactor sin cuerpo previo, y un plan válido pero inflado. `input` lleva `title`, `focus`, `keywords`, `existing_output` y `project`; `recorded_output` es el JSON del modelo (`agents: [{name, reason}]`) y `expect.expected_sequence` el plan mínimo. En `live` ejecuta `propose_plan` real (falla cerrado: sin plan, el caso falla). `handwritten`. |
 | `<agente>-regressions` | **Falla a propósito**: un caso por regresión detectable. Documentación ejecutable de qué se mide, no un gate. |
 | `redactor-smoke` | El mínimo de extremo a extremo, de T9.3. |
 | `investigador-cobertura` / `investigador-cobertura-regressions` | Cobertura bibliográfica sobre papers de acceso abierto con DOI real (SPEC-034/T22.9, AC5/AC7): exactamente N verificadas, N-1, documento interno sin verificar, DOI aportado por el autor, fuente bajo el umbral de similitud, biblioteca vacía. El primero pasa entero y el segundo falla a propósito. **No terminan en `-golden`, así que el gate (T9.5) no los recoge** y no necesitan umbral; `handwritten`, como el resto. |
@@ -120,6 +121,8 @@ naturalezas distintas y permite declarar umbrales (T9.5) sin traducir unidades.
 | `format_compliance` | Que aparezca el estilo de cita pedido y las secciones exigidas. | El caso no declara ninguno. |
 | `reference_completeness` | Que cada referencia impresa lleve año e identificador resoluble (SPEC-032/AC2). | El caso no declara `complete_references`. |
 | `citation_support` | Que cada `[F#]` apunte a un fragmento cuyo texto respalda la frase (criterio de la compuerta, SPEC-035/T23.3: solape determinista, falla cerrada). | El caso no declara `expect.citation_support`. |
+| `plan_validity` | Que el plan del planificador sea ejecutable según `validate_plan` (catálogo cerrado + `flow_rules` + cierre + redactor sin cuerpo). | El caso no es del planificador. |
+| `plan_minimality` | Que el plan no incluya agentes de más respecto a `expect.expected_sequence`. | El caso no declara `expected_sequence`. |
 | `budget` | Margen frente al presupuesto de tokens y latencia. | El caso no declara presupuesto. |
 | `reviewer_calibration` | Distancia del score del revisor a una referencia humana, **y si cae del mismo lado del umbral de 80**. | El caso no declara `reference_score`. |
 | `coherence` | Coherencia interna del texto, según un juez con rúbrica fija. | El caso no declara `min_coherence`, o no hay veredicto. |
