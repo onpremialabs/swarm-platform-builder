@@ -1,13 +1,13 @@
 # SPEC-044: Formateador sin pérdida de contenido y exportación del artículo a LaTeX/PDF
 
-- **Estado:** Draft
+- **Estado:** Ready
 - **Autor:** Equipo de plataforma (borrador asistido)
 - **Fecha:** 2026-11-30
 - **Épica:** E32 (GitHub Project)
 - **ADR relacionado:** ninguno por ahora (si se añade un motor TeX al despliegue, hace falta un ADR; ver §9 Q2)
 - **Severidad:** 🟠 (el Formateador puede perder contenido y el pipeline sigue) / 🟡 (exportación)
 
-> **Estado de autoría:** Draft. Aclarada el 2026-11-30 con `/speckit-clarify` (ver
+> **Estado de autoría:** Ready (2026-11-30). Aclarada el 2026-11-30 con `/speckit-clarify` (ver
 > Clarifications): sin `[NEEDS CLARIFICATION]` abiertos; Q2 queda diferida a la segunda entrega.
 > Se apoya en [SPEC-032](SPEC-032-publication-gate-framework.md) (compuerta de
 > publicación y referencias deterministas), [SPEC-036](SPEC-036-scientific-review-by-criteria.md)
