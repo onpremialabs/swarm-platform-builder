@@ -7,7 +7,7 @@ from app.core.database import AsyncSessionLocal
 from app.platform import library
 from app.platform.capabilities import subqueries as subq
 from app.platform.capabilities.binding import provider
-from app.platform.capabilities.sections import REFERENCES
+from app.platform.capabilities.literature import evidence
 from app.platform.project_context import collection_for_state
 from app.platform.capabilities.rag import (
     semantic_search_results, get_rag_backend, resolve_score_threshold, LIBRARY_AGENT,
@@ -106,16 +106,9 @@ def _ordenar_por_subpregunta(items: List[Dict[str, Any]]) -> List[Dict[str, Any]
     return salida
 
 
-_PALABRA = re.compile(r"[^\W\d_]{2,}")
-#: Palabras mínimas para que un fragmento tenga «texto utilizable» (AC16).
-_MIN_PALABRAS_SUSTANTIVO = 3
-
-
-def _es_sustantivo(item: Dict[str, Any]) -> bool:
-    """¿El fragmento aporta contenido? No es bibliografía y tiene texto utilizable (AC16)."""
-    if item.get("section") == REFERENCES:
-        return False
-    return len(_PALABRA.findall(item.get("text") or "")) >= _MIN_PALABRAS_SUSTANTIVO
+#: La cuenta de evidencia es de `literature/evidence.py`: la comparte con la comprobación previa
+#: al lanzamiento (SPEC-043 / T31.3) para que el aviso y la abstención no se contradigan.
+_es_sustantivo = evidence.es_sustantivo
 
 
 def _supera_umbral(item: Dict[str, Any], umbral: float, seleccion_explicita: bool) -> bool:
@@ -378,7 +371,8 @@ async def run_investigador(state: Dict[str, Any]) -> Dict[str, Any]:
     )
 
     # ── Abstención (AC7) ─────────────────────────────────────────────────────
-    if len(citables) < minimo:
+    if not evidence.assess(verified_sources=len(citables), substantive_fragments=0,
+                           min_sources=minimo, min_substantive_fragments=0).sources_ok:
         nombres = [
             (g["doc_title"] or _clean_doc_title(g["filename"]) or g["filename"] or "Documento")
             for g in solo_contexto.values()
@@ -417,11 +411,9 @@ async def run_investigador(state: Dict[str, Any]) -> Dict[str, Any]:
         doc_id for doc_id, fila in citables.items()
         if getattr(fila, "text_status", None) == library.TextStatus.ABSTRACT_ONLY.value
     }
-    total_sustantivos = sum(
-        min(len(items), 1) if doc_id in solo_resumen else len(items)
-        for doc_id, items in sustantivos.items()
-    )
-    if total_sustantivos < minimo_fragmentos:
+    total_sustantivos = evidence.contar_sustantivos(sustantivos, solo_resumen)
+    if not evidence.assess(verified_sources=len(citables), substantive_fragments=total_sustantivos,
+                           min_sources=minimo, min_substantive_fragments=minimo_fragmentos).fragments_ok:
         nombres = [citables[d].title for d in citables if d in solo_resumen]
         mensaje = _mensaje_sin_contenido(
             sustantivos=total_sustantivos, minimo=minimo_fragmentos, fuentes=len(citables),

@@ -640,6 +640,51 @@ async def list_documents(
         return []
 
 
+async def list_doc_chunks(
+    qdrant_url: str,
+    collection: str,
+    doc_id: str,
+    api_key: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    """Fragmentos (``text``, ``section``, ``chunk_index``) de un documento, **sin** embeddings ni LLM.
+
+    Lectura directa por ``doc_id`` para la comprobación previa de evidencia (SPEC-043 / T31.3).
+    ``collection`` ya viene compuesta por ``project_context``. Si el índice no responde,
+    lanza: «no pude leer» no es «no hay fragmentos», y quien llama debe distinguirlos.
+    """
+    if not await is_qdrant_available(qdrant_url, api_key):
+        for path in _local_collection_dir(collection).glob("*.json"):
+            data = _load_local_document(path)
+            if data and data.get("doc_id") == doc_id:
+                return [dict(c) for c in data.get("chunks", [])]
+        return []
+
+    headers = {"api-key": api_key} if api_key else {}
+    out: List[Dict[str, Any]] = []
+    async with httpx.AsyncClient(base_url=qdrant_url, timeout=10.0, headers=headers) as client:
+        check = await client.get(f"/collections/{collection}")
+        if check.status_code == 404:
+            return []
+        check.raise_for_status()
+        offset = None
+        while True:
+            body: Dict[str, Any] = {
+                "filter": {"must": [{"key": "doc_id", "match": {"value": doc_id}}]},
+                "limit": 250, "with_payload": True, "with_vector": False,
+            }
+            if offset is not None:
+                body["offset"] = offset
+            resp = await client.post(f"/collections/{collection}/points/scroll", json=body)
+            resp.raise_for_status()
+            result = resp.json().get("result", {})
+            points = result.get("points", [])
+            out.extend(p.get("payload", {}) for p in points)
+            offset = result.get("next_page_offset")
+            if not offset or not points:
+                break
+    return out
+
+
 async def delete_document(
     qdrant_url: str,
     collection: str,
