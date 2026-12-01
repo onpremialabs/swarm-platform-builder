@@ -104,3 +104,17 @@ reporting_guides:
 output:
   formats: [html, latex]
   template: generic
+  # Catalogo de plantillas (SPEC-039 / T27.4, AC6). Anadir una = declararla aqui y dejar su fichero bajo
+  # export/; se valida al cargar (platform/projects/output.py + tex_safety.py), sin tocar Python.
+  # `generic` siempre existe. Solo se incluyen plantillas PROPIAS y permisivas; para una oficial con
+  # licencia dudosa o no redistribuible se enlaza con `official_url` (no se incluye ni se puede elegir).
+  templates:
+    - id: two-column
+      name: Dos columnas (articulo)
+      formats: [latex, pdf]
+      preamble: export/two-column.tex
+      license: Apache-2.0
+      source: Autoria propia del proyecto; solo clases y paquetes estandar de TeX Live
+    - id: ieee-conference
+      name: IEEE conference (plantilla oficial)
+      official_url: https://www.ieee.org/conferences/publishing/templates.html

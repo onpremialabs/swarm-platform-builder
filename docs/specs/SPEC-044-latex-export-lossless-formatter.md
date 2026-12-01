@@ -205,7 +205,7 @@
   ```yaml
   output:
     formats: [html, latex]      # html | latex | pdf | docx (docx: SPEC-039/T27.3)
-    template: generic           # plantilla LaTeX; `generic` es la única de la primera entrega
+    template: generic           # plantilla LaTeX: `generic` o un id de `output.templates` (SPEC-039/T27.4)
   ```
 - **Plantilla `generic`:** título, autores y afiliaciones, resumen, índice, secciones
   numeradas, tablas y bibliografía con `natbib` o `biblatex`. Más plantillas, después.

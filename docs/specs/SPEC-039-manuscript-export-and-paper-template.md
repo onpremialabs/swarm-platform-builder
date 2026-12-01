@@ -52,6 +52,21 @@
     hash de versión es el de `latex_package.version_hash` (cabecera `X-Export-Version` y `docProps/custom.xml`).
     Límites: figuras fuera (`X-Docx-Figures-Omitted`), listas como texto, enlaces como texto con URL, sin TOC ni
     plantillas por revista.
+  - **T27.4 entregado (catálogo de plantillas, AC6):** `output.template` ya no es un valor fijo: son válidos
+    `generic` (incorporada; su salida y su `.zip` no cambian, hay ficheros dorados que lo comprueban) y los ids
+    registrados en un bloque nuevo **dentro de `output:`** (`output.templates`, sin segundo esquema). Cada entrada:
+    `id`, `name`, `formats` (subconjunto de `latex`/`pdf`; el `.docx` y el HTML no usan plantilla), `preamble`
+    (`export/<fichero>.tex`), `files` opcional (`.sty`/`.cls` que viajan en el `.zip`, en orden alfabético), `license`
+    y `source` (obligatorias si se incluye contenido) y `official_url`. Se valida **al cargar**
+    (`platform/projects/output.py`): id inexistente/duplicado, ruta que escapa de `<proyecto>/export/`, fichero
+    ausente, formato no soportado por la plantilla o plantilla que no cubre los formatos del proyecto son
+    `TemplateError`. El contenido TeX pasa por `platform/projects/tex_safety.py` (lista cerrada: sin
+    `\write`/`\immediate`/`\input`/`\include`/`\openin`/`\openout`/`\catcode`/`\csname`/`^^`, solo clases y
+    paquetes de TeX Live de la imagen). **Licencias:** solo se incluyen plantillas propias y permisivas
+    (`two-column`, Apache-2.0, en `paper-cientifico`); para las oficiales de congresos o revistas se enlaza con
+    `official_url` (entrada solo-enlace: se lista en `/exports` pero no se puede elegir). `GET /exports` lista las
+    plantillas (id, nombre, licencia) y `paper.tex`/`paper.zip`/`paper.pdf` aceptan `?template=<id>` validado contra
+    el catálogo cargado (422 si no existe; el valor nunca forma una ruta). El selector en la UI es T27.7.
   - Queda pendiente decidir si el proyecto «Paper científico» (T27.6) se separa en su propia
     spec, porque no depende de la exportación. No afecta a esta enmienda.
 

@@ -1,0 +1,42 @@
+% BORRADOR - este articulo no esta aprobado o su compuerta de publicacion tiene bloqueantes.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage[authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\DeclareUnicodeCharacter{2074}{\textsuperscript{4}}
+\DeclareUnicodeCharacter{2075}{\textsuperscript{5}}
+\DeclareUnicodeCharacter{2076}{\textsuperscript{6}}
+\DeclareUnicodeCharacter{2077}{\textsuperscript{7}}
+\DeclareUnicodeCharacter{2078}{\textsuperscript{8}}
+\DeclareUnicodeCharacter{2079}{\textsuperscript{9}}
+% Imprime la cita tal y como la dejo el Formateador y registra su clave en el .bib.
+\newcommand{\citeas}[2]{#2\nocite{#1}}
+% Cita a una referencia fuera de la biblioteca verificada: el texto se conserva con una marca visible.
+\newcommand{\citeunv}[2]{#2\ifx\relax#1\relax\else\nocite{#1}\fi\textsuperscript{\textbf{[sin verificar]}}}
+\usepackage{draftwatermark}
+\SetWatermarkText{BORRADOR}
+\SetWatermarkLightness{0.85}
+\title{Titulo}
+\author{Ana \\ {\small U}}
+\date{2026-12-01}
+\begin{document}
+\maketitle
+\begin{abstract}
+Resumen.
+\end{abstract}
+\tableofcontents
+\newpage
+\section{Introduccion}
+
+Texto con cita {[}1{]} y 50\% \& \$x\$.
+\renewcommand{\refname}{Referencias}
+\nocite{ref1}
+\bibliographystyle{plainnat}
+\bibliography{references-borrador}
+\end{document}

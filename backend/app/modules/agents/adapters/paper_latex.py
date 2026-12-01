@@ -32,6 +32,7 @@ from typing import Any, Callable, Collection, Dict, List, Optional, Tuple
 from app.modules.agents.adapters.paper_layout import _MANUAL_NUMBER_RE, _safe_href
 from app.platform.citation_style import AUTHOR_YEAR_STYLES, _author_year_label, _val
 from app.platform.publication_gate.export_mode import DRAFT_SUFFIX
+from app.platform.projects.output import TemplateEntry
 from app.platform.publication_gate.references import is_citable
 
 TEMPLATES = ("generic",)
@@ -417,7 +418,7 @@ def references_to_bibtex(unique_sources: List[Dict[str, Any]],
 # ---------------------------------------------------------------------------
 # Documento
 # ---------------------------------------------------------------------------
-_PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
+_PREAMBLE_HEAD = r"""\documentclass[11pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -427,7 +428,12 @@ _PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
 \usepackage{adjustbox}
 \usepackage[__NATBIB__]{natbib}
 \usepackage[hidelinks]{hyperref}
-\DeclareUnicodeCharacter{2074}{\textsuperscript{4}}
+"""
+
+# Lo que toda plantilla recibe de la plataforma tras su preambulo: caracteres Unicode que el cuerpo
+# puede emitir y las macros de cita que el renderizador usa. Una plantilla del catalogo (T27.4)
+# aporta lo anterior; esto no es suyo y no puede omitirlo ni cambiarlo.
+_PREAMBLE_TAIL = r"""\DeclareUnicodeCharacter{2074}{\textsuperscript{4}}
 \DeclareUnicodeCharacter{2075}{\textsuperscript{5}}
 \DeclareUnicodeCharacter{2076}{\textsuperscript{6}}
 \DeclareUnicodeCharacter{2077}{\textsuperscript{7}}
@@ -438,6 +444,7 @@ _PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
 % Cita a una referencia fuera de la biblioteca verificada: el texto se conserva con una marca visible.
 \newcommand{\citeunv}[2]{#2\ifx\relax#1\relax\else\nocite{#1}\fi\textsuperscript{\textbf{[sin verificar]}}}
 """
+_PREAMBLE = _PREAMBLE_HEAD + _PREAMBLE_TAIL
 
 
 # Marca de borrador (SPEC-039 / AC4). Texto fijo: nada del articulo entra aqui, asi que no hay
@@ -459,6 +466,9 @@ class LatexExport:
     bib: str
     bib_name: str = BIB_NAME
     figures: Dict[str, bytes] = field(default_factory=dict)   # nombre -> bytes (figures/<nombre>)
+    # Ficheros .sty/.cls de la plantilla elegida (T27.4): nombre -> bytes, en la raiz del paquete.
+    # Vacio para `generic`, asi que su zip no cambia.
+    template_files: Dict[str, bytes] = field(default_factory=dict)
     # Fuente unica de las referencias exportadas (T27.2): (n, fuente) de la biblioteca verificada,
     # de la que salen el .bib y el CSL JSON. `omitted` son los n que quedaron fuera por no estar
     # verificados (el .tex los cita con `\citeunv`, nunca con una entrada inventada).
@@ -494,10 +504,10 @@ def build_latex_export(
     sources: Optional[List[Dict[str, Any]]] = None,
     asset_resolver: Optional[Callable[[str], Optional[str]]] = None,
     date: str = "",
-    template: str = DEFAULT_TEMPLATE,
+    template: Any = DEFAULT_TEMPLATE,
     unverified_indexes: Optional[Collection[int]] = None,
 ) -> LatexExport:
-    """Ensambla el ``.tex`` (plantilla ``generic``) y el ``.bib`` de un articulo, sin LLM.
+    """Ensambla el ``.tex`` (plantilla ``generic`` o del catalogo del proyecto) y el ``.bib`` de un articulo, sin LLM.
 
     ``body_markdown`` es el texto formateado: cuerpo con las citas ya convertidas y la lista de
     referencias impresa. ``sources`` son las fuentes del articulo; se filtran con la misma regla
@@ -514,8 +524,13 @@ def build_latex_export(
     instala; el PDF la hereda), comentario ``% BORRADOR`` al inicio del ``.bib`` y bibliografia
     ``references-borrador`` para que el nombre del fichero lo diga y aun asi compile tal cual.
     """
-    if template not in TEMPLATES:
+    # `template`: `"generic"` (incorporada) o una `TemplateEntry` ya validada al cargar el proyecto
+    # (T27.4). Un id suelto que no sea `generic` se rechaza: este modulo no lee ficheros de plantilla.
+    entry = template if isinstance(template, TemplateEntry) else None
+    if entry is None and template not in TEMPLATES:
         raise ValueError(f"Plantilla LaTeX desconocida: {template!r}")
+    if entry is not None and not entry.selectable:
+        raise ValueError(f"La plantilla {entry.id!r} no incluye contenido (solo enlaza a la oficial)")
     from app.modules.agents.adapters.formateador import _build_references
     from app.platform.manuscript import split_references_section
 
@@ -563,7 +578,8 @@ def build_latex_export(
         )
 
     natbib_opt = "authoryear" if style in AUTHOR_YEAR_STYLES else "numbers"
-    head = _PREAMBLE.replace("__NATBIB__", natbib_opt)
+    preamble = _PREAMBLE if entry is None or entry.builtin else entry.preamble + _PREAMBLE_TAIL
+    head = preamble.replace("__NATBIB__", natbib_opt)
     if draft:
         head = DRAFT_TEX_HEADER + head + _DRAFT_WATERMARK
     head += f"\\title{{{escape_latex((title or 'Untitled').strip())}}}\n"
@@ -584,6 +600,7 @@ def build_latex_export(
 
     return LatexExport(tex=head + "\n".join(doc) + "\n", bib=bib, bib_name=bib_name,
                        figures=dict(ctx.figures),
+                       template_files=dict(entry.files) if entry is not None and not entry.builtin else {},
                        references=verified, omitted=omitted, draft=draft,
                        all_refs={n: {k: v for k, v in s.items() if k != _UNVERIFIED_FLAG}
                                  for n, s in refs.items()})
