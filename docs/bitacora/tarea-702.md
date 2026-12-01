@@ -40,7 +40,11 @@ ruta ni pantalla permitía obtener el `.tex`/`.bib`.
 
 ### Verificación
 - `python -m pytest -q tests/test_article_latex_export_api.py` → 8 passed.
-- Suite backend completa (en dos tandas, por tiempo): 1643 passed + 725 passed, 38 skipped; único fallo `test_no_tracked_databases` (WinError 32 en Windows, ajeno).
+- Suite backend completa en una sola corrida (`python -m pytest -q`, 12 min 33 s, con la junction a
+  `frontend/node_modules`): **2369 passed, 38 skipped, 1 failed**. El fallo es
+  `test_no_tracked_databases` (WinError 32 al borrar un `dev.db` temporal en Windows), ajeno a
+  este cambio; sin errores. La ejecución original se hizo en dos tandas (1643 + 725) y dejó un
+  tramo intermedio sin ejecutar; esta corrida lo cubre.
 - `npm run build` y `npm run build:public` → OK.
 - `python scripts/check_i18n.py`, `check_async_states.py`, `check_design_tokens.py` → OK.
 - No se probó la UI en un navegador.
