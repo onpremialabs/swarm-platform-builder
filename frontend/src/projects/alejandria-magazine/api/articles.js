@@ -38,6 +38,26 @@ export const articlesApi = {
   getPaper: (id) =>
     api.get(`/api/v1/articles/${id}/paper`, { responseType: 'text' }).then(r => r.data),
 
+  // Descargas disponibles según `output.formats` del proyecto (SPEC-044 / T32.7):
+  // `{formats: ['tex', 'bib'] | [], figures: n}`; `figures` son las imágenes que el
+  // .tex referencia y las descargas no entregan.
+  exports: (id) => api.get(`/api/v1/articles/${id}/exports`).then(r => r.data),
+
+  // Descarga .tex / .bib. Va por axios y no por un <a href>: el endpoint pide Bearer y
+  // `X-Project-Id`, que el cliente adjunta solo. El nombre sale de Content-Disposition.
+  downloadExport: async (id, kind) => {
+    const r = await api.get(`/api/v1/articles/${id}/paper.${kind}`, { responseType: 'blob' });
+    const match = /filename="([^"]+)"/.exec(r.headers['content-disposition'] || '');
+    const url = URL.createObjectURL(r.data);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = match ? match[1] : `articulo.${kind}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
+
   // Render the paper layout for *unsaved* edits. Persists nothing; the server
   // uses the same layout function as the published paper, so preview == PDF.
   previewPaper: (id, payload) =>
