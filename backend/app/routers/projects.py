@@ -17,7 +17,7 @@ from app.models import (
 )
 from sqlalchemy import and_
 from app.core.security import verify_token
-from app.shared.agents_seed import seed_agents_for_project
+from app.shared.agents_seed import seed_agents_for_project, seed_preloaded_flow
 from fastapi import Header
 
 # Import seeding lazily to avoid circular import
@@ -100,6 +100,8 @@ async def create_project(
     await session.refresh(project)
     # Seed template agents based on use case type
     await seed_agents_for_project(project.id, body.use_case_type)
+    # Flujo de la plantilla, ya guardado para el Flow Designer (SPEC-039/AC7)
+    await seed_preloaded_flow(project.id, current_user.id, body.use_case_type)
     return project
 
 

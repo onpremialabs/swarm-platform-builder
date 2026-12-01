@@ -7,6 +7,7 @@ from sqlalchemy import select
 
 from app.models import AgentProfileModel, ProjectUseCaseType
 from app.core.database import AsyncSessionLocal
+from app.platform.projects.guides import render_for_agent
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +55,11 @@ def _agents_from_template(slug: str) -> list[dict]:
                     frontmatter = yaml.safe_load(partes[1]) or {}
                     contenido = partes[2].lstrip()
 
+        # Guías de reporte del proyecto (SPEC-039/AC7): se anexan a los perfiles a los que apuntan.
+        guias = render_for_agent(paquete.reporting_guides, spec.name)
+        if guias:
+            contenido = contenido.rstrip() + "\n\n" + guias
+
         agentes.append({
             "slug": spec.name,
             "name": spec.name.replace("-", " ").title(),
@@ -72,6 +78,10 @@ def _agents_from_template(slug: str) -> list[dict]:
 
 def _alejandria_magazine_agents() -> list[dict]:
     return _agents_from_template("alejandria-magazine")
+
+
+def _paper_cientifico_agents() -> list[dict]:
+    return _agents_from_template("paper-cientifico")
 
 
 def _desarrollo_agents() -> list[dict]:
@@ -159,6 +169,7 @@ def _diseno_agents() -> list[dict]:
 
 _AGENTS_BY_TYPE = {
     ProjectUseCaseType.ALEJANDRIA_MAGAZINE: _alejandria_magazine_agents,
+    ProjectUseCaseType.PAPER_CIENTIFICO:    _paper_cientifico_agents,
     ProjectUseCaseType.DESARROLLO:          _desarrollo_agents,
     ProjectUseCaseType.MARKETING:           _marketing_agents,
     ProjectUseCaseType.TIQUETING:           _tiqueting_agents,
@@ -210,3 +221,36 @@ async def seed_agents_for_project(project_id, use_case_type: ProjectUseCaseType)
                 is_builtin=merged["is_builtin"],
             ))
         await session.commit()
+
+
+async def seed_preloaded_flow(project_id, author_id, use_case_type: ProjectUseCaseType) -> bool:
+    """Guarda en el proyecto el flujo de su plantilla para que el Flow Designer lo muestre.
+
+    Solo actúa si hay una plantilla empaquetada para `use_case_type` y el proyecto aún no tiene
+    ningún flujo guardado. Devuelve si lo creó (SPEC-039 / T27.6 / AC7).
+    """
+    from app.models import SavedFlowModel
+    from app.platform.projects import loader
+    from app.platform.projects.guides import preloaded_flow
+
+    slug = loader.slug_for_use_case(use_case_type.value)
+    if slug is None:
+        return False
+    try:
+        flujo = preloaded_flow(loader.load(slug))
+    except Exception as error:   # plantilla inválida: se avisa, no se rompe la creación
+        logger.warning("No se pudo precargar el flujo de '%s': %s", slug, error)
+        return False
+
+    async with AsyncSessionLocal() as session:
+        existe = await session.execute(
+            select(SavedFlowModel).where(SavedFlowModel.project_id == project_id).limit(1)
+        )
+        if existe.scalars().first():
+            return False
+        session.add(SavedFlowModel(
+            name=flujo["name"], author_id=author_id, project_id=project_id,
+            nodes=flujo["nodes"], edges=flujo["edges"], flow_sequence=flujo["flow_sequence"],
+        ))
+        await session.commit()
+    return True

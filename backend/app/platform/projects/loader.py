@@ -38,6 +38,7 @@ from app.platform.engine.agents import AgentSpec, register_agent
 from app.platform.engine.graph import GraphSpec
 from app.platform.engine.routing import ReviewLoop
 from app.platform.planner.config import PlannerConfig, PlannerConfigError, parse_planner
+from app.platform.projects.guides import GuidesConfigError, ReportingGuide, parse_guides
 from app.platform.projects.output import OutputConfig, OutputConfigError, parse_output
 from app.platform.flow_validation import ERROR, NO_RULES, WARNING, FlowRules, Requirement
 from app.platform.publication_gate.config import GateConfig, GateConfigError, parse_gate
@@ -79,6 +80,8 @@ class ProjectPackage:
     planner: PlannerConfig = PlannerConfig()
     #: formatos de exportación y plantilla LaTeX (`output:`, SPEC-044); sin bloque, solo HTML.
     output: OutputConfig = OutputConfig()
+    #: guías de reporte (`reporting_guides:`, SPEC-039/AC7); vacío si el proyecto no declara ninguna.
+    reporting_guides: Tuple[ReportingGuide, ...] = ()
 
     def profile_path(self, agent: str) -> Optional[Path]:
         return self.profiles.get(agent)
@@ -301,6 +304,13 @@ def _salida(datos: Dict[str, Any]) -> OutputConfig:
         raise TemplateError(str(exc)) from exc
 
 
+def _guias(datos: Dict[str, Any], nombres: set) -> Tuple[ReportingGuide, ...]:
+    try:
+        return parse_guides(datos.get("reporting_guides"), nombres)
+    except GuidesConfigError as exc:
+        raise TemplateError(str(exc)) from exc
+
+
 def load_from(raiz: Path) -> ProjectPackage:
     """Lee y valida el proyecto que hay en `raiz`."""
     plantilla = raiz / PLANTILLA
@@ -331,6 +341,7 @@ def load_from(raiz: Path) -> ProjectPackage:
         research=_investigacion(datos),
         planner=_planificador(datos),
         output=_salida(datos),
+        reporting_guides=_guias(datos, {a.name for a in agentes}),
     )
 
 
@@ -362,6 +373,14 @@ def load(slug: str) -> ProjectPackage:
         paquete.slug, len(paquete.agents), list(paquete.graph.sequence),
     )
     return paquete
+
+
+def slug_for_use_case(use_case_type: str) -> Optional[str]:
+    """Slug del proyecto empaquetado cuyo `use_case_type` es el dado, o `None`."""
+    for slug in available_slugs():
+        if load(slug).use_case_type == str(use_case_type):
+            return slug
+    return None
 
 
 def load_all() -> List[ProjectPackage]:

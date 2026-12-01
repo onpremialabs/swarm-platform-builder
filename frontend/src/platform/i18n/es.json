@@ -119,6 +119,10 @@
         "label": "AlejandrIA Magazine",
         "description": "Flujo editorial completo para revista científica."
       },
+      "paper_cientifico": {
+        "label": "Paper científico",
+        "description": "Manuscrito para revista o congreso: agentes, guías de reporte (CONSORT, PRISMA, STROBE) y flujo precargado."
+      },
       "desarrollo": {
         "label": "Desarrollo",
         "description": "Agentes orientados a ciclos de desarrollo de software."
@@ -211,6 +215,7 @@
   "dashboard": {
     "useCase": {
       "alejandria_magazine": "Revista científica",
+      "paper_cientifico": "Paper científico",
       "desarrollo": "Desarrollo de software",
       "marketing": "Marketing",
       "tiqueting": "Tiqueting",

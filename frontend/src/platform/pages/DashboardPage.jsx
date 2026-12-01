@@ -23,8 +23,11 @@ const USE_CASE_ICON = {
   custom:              <Wand2 size={16} />,
 };
 
+USE_CASE_ICON.paper_cientifico = <FileText size={16} />;
+
 const USE_CASE_LABEL = {
   alejandria_magazine: 'dashboard.useCase.alejandria_magazine',
+  paper_cientifico:    'dashboard.useCase.paper_cientifico',
   desarrollo:          'dashboard.useCase.desarrollo',
   marketing:           'dashboard.useCase.marketing',
   tiqueting:           'dashboard.useCase.tiqueting',
@@ -34,6 +37,7 @@ const USE_CASE_LABEL = {
 
 const USE_CASE_COLOR = {
   alejandria_magazine: 'var(--brand)',
+  paper_cientifico:    'var(--brand)',
   desarrollo:          'var(--agent-format)',
   marketing:           'var(--agent-review)',
   tiqueting:           'var(--agent-research)',
