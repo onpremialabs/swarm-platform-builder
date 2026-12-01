@@ -69,7 +69,7 @@ export default function ArticleDetailPage() {
   const [gateError, setGateError] = useState(null);
   const [runs, setRuns] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [exportsInfo, setExportsInfo] = useState({ formats: [], figures: 0, pdfUnavailable: false });
+  const [exportsInfo, setExportsInfo] = useState({ formats: [], figures: 0, pdfUnavailable: false, mode: 'final', reasons: [] });
   const [exportsLoading, setExportsLoading] = useState(true);
   const [exportsError, setExportsError] = useState(false);
   const [downloading, setDownloading] = useState(null);
@@ -111,16 +111,25 @@ export default function ArticleDetailPage() {
     setExportsLoading(true);
     setExportsError(false);
     return articlesApi.exports(id)
-      .then((d) => setExportsInfo({ formats: d.formats || [], figures: d.figures || 0, pdfUnavailable: d.pdf?.available === false }))
-      .catch(() => { setExportsError(true); setExportsInfo({ formats: [], figures: 0, pdfUnavailable: false }); })
+      .then((d) => setExportsInfo({ formats: d.formats || [], figures: d.figures || 0, pdfUnavailable: d.pdf?.available === false, mode: d.mode === 'draft' ? 'draft' : 'final', reasons: d.reasons || [] }))
+      .catch(() => { setExportsError(true); setExportsInfo({ formats: [], figures: 0, pdfUnavailable: false, mode: 'final', reasons: [] }); })
       .finally(() => setExportsLoading(false));
   }, [id]);
 
-  useEffect(() => { cargarDescargas(); }, [cargarDescargas]);
+  // Se recalcula si cambia el estado (aprobar/publicar): el modo final/borrador depende de él.
+  useEffect(() => { cargarDescargas(); }, [cargarDescargas, currentArticle?.status]);
+
+  // Por qué solo hay borrador (SPEC-039 / AC4): los motivos vienen del servidor como códigos.
+  const EXPORT_REASONS = {
+    not_approved: t('detail.exportReasonNotApproved'),
+    no_gate_report: t('detail.exportReasonNoGateReport'),
+    gate_stale: t('detail.exportReasonGateStale'),
+    gate_blockers: t('detail.exportReasonGateBlockers'),
+  };
 
   const handleDownload = async (kind) => {
     setDownloading(kind);
-    try { await articlesApi.downloadExport(id, kind); }
+    try { await articlesApi.downloadExport(id, kind, exportsInfo.mode === 'draft'); }
     catch (err) { toast.error(describeApiError(err, t('detail.downloadError'))); }
     finally { setDownloading(null); }
   };
@@ -606,28 +615,36 @@ export default function ArticleDetailPage() {
               )}
               {!exportsLoading && !exportsError && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                  {exportsInfo.mode === 'draft' && (
+                    <div role="note" style={{ fontSize: 'var(--font-size-xs)', color: 'var(--status-warning)' }}>
+                      {t('detail.exportDraftNotice', {
+                        reasons: (exportsInfo.reasons.length ? exportsInfo.reasons : ['unknown'])
+                          .map((r) => EXPORT_REASONS[r] || t('detail.exportReasonUnknown')).join('; '),
+                      })}
+                    </div>
+                  )}
                   {exportsInfo.formats.includes('tex') && (
                     <button className="btn btn-ghost btn-sm w-full" onClick={() => handleDownload('tex')}
-                      disabled={downloading !== null} aria-label={t('detail.downloadTexAria')}>
-                      <FileText size={13} /> {t('detail.downloadTex')}
+                      disabled={downloading !== null} aria-label={exportsInfo.mode === 'draft' ? t('detail.downloadTexDraftAria') : t('detail.downloadTexAria')}>
+                      <FileText size={13} /> {exportsInfo.mode === 'draft' ? t('detail.downloadTexDraft') : t('detail.downloadTex')}
                     </button>
                   )}
                   {exportsInfo.formats.includes('bib') && (
                     <button className="btn btn-ghost btn-sm w-full" onClick={() => handleDownload('bib')}
-                      disabled={downloading !== null} aria-label={t('detail.downloadBibAria')}>
-                      <FileText size={13} /> {t('detail.downloadBib')}
+                      disabled={downloading !== null} aria-label={exportsInfo.mode === 'draft' ? t('detail.downloadBibDraftAria') : t('detail.downloadBibAria')}>
+                      <FileText size={13} /> {exportsInfo.mode === 'draft' ? t('detail.downloadBibDraft') : t('detail.downloadBib')}
                     </button>
                   )}
                   {exportsInfo.formats.includes('pdf') && (
                     <button className="btn btn-ghost btn-sm w-full" onClick={() => handleDownload('pdf')}
-                      disabled={downloading !== null} aria-busy={downloading === 'pdf'} aria-label={t('detail.downloadPdfAria')}>
-                      <FileText size={13} /> {downloading === 'pdf' ? t('detail.downloadPdfBusy') : t('detail.downloadPdf')}
+                      disabled={downloading !== null} aria-busy={downloading === 'pdf'} aria-label={exportsInfo.mode === 'draft' ? t('detail.downloadPdfDraftAria') : t('detail.downloadPdfAria')}>
+                      <FileText size={13} /> {downloading === 'pdf' ? t('detail.downloadPdfBusy') : (exportsInfo.mode === 'draft' ? t('detail.downloadPdfDraft') : t('detail.downloadPdf'))}
                     </button>
                   )}
                   {exportsInfo.pdfUnavailable && (
                     <div role="note" style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)' }}>{t('detail.exportPdfUnavailable')}</div>
                   )}
-                  <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)' }}>{t('detail.exportBibNote')}</div>
+                  <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)' }}>{exportsInfo.mode === 'draft' ? t('detail.exportBibNoteDraft') : t('detail.exportBibNote')}</div>
                   {exportsInfo.figures > 0 && (
                     <div role="note" style={{ fontSize: 'var(--font-size-xs)', color: 'var(--status-warning)' }}>
                       {t('detail.exportFiguresNote', { n: exportsInfo.figures })}

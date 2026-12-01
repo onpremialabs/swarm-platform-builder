@@ -31,6 +31,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from app.modules.agents.adapters.paper_layout import _MANUAL_NUMBER_RE, _safe_href
 from app.platform.citation_style import AUTHOR_YEAR_STYLES, _author_year_label, _val
+from app.platform.publication_gate.export_mode import DRAFT_SUFFIX
 
 TEMPLATES = ("generic",)
 DEFAULT_TEMPLATE = "generic"
@@ -426,6 +427,17 @@ _PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
 """
 
 
+# Marca de borrador (SPEC-039 / AC4). Texto fijo: nada del articulo entra aqui, asi que no hay
+# nada que escapar. En el .bib todo lo que queda fuera de una entrada es comentario para BibTeX.
+DRAFT_TEX_HEADER = "% BORRADOR - este articulo no esta aprobado o su compuerta de publicacion tiene bloqueantes.\n"
+DRAFT_BIB_HEADER = "% BORRADOR - bibliografia de un articulo no aprobado; no es la version final.\n\n"
+_DRAFT_WATERMARK = (
+    "\\usepackage{draftwatermark}\n"
+    "\\SetWatermarkText{BORRADOR}\n"
+    "\\SetWatermarkLightness{0.85}\n"
+)
+
+
 @dataclass
 class LatexExport:
     tex: str
@@ -449,6 +461,7 @@ def _author_block(authors: List[Dict[str, Any]]) -> str:
 
 def build_latex_export(
     *,
+    draft: bool = False,
     title: str,
     authors: List[Dict[str, Any]],
     abstract: str,
@@ -464,6 +477,11 @@ def build_latex_export(
     ``body_markdown`` es el texto formateado: cuerpo con las citas ya convertidas y la lista de
     referencias impresa. ``sources`` son las fuentes del articulo; se filtran con la misma regla
     que el Formateador, de modo que el ``.bib`` tiene una entrada por cada referencia impresa.
+
+    ``draft=True`` (SPEC-039 / AC4) produce un **borrador**: marca de agua «BORRADOR» en cada
+    pagina del ``.tex`` (paquete ``draftwatermark``, de ``texlive-latex-extra``, que el Dockerfile ya
+    instala; el PDF la hereda), comentario ``% BORRADOR`` al inicio del ``.bib`` y bibliografia
+    ``references-borrador`` para que el nombre del fichero lo diga y aun asi compile tal cual.
     """
     if template not in TEMPLATES:
         raise ValueError(f"Plantilla LaTeX desconocida: {template!r}")
@@ -484,6 +502,9 @@ def build_latex_export(
     tail = markdown_to_latex(after, _ctx=ctx) if after else ""
 
     bib = references_to_bibtex(unique)
+    bib_name = BIB_NAME + (DRAFT_SUFFIX if draft else "")
+    if draft:
+        bib = DRAFT_BIB_HEADER + bib
     biblio = ""
     if refs:
         heading = "Referencias" if style in ("apa", "vancouver") else "References"
@@ -491,11 +512,13 @@ def build_latex_export(
         bst = "plainnat" if style in AUTHOR_YEAR_STYLES else "unsrtnat"
         biblio = (
             f"\\renewcommand{{\\refname}}{{{heading}}}\n\\nocite{{{keys}}}\n"
-            f"\\bibliographystyle{{{bst}}}\n\\bibliography{{{BIB_NAME}}}"
+            f"\\bibliographystyle{{{bst}}}\n\\bibliography{{{bib_name}}}"
         )
 
     natbib_opt = "authoryear" if style in AUTHOR_YEAR_STYLES else "numbers"
     head = _PREAMBLE.replace("__NATBIB__", natbib_opt)
+    if draft:
+        head = DRAFT_TEX_HEADER + head + _DRAFT_WATERMARK
     head += f"\\title{{{escape_latex((title or 'Untitled').strip())}}}\n"
     head += f"\\author{{{_author_block(authors)}}}\n"
     head += f"\\date{{{escape_latex((date or '').strip())}}}\n"
@@ -509,4 +532,5 @@ def build_latex_export(
             doc.append(chunk)
     doc.append("\\end{document}")
 
-    return LatexExport(tex=head + "\n".join(doc) + "\n", bib=bib, figures=dict(ctx.figures))
+    return LatexExport(tex=head + "\n".join(doc) + "\n", bib=bib, bib_name=bib_name,
+                       figures=dict(ctx.figures))

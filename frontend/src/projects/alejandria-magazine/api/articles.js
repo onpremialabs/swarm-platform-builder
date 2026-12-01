@@ -39,19 +39,20 @@ export const articlesApi = {
     api.get(`/api/v1/articles/${id}/paper`, { responseType: 'text' }).then(r => r.data),
 
   // Descargas disponibles según `output.formats` del proyecto (SPEC-044 / T32.7):
-  // `{formats: ['tex', 'bib'] | [], figures: n}`; `figures` son las imágenes que el
+  // `{formats: ['tex', 'bib'] | [], figures: n, mode: 'final' | 'draft', reasons: [...]}`; `figures` son las imágenes que el
   // .tex referencia y las descargas no entregan.
   exports: (id) => api.get(`/api/v1/articles/${id}/exports`).then(r => r.data),
 
-  // Descarga .tex / .bib. Va por axios y no por un <a href>: el endpoint pide Bearer y
+  // Descarga .tex / .bib / .pdf. `draft` = true pide el BORRADOR con marca de agua (SPEC-039 / AC4):
+  // `exports()` dice en `mode` si hace falta. Va por axios y no por un <a href>: el endpoint pide Bearer y
   // `X-Project-Id`, que el cliente adjunta solo. El nombre sale de Content-Disposition.
   // Con `responseType: 'blob'` un error llega como Blob: se reabre como JSON para que el
   // motivo del servidor (p. ej. «motor TeX no instalado», fallo de compilación del .pdf) llegue a
   // `describeApiError`. El .pdf se compila al pedirlo y puede tardar: no hay almacenado.
-  downloadExport: async (id, kind) => {
+  downloadExport: async (id, kind, draft = false) => {
     let r;
     try {
-      r = await api.get(`/api/v1/articles/${id}/paper.${kind}`, { responseType: 'blob' });
+      r = await api.get(`/api/v1/articles/${id}/paper.${kind}`, { responseType: 'blob', params: draft ? { draft: true } : undefined });
     } catch (err) {
       const data = err?.response?.data;
       if (data instanceof Blob) {

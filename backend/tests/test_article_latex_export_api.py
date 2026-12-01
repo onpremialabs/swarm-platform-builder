@@ -7,6 +7,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.models import ArticleStatus, ScientificFormat
+from app.platform.publication_gate.service import text_sha256
 from app.routers import articles as router
 from app.routers.articles import (
     _download_name, get_article_exports, get_article_paper_bib, get_article_paper_tex,
@@ -51,7 +52,11 @@ class _Session:
 
 
 class _Report:
+    """Informe de compuerta vigente y sin bloqueantes sobre BODY: con un articulo `published`, es
+    lo que hace que la descarga sea «final» (SPEC-039 / AC4). Antes bastaba `sources`."""
     sources = SOURCES
+    criteria = {"passed": True}
+    text_sha256 = text_sha256(BODY)
 
 
 @pytest.fixture(autouse=True)
@@ -128,7 +133,8 @@ async def test_empty_text_is_a_clear_error():
 @pytest.mark.asyncio
 async def test_exports_lists_formats_of_the_project():
     out = await get_article_exports("a1", ADMIN, _Session(_Article()))
-    assert out == {"formats": ["tex", "bib"], "figures": 0}
+    # `mode`/`reasons` (SPEC-039 / AC4): un publicado con compuerta limpia es final.
+    assert out == {"formats": ["tex", "bib"], "figures": 0, "mode": "final", "reasons": []}
 
 
 @pytest.mark.asyncio
