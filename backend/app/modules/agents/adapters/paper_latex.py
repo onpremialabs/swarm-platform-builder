@@ -465,6 +465,9 @@ class LatexExport:
     references: List[Tuple[int, Dict[str, Any]]] = field(default_factory=list)
     omitted: List[int] = field(default_factory=list)
     draft: bool = False
+    # Todas las referencias impresas (n -> fuente), verificadas o no: el exportador .docx (T27.3)
+    # resuelve las citas del texto con ellas, igual que el .tex, sin repetir la preparacion.
+    all_refs: Dict[int, Dict[str, Any]] = field(default_factory=dict)
 
 
 def _author_block(authors: List[Dict[str, Any]]) -> str:
@@ -581,4 +584,6 @@ def build_latex_export(
 
     return LatexExport(tex=head + "\n".join(doc) + "\n", bib=bib, bib_name=bib_name,
                        figures=dict(ctx.figures),
-                       references=verified, omitted=omitted, draft=draft)
+                       references=verified, omitted=omitted, draft=draft,
+                       all_refs={n: {k: v for k, v in s.items() if k != _UNVERIFIED_FLAG}
+                                 for n, s in refs.items()})

@@ -137,9 +137,10 @@ planner:
 # `pdf` (T32.6, ADR-0014) es válido pero NO está activado por defecto: compila en un sandbox con el
 # TeX Live de la imagen Docker del backend y hasta que se verifique con un artículo real en esa
 # imagen es una decisión explícita de cada despliegue. Para activarlo: `formats: [html, latex, pdf]`.
+# `docx` (SPEC-039/T27.3) va activado: es Python puro (sin motor externo) y sale por la misma regla de borradores.
 # Sin motor TeX (desarrollo local sin Docker) el PDF se desactiva con aviso y lo demás sigue igual.
 output:
-  formats: [html, latex]
+  formats: [html, latex, docx]
   template: generic
 
 # ── Compuerta de publicación (SPEC-032, ADR-0011) ───────────────────────────
