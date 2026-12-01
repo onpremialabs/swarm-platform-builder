@@ -1,4 +1,5 @@
 import api from '../../../platform/api/client';
+import { downloadNotices, exportPath, fallbackFilename } from '../exportMenu';
 
 export const articlesApi = {
   list: (params) => api.get('/api/v1/articles', { params }).then(r => r.data),
@@ -39,20 +40,26 @@ export const articlesApi = {
     api.get(`/api/v1/articles/${id}/paper`, { responseType: 'text' }).then(r => r.data),
 
   // Descargas disponibles según `output.formats` del proyecto (SPEC-044 / T32.7):
-  // `{formats: ['tex', 'bib'] | [], figures: n, mode: 'final' | 'draft', reasons: [...]}`; `figures` son las imágenes que el
-  // .tex referencia y las descargas no entregan.
+  // `{formats: ['tex','bib','csl','zip','docx','pdf'] | [], figures: n, mode: 'final' | 'draft', reasons: [...],
+  // templates: [{id, name, license, formats, default}], official_templates: [{id, name, official_url}]}`;
+  // `figures` son las imágenes que el .tex suelto referencia y no entrega (el .zip sí las lleva).
   exports: (id) => api.get(`/api/v1/articles/${id}/exports`).then(r => r.data),
 
-  // Descarga .tex / .bib / .pdf. `draft` = true pide el BORRADOR con marca de agua (SPEC-039 / AC4):
-  // `exports()` dice en `mode` si hace falta. Va por axios y no por un <a href>: el endpoint pide Bearer y
-  // `X-Project-Id`, que el cliente adjunta solo. El nombre sale de Content-Disposition.
+  // Descarga `kind` = tex | bib | pdf | zip | csl | docx. `params` lo arma `downloadParams()` (exportMenu.js):
+  // `draft: true` pide el BORRADOR con marca de agua (SPEC-039 / AC4; `exports()` dice en `mode` si
+  // hace falta) y `template` elige plantilla (solo .tex/.zip/.pdf). Va por axios y no por un <a href>:
+  // el endpoint pide Bearer y `X-Project-Id`, que el cliente adjunta solo. El nombre sale de
+  // Content-Disposition. Devuelve los avisos de las cabeceras (figuras del .docx y referencias
+  // omitidas) para que la UI los muestre tras la descarga.
   // Con `responseType: 'blob'` un error llega como Blob: se reabre como JSON para que el
   // motivo del servidor (p. ej. «motor TeX no instalado», fallo de compilación del .pdf) llegue a
-  // `describeApiError`. El .pdf se compila al pedirlo y puede tardar: no hay almacenado.
-  downloadExport: async (id, kind, draft = false) => {
+  // `classifyDownloadError`. El .pdf se compila al pedirlo y puede tardar: no hay almacenado.
+  downloadExport: async (id, kind, params = {}) => {
+    const path = exportPath(id, kind);
+    if (!path) throw new Error(`Formato de exportación desconocido: ${kind}`);
     let r;
     try {
-      r = await api.get(`/api/v1/articles/${id}/paper.${kind}`, { responseType: 'blob', params: draft ? { draft: true } : undefined });
+      r = await api.get(path, { responseType: 'blob', params: Object.keys(params).length ? params : undefined });
     } catch (err) {
       const data = err?.response?.data;
       if (data instanceof Blob) {
@@ -64,11 +71,12 @@ export const articlesApi = {
     const url = URL.createObjectURL(r.data);
     const a = document.createElement('a');
     a.href = url;
-    a.download = match ? match[1] : `articulo.${kind}`;
+    a.download = match ? match[1] : fallbackFilename(kind);
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+    return downloadNotices(r.headers);
   },
 
   // Render the paper layout for *unsaved* edits. Persists nothing; the server

@@ -67,6 +67,17 @@
     `official_url` (entrada solo-enlace: se lista en `/exports` pero no se puede elegir). `GET /exports` lista las
     plantillas (id, nombre, licencia) y `paper.tex`/`paper.zip`/`paper.pdf` aceptan `?template=<id>` validado contra
     el catálogo cargado (422 si no existe; el valor nunca forma una ruta). El selector en la UI es T27.7.
+  - **T27.7 entregado (menú «Exportar» en el detalle del artículo):** sustituye a la tarjeta «Descargas» de SPEC-044
+    (no se mantienen las dos). Vive en `projects/alejandria-magazine/components/ExportMenu.jsx` y su lógica pura
+    (acciones según `/exports`, `?draft=true` en borrador, `?template=<id>` solo si no es la por defecto y solo en
+    `.tex`/`.zip`/`.pdf`, avisos por cabecera y clasificación de errores) en `exportMenu.js`, con tests `node`. Una sola vía
+    de descarga: `articlesApi.downloadExport(id, kind, params)`, ampliada con `zip`, `csl` y `docx`. El selector de plantilla
+    se oculta si solo existe `generic`; las entradas solo-enlace son enlaces `https` no seleccionables; una plantilla que
+    no admite un formato deshabilita esa acción. Tras descargar avisa (no bloquea) de las figuras omitidas del `.docx`
+    (`X-Docx-Figures-Omitted`) y de las referencias no verificadas (`X-Export-Omitted-References`). **Límite conocido:** el
+    backend no declara `expose_headers` en CORS, así que con la API en otro origen esos avisos no se verían (con el proxy
+    de Vite o el mismo origen, sí). La comprobación en navegador está en `docs/qa/recorrido-paper.md` §9. El «selector de
+    plantilla en el modal del Flow Designer» del §4 sigue sin cubrirse: esta tarea lo resuelve en el menú de exportación.
   - Queda pendiente decidir si el proyecto «Paper científico» (T27.6) se separa en su propia
     spec, porque no depende de la exportación. No afecta a esta enmienda.
 
