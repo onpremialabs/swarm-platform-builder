@@ -74,9 +74,9 @@
     de descarga: `articlesApi.downloadExport(id, kind, params)`, ampliada con `zip`, `csl` y `docx`. El selector de plantilla
     se oculta si solo existe `generic`; las entradas solo-enlace son enlaces `https` no seleccionables; una plantilla que
     no admite un formato deshabilita esa acción. Tras descargar avisa (no bloquea) de las figuras omitidas del `.docx`
-    (`X-Docx-Figures-Omitted`) y de las referencias no verificadas (`X-Export-Omitted-References`). **Límite conocido:** el
-    backend no declara `expose_headers` en CORS, así que con la API en otro origen esos avisos no se verían (con el proxy
-    de Vite o el mismo origen, sí). La comprobación en navegador está en `docs/qa/recorrido-paper.md` §9. El «selector de
+    (`X-Docx-Figures-Omitted`) y de las referencias no verificadas (`X-Export-Omitted-References`). **CORS:** el
+    backend expone esas cabeceras y `Content-Disposition` con `expose_headers` (`_EXPOSED_HEADERS` en `app/main.py`), de modo
+    que también funcionan con la API en otro origen. La comprobación en navegador está en `docs/qa/recorrido-paper.md` §9. El «selector de
     plantilla en el modal del Flow Designer» del §4 sigue sin cubrirse: esta tarea lo resuelve en el menú de exportación.
   - Queda pendiente decidir si el proyecto «Paper científico» (T27.6) se separa en su propia
     spec, porque no depende de la exportación. No afecta a esta enmienda.

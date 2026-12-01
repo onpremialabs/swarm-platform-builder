@@ -127,5 +127,5 @@ Tiempos, fallos, textos confusos y todo lo que esperabas y no apareció. Registr
 | 9.10 | Aprobar y publicar con el menú cargado | El modo pasa a final sin recargar la página | |
 | 9.11 | Provocar 409 (cambiar el estado en otra pestaña), 422 de plantilla y 403/404 | Mensaje traducido, sin texto del servidor sin escapar; el menú se actualiza tras 409/422 | |
 | 9.12 | Repetir 9.1 a 9.11 en es/en y en tema claro/oscuro | Sin claves a la vista; todo legible; el panel no se corta en pantallas estrechas | |
-| 9.13 | Si el frontend se sirve desde otro origen que el API (`VITE_API_URL`) | Los avisos 9.8/9.9 solo aparecen si el backend expone las cabeceras `X-*` por CORS (hoy no hay `expose_headers`) | |
+| 9.13 | Si el frontend se sirve desde otro origen que el API (`VITE_API_URL`) | Los avisos 9.8/9.9 aparecen y el fichero conserva su nombre (`Content-Disposition`): el backend expone esas cabeceras por CORS (`expose_headers`). Sin eso el nombre caería a `articulo.<ext>` | |
 

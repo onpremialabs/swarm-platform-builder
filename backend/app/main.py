@@ -342,12 +342,25 @@ _raw_origins = os.environ.get(
 )
 _allowed_origins = [o.strip() for o in _raw_origins.split(",") if o.strip()]
 
+# Cabeceras de respuesta que el navegador solo deja leer a JavaScript si se exponen
+# (con la API en otro origen, p. ej. VITE_API_URL). Son las que lee el menú «Exportar»
+# (T27.7): el nombre del fichero y los avisos de la descarga. Una cabecera nueva que
+# deba leer el cliente se añade aquí; hay un test que comprueba que siguen expuestas.
+_EXPOSED_HEADERS = [
+    "Content-Disposition",
+    "X-Export-Version",
+    "X-Export-Omitted-References",
+    "X-Docx-Figures-Omitted",
+    "X-Latex-Figures-Omitted",
+]
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_allowed_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
+    expose_headers=_EXPOSED_HEADERS,
 )
 
 # Registrar routers
