@@ -50,6 +50,10 @@
   modelo de amenaza y consecuencias en [ADR-0014](../adr/0014-motor-tex-compilacion-pdf.md).
   El PDF sigue siendo opcional por proyecto (`output.formats`) y por despliegue: sin motor (local sin
   Docker) se desactiva con aviso. Se genera bajo demanda y no se almacena.
+- Nota (2026-12-01, T27.5): las descargas `paper.tex`, `paper.bib` y `paper.pdf` quedan sujetas a
+  **AC4 de [SPEC-039](SPEC-039-manuscript-export-and-paper-template.md)**: solo un artículo
+  aprobado y publicado, con la compuerta sin bloqueantes vigente, se exporta como final; cualquier otro
+  exige `?draft=true` (409 si no) y sale con marca de agua «BORRADOR».
 
 ## 1. Problema
 
@@ -140,6 +144,8 @@
 - [ ] **AC8** — *Given* un artículo publicado y un proyecto con `output.formats` que incluye
   `latex` *When* se pide la exportación *Then* se obtienen un `.tex` y un `.bib` generados
   **sin LLM** (un test comprueba que no se llama a `call_llm`) y descargables por la API.
+  La descarga como «final» está sujeta a AC4 de SPEC-039 (T27.5): un artículo no aprobado, o con la
+  compuerta bloqueante, solo se descarga como borrador marcado (`?draft=true`).
 - [ ] **AC9** — *Given* el texto formateado de un artículo *When* se renderiza a LaTeX
   *Then* **todas las cabeceras y todos los párrafos** del texto aparecen en el `.tex`, en
   orden; un test compara el contenido tras retirar los comandos LaTeX.
@@ -165,7 +171,8 @@
   almacenada y **nunca se descarga ninguna desde la red**.
 - [ ] **AC15** — *Given* un artículo publicado *When* la persona abre su ficha *Then* ve las
   descargas disponibles según el proyecto (`.tex`, `.bib` y, con motor TeX, `.pdf`), con las cadenas por
-  i18n (es/en), y los dos builds de Vite pasan.
+  i18n (es/en), y los dos builds de Vite pasan. Si el artículo solo es exportable como borrador
+  (AC4 de SPEC-039, T27.5), los botones lo dicen y la ficha explica por qué.
 
 ## 4. Diseño propuesto
 

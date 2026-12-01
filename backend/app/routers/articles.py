@@ -1,7 +1,9 @@
 """Articles router: CRUD and workflow for articles."""
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, File
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, UploadFile, File
 from fastapi.responses import HTMLResponse, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -858,21 +860,42 @@ def _declared_formats() -> tuple:
     return tuple(alejandria.package().output.formats)
 
 
-def _download_name(title: str, ext: str) -> str:
+def _download_name(title: str, ext: str, draft: bool = False) -> str:
     """ASCII-only file name from the title: no quotes, CR/LF or path separators can survive."""
     import re
     import unicodedata
 
     base = unicodedata.normalize("NFKD", title or "").encode("ascii", "ignore").decode("ascii")
     base = re.sub(r"[^A-Za-z0-9]+", "-", base).strip("-").lower()[:60].strip("-")
-    return f"{base or 'articulo'}.{ext}"
+    from app.platform.publication_gate.export_mode import DRAFT_SUFFIX
+    return f"{base or 'articulo'}{DRAFT_SUFFIX if draft else ''}.{ext}"
 
 
-async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed: str = "latex"):
+async def _export_mode(session: AsyncSession, article: ArticleModel):
+    """``final`` o ``draft`` para este artículo (SPEC-039 / AC4): el estado y la compuerta deciden,
+    nunca el cliente. Reutilizable por todos los exportadores."""
+    from app.modules.agents.domain import alejandria
+    from app.platform.publication_gate.decision import GateState
+    from app.platform.publication_gate.export_mode import decide_export_mode
+    from app.platform.publication_gate.service import is_current, latest_report
+
+    gate_required = alejandria.package().gate is not None
+    report = await latest_report(session, article.id) if gate_required else None
+    gate = (GateState(passed=bool((report.criteria or {}).get("passed")),
+                      current=is_current(report, article)) if report else None)
+    return decide_export_mode(status=article.status, gate_required=gate_required, gate=gate)
+
+
+async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed: str = "latex",
+                        draft: bool = False):
     """Build the ``.tex``/``.bib`` pair from the article's final text. No LLM, no network.
 
     ``fmt_needed`` is the ``output.formats`` entry that authorizes the request: ``latex`` for the
-    sources, ``pdf`` for the compiled file (which is built from the same export)."""
+    sources, ``pdf`` for the compiled file (which is built from the same export).
+
+    ``draft`` is only the client's *consent* to receive a draft (``?draft=true``); it can never
+    produce a final: an article that is not final gets 409 without it and a watermarked draft
+    with it (SPEC-039 / AC4). Returns ``(export, mode)``."""
     from app.modules.agents.adapters.paper_latex import build_latex_export
     from app.modules.agents.domain import alejandria
     from app.platform.assets import make_project_resolver
@@ -885,10 +908,19 @@ async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed
     if not (article.body or "").strip():
         raise HTTPException(status_code=422, detail="El artículo no tiene texto que exportar")
 
+    mode = await _export_mode(session, article)
+    if mode.draft and not draft:
+        raise HTTPException(status_code=409, detail={
+            "code": "draft_only", "reasons": list(mode.reasons),
+            "message": ("Solo se puede descargar como borrador (?draft=true), con marca de agua: "
+                        + mode.explain()),
+        })
+
     # Same sources the publication gate evaluated: the .bib has one entry per printed reference.
     report = await latest_report(session, article.id)
     fmt = (article.scientific_format.value if article.scientific_format else None) or "apa"
     return build_latex_export(
+        draft=mode.draft,
         title=article.title or "",
         authors=system_authors(article.authors),
         abstract=article.abstract or "",
@@ -898,7 +930,7 @@ async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed
         asset_resolver=make_project_resolver(str(article.project_id or "")),
         date=system_date(article.created_at),
         template=alejandria.package().output.template,
-    )
+    ), mode
 
 
 def _download(content: str, media_type: str, filename: str, extra: dict | None = None) -> Response:
@@ -926,14 +958,18 @@ async def get_article_exports(
     declared = _declared_formats()
     if not ({"latex", "pdf"} & set(declared)) or not (article.body or "").strip():
         return {"formats": [], "figures": 0}
+    # `mode` (SPEC-039 / AC4): `final` or `draft`, so the UI does not have to guess. In `draft`
+    # the downloads need `?draft=true` and carry the «BORRADOR» watermark; `reasons` says why.
+    mode = await _export_mode(session, article)
+    marks = {"mode": mode.mode, "reasons": list(mode.reasons)}
     if "latex" not in declared:
         # Only `pdf` declared: no .tex/.bib downloads, just the compiled file.
         from app.platform.latex_compile import engine_status
         status = engine_status()
-        return {"formats": ["pdf"] if status.available else [], "figures": 0,
+        return {"formats": ["pdf"] if status.available else [], "figures": 0, **marks,
                 "pdf": {"available": status.available, "reason": status.reason}}
-    export = await _latex_export(session, article)
-    info = {"formats": ["tex", "bib"], "figures": len(export.figures)}
+    export, _mode = await _latex_export(session, article, draft=True)
+    info = {"formats": ["tex", "bib"], "figures": len(export.figures), **marks}
     if "pdf" in _declared_formats():
         # The PDF is compiled on demand and never stored: this only says whether this deployment
         # has the engine. Without it the .tex/.bib downloads are unaffected (SPEC-044 / AC13).
@@ -950,12 +986,16 @@ async def get_article_paper_tex(
     article_id: UUID,
     token_data=Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
+    draft: Annotated[bool, Query(description="Acepta recibir un BORRADOR con marca de agua")] = False,
 ):
-    """Download the LaTeX source. Visibility matches ``GET /{id}/paper``."""
+    """Download the LaTeX source. Visibility matches ``GET /{id}/paper``.
+
+    Only an approved article with a clean gate is exported as final; any other needs
+    ``?draft=true`` (watermarked, ``-borrador`` file name) or gets 409 (SPEC-039 / AC4)."""
     article = await _load_viewable_article(session, article_id, token_data)
-    export = await _latex_export(session, article)
+    export, mode = await _latex_export(session, article, draft=draft)
     extra = {"X-Latex-Figures-Omitted": str(len(export.figures))} if export.figures else None
-    return _download(export.tex, "text/x-tex", _download_name(article.title, "tex"), extra)
+    return _download(export.tex, "text/x-tex", _download_name(article.title, "tex", mode.draft), extra)
 
 
 @router.get("/{article_id}/paper.bib")
@@ -963,10 +1003,11 @@ async def get_article_paper_bib(
     article_id: UUID,
     token_data=Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
+    draft: Annotated[bool, Query(description="Acepta recibir un BORRADOR con marca de agua")] = False,
 ):
-    """Download the BibTeX file. Visibility matches ``GET /{id}/paper``."""
+    """Download the BibTeX file. Visibility matches ``GET /{id}/paper``. Same draft rule as ``paper.tex``."""
     article = await _load_viewable_article(session, article_id, token_data)
-    export = await _latex_export(session, article)
+    export, _mode = await _latex_export(session, article, draft=draft)
     # The .tex says \bibliography{references}: the file must be called that to compile as-is.
     return _download(export.bib, "application/x-bibtex", f"{export.bib_name}.bib")
 
@@ -976,13 +1017,15 @@ async def get_article_paper_pdf(
     article_id: UUID,
     token_data=Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
+    draft: Annotated[bool, Query(description="Acepta recibir un BORRADOR con marca de agua")] = False,
 ):
     """Compile the LaTeX export to PDF in a sandbox (SPEC-044 / T32.6, ADR-0014).
 
     Same access control as ``paper.tex``. Generated on demand, never stored. 404: the project does
     not declare ``pdf``; 503: no TeX engine here, or too many compilations running; 422: the engine
     rejected the document; 504: it exceeded the time limit. In every failure the .tex stays
-    downloadable and nothing is reported as generated."""
+    downloadable and nothing is reported as generated. A non-final article needs ``?draft=true``
+    (409 otherwise) and the PDF inherits the «BORRADOR» watermark of the .tex (SPEC-039 / AC4)."""
     import asyncio
 
     from app.platform.latex_compile import (
@@ -990,7 +1033,7 @@ async def get_article_paper_pdf(
     )
 
     article = await _load_viewable_article(session, article_id, token_data)
-    export = await _latex_export(session, article, fmt_needed="pdf")
+    export, mode = await _latex_export(session, article, fmt_needed="pdf", draft=draft)
     try:
         pdf = await asyncio.to_thread(compile_pdf, export)
     except PdfEngineUnavailable as exc:
@@ -1002,7 +1045,7 @@ async def get_article_paper_pdf(
     except PdfCompileError as exc:
         raise HTTPException(status_code=422, detail=f"No se pudo compilar el PDF: {exc.reason}")
     return Response(content=pdf, media_type="application/pdf", headers={
-        "Content-Disposition": f'attachment; filename="{_download_name(article.title, "pdf")}"',
+        "Content-Disposition": f'attachment; filename="{_download_name(article.title, "pdf", mode.draft)}"',
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
     })
