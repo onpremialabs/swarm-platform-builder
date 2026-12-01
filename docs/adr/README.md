@@ -40,6 +40,7 @@ Crea un ADR cuando una decisión:
 | [0011](0011-publication-gate-fail-closed.md) | Compuerta de publicación determinista con falla cerrada | Propuesto |
 | [0012](0012-local-finetune-format-learning.md) | Fine-tune local para aprender formato, acotado y reversible | Propuesto |
 | [0013](0013-author-supplied-sources-and-deferred-verification.md) | Fuentes aportadas por el autor y verificación de identificadores diferida a la compuerta | Propuesto |
+| [0014](0014-motor-tex-compilacion-pdf.md) | Motor TeX para compilar el artículo a PDF: TeX Live en la imagen del backend, como subproceso | Aceptado |
 
 Ver también: [docs/specs](../specs) (especificaciones SDD) y
 [docs/governance](../governance) (gobernanza, DoD, CODEOWNERS).

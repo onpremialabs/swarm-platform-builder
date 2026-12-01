@@ -3,13 +3,14 @@
 Declara en qué formatos se exporta el artículo del proyecto y con qué plantilla LaTeX:
 
     output:
-      formats: [html, latex]   # html | latex   (`pdf` está reservado)
+      formats: [html, latex]   # html | latex | pdf
       template: generic        # solo `generic` en la primera entrega
 
 Se valida **al cargar el proyecto**: un valor roto es un `TemplateError`, no un fallo a la hora de
 exportar. Mismo patrón que `planner:` (SPEC-043): clave desconocida, tipo erróneo o lista vacía se
-rechazan con un mensaje que dice qué falla. `pdf` es un formato **reservado** (segunda entrega,
-T32.6): se rechaza con un mensaje propio para que nadie lo declare creyendo que ya compila.
+rechazan con un mensaje que dice qué falla. `pdf` (T32.6, ADR-0014) es válido: declararlo ofrece la
+descarga `.pdf` **si el despliegue tiene motor TeX**; sin motor, el proyecto carga igual y el PDF se
+desactiva con aviso en tiempo de ejecución (no es un error de configuración).
 
 Decisión de ubicación: vive junto al cargador (`platform/projects/`) y no en el paquete del
 renderizador LaTeX (T32.4), para que validar la plantilla no dependa del renderizador y los dos
@@ -22,8 +23,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Tuple
 
-FORMATOS_SOPORTADOS = ("html", "latex")
-FORMATOS_RESERVADOS = ("pdf",)
+FORMATOS_SOPORTADOS = ("html", "latex", "pdf")
+FORMATOS_RESERVADOS: Tuple[str, ...] = ()   # ninguno desde T32.6
 PLANTILLAS_SOPORTADAS = ("generic",)
 CLAVES_SOPORTADAS = ("formats", "template")
 DEFAULT_FORMATS: Tuple[str, ...] = ("html",)

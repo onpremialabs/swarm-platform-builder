@@ -31,6 +31,24 @@ RUN groupadd --system --gid 1001 app \
 
 WORKDIR /app
 
+# Motor TeX para la exportación a PDF (SPEC-044/T32.6, ADR-0014). Se ejecuta como subproceso del
+# backend y solo si el proyecto declara `pdf`. El .tex de la plantilla `generic` carga inputenc,
+# fontenc, lmodern, geometry, graphicx, booktabs, adjustbox, natbib e hyperref, y se compila con
+# pdflatex + bibtex. Cuatro paquetes de Debian lo cubren sin los meta-paquetes `texlive` ni
+# `texlive-full`; `--no-install-recommends` deja fuera documentación y dependencias gráficas:
+#   texlive-latex-base         pdflatex y los paquetes base de LaTeX
+#   texlive-latex-recommended  paquetes de uso común (geometry, booktabs, natbib, ...)
+#   texlive-latex-extra        adjustbox (el más pesado; hace falta para las tablas anchas)
+#   texlive-fonts-recommended  Latin Modern y fuentes T1
+# Suma del orden de 300 MB a la imagen. Sin esto el backend funciona igual y el PDF se desactiva
+# con aviso. Los nombres de paquete y el tamaño no se han comprobado construyendo la imagen.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    texlive-latex-base \
+    texlive-latex-recommended \
+    texlive-latex-extra \
+    texlive-fonts-recommended \
+    && rm -rf /var/lib/apt/lists/*
+
 # Solo el árbol de paquetes ya instalado; el compilador se queda en la etapa 1.
 COPY --from=builder /install /usr/local
 

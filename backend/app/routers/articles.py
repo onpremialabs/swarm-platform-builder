@@ -868,16 +868,20 @@ def _download_name(title: str, ext: str) -> str:
     return f"{base or 'articulo'}.{ext}"
 
 
-async def _latex_export(session: AsyncSession, article: ArticleModel):
-    """Build the ``.tex``/``.bib`` pair from the article's final text. No LLM, no network."""
+async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed: str = "latex"):
+    """Build the ``.tex``/``.bib`` pair from the article's final text. No LLM, no network.
+
+    ``fmt_needed`` is the ``output.formats`` entry that authorizes the request: ``latex`` for the
+    sources, ``pdf`` for the compiled file (which is built from the same export)."""
     from app.modules.agents.adapters.paper_latex import build_latex_export
     from app.modules.agents.domain import alejandria
     from app.platform.assets import make_project_resolver
     from app.platform.manuscript_metadata import system_authors, system_date
     from app.platform.publication_gate.service import latest_report
 
-    if "latex" not in _declared_formats():
-        raise HTTPException(status_code=404, detail="Este proyecto no declara la exportación a LaTeX (output.formats)")
+    if fmt_needed not in _declared_formats():
+        raise HTTPException(status_code=404, detail=("Este proyecto no declara la exportación a LaTeX (output.formats)" if fmt_needed == "latex"
+                    else f"Este proyecto no declara la exportación '{fmt_needed}' (output.formats)"))
     if not (article.body or "").strip():
         raise HTTPException(status_code=422, detail="El artículo no tiene texto que exportar")
 
@@ -919,10 +923,26 @@ async def get_article_exports(
     that the two downloads do NOT deliver: the UI warns about them.
     """
     article = await _load_viewable_article(session, article_id, token_data)
-    if "latex" not in _declared_formats() or not (article.body or "").strip():
+    declared = _declared_formats()
+    if not ({"latex", "pdf"} & set(declared)) or not (article.body or "").strip():
         return {"formats": [], "figures": 0}
+    if "latex" not in declared:
+        # Only `pdf` declared: no .tex/.bib downloads, just the compiled file.
+        from app.platform.latex_compile import engine_status
+        status = engine_status()
+        return {"formats": ["pdf"] if status.available else [], "figures": 0,
+                "pdf": {"available": status.available, "reason": status.reason}}
     export = await _latex_export(session, article)
-    return {"formats": ["tex", "bib"], "figures": len(export.figures)}
+    info = {"formats": ["tex", "bib"], "figures": len(export.figures)}
+    if "pdf" in _declared_formats():
+        # The PDF is compiled on demand and never stored: this only says whether this deployment
+        # has the engine. Without it the .tex/.bib downloads are unaffected (SPEC-044 / AC13).
+        from app.platform.latex_compile import engine_status
+        status = engine_status()
+        info["pdf"] = {"available": status.available, "reason": status.reason}
+        if status.available:
+            info["formats"].append("pdf")
+    return info
 
 
 @router.get("/{article_id}/paper.tex")
@@ -949,6 +969,43 @@ async def get_article_paper_bib(
     export = await _latex_export(session, article)
     # The .tex says \bibliography{references}: the file must be called that to compile as-is.
     return _download(export.bib, "application/x-bibtex", f"{export.bib_name}.bib")
+
+
+@router.get("/{article_id}/paper.pdf")
+async def get_article_paper_pdf(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """Compile the LaTeX export to PDF in a sandbox (SPEC-044 / T32.6, ADR-0014).
+
+    Same access control as ``paper.tex``. Generated on demand, never stored. 404: the project does
+    not declare ``pdf``; 503: no TeX engine here, or too many compilations running; 422: the engine
+    rejected the document; 504: it exceeded the time limit. In every failure the .tex stays
+    downloadable and nothing is reported as generated."""
+    import asyncio
+
+    from app.platform.latex_compile import (
+        PdfBusy, PdfCompileError, PdfEngineUnavailable, PdfTimeout, compile_pdf,
+    )
+
+    article = await _load_viewable_article(session, article_id, token_data)
+    export = await _latex_export(session, article, fmt_needed="pdf")
+    try:
+        pdf = await asyncio.to_thread(compile_pdf, export)
+    except PdfEngineUnavailable as exc:
+        raise HTTPException(status_code=503, detail=f"PDF no disponible: {exc.reason}")
+    except PdfBusy as exc:
+        raise HTTPException(status_code=503, detail=exc.reason, headers={"Retry-After": "10"})
+    except PdfTimeout as exc:
+        raise HTTPException(status_code=504, detail=exc.reason)
+    except PdfCompileError as exc:
+        raise HTTPException(status_code=422, detail=f"No se pudo compilar el PDF: {exc.reason}")
+    return Response(content=pdf, media_type="application/pdf", headers={
+        "Content-Disposition": f'attachment; filename="{_download_name(article.title, "pdf")}"',
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+    })
 
 
 class PaperPreviewDTO(BaseModel):
