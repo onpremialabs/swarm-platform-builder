@@ -38,6 +38,7 @@ from app.platform.engine.agents import AgentSpec, register_agent
 from app.platform.engine.graph import GraphSpec
 from app.platform.engine.routing import ReviewLoop
 from app.platform.planner.config import PlannerConfig, PlannerConfigError, parse_planner
+from app.platform.projects.output import OutputConfig, OutputConfigError, parse_output
 from app.platform.flow_validation import ERROR, NO_RULES, WARNING, FlowRules, Requirement
 from app.platform.publication_gate.config import GateConfig, GateConfigError, parse_gate
 
@@ -76,6 +77,8 @@ class ProjectPackage:
     research: ResearchConfig = ResearchConfig()
     #: agente conversacional de contexto (`planner:`, SPEC-043): tope de turnos y caducidad.
     planner: PlannerConfig = PlannerConfig()
+    #: formatos de exportación y plantilla LaTeX (`output:`, SPEC-044); sin bloque, solo HTML.
+    output: OutputConfig = OutputConfig()
 
     def profile_path(self, agent: str) -> Optional[Path]:
         return self.profiles.get(agent)
@@ -291,6 +294,13 @@ def _planificador(datos: Dict[str, Any]) -> PlannerConfig:
         raise TemplateError(str(exc)) from exc
 
 
+def _salida(datos: Dict[str, Any]) -> OutputConfig:
+    try:
+        return parse_output(datos.get("output"))
+    except OutputConfigError as exc:
+        raise TemplateError(str(exc)) from exc
+
+
 def load_from(raiz: Path) -> ProjectPackage:
     """Lee y valida el proyecto que hay en `raiz`."""
     plantilla = raiz / PLANTILLA
@@ -320,6 +330,7 @@ def load_from(raiz: Path) -> ProjectPackage:
         gate=_compuerta(datos, {a.name for a in agentes}),
         research=_investigacion(datos),
         planner=_planificador(datos),
+        output=_salida(datos),
     )
 
 
