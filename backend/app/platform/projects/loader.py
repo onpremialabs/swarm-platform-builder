@@ -297,9 +297,9 @@ def _planificador(datos: Dict[str, Any]) -> PlannerConfig:
         raise TemplateError(str(exc)) from exc
 
 
-def _salida(datos: Dict[str, Any]) -> OutputConfig:
+def _salida(datos: Dict[str, Any], raiz: Path) -> OutputConfig:
     try:
-        return parse_output(datos.get("output"))
+        return parse_output(datos.get("output"), raiz)
     except OutputConfigError as exc:
         raise TemplateError(str(exc)) from exc
 
@@ -340,7 +340,7 @@ def load_from(raiz: Path) -> ProjectPackage:
         gate=_compuerta(datos, {a.name for a in agentes}),
         research=_investigacion(datos),
         planner=_planificador(datos),
-        output=_salida(datos),
+        output=_salida(datos, raiz),
         reporting_guides=_guias(datos, {a.name for a in agentes}),
     )
 

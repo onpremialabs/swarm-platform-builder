@@ -16,6 +16,10 @@ Contenido del paquete, en orden fijo::
     word/_rels/document.xml.rels, word/header1.xml (solo borrador),
     docProps/core.xml, docProps/app.xml, docProps/custom.xml (version sha256 y modo)
 
+Plantillas (T27.4): el catalogo de ``output.templates`` es de TeX (``.tex``/``.pdf``/``.zip``) y **no
+aplica** al .docx: este exportador usa siempre sus estilos basicos propios. ``template`` solo se anota en
+``docProps/custom.xml`` (``ExportTemplate``) como la identidad del proyecto, no como estilo aplicado.
+
 Estructura (AC2): titulo (estilo Title), autores, resumen, y el cuerpo con las cabeceras del
 Markdown como estilos Heading 1..6 de Word (la estructura IMRaD es la que trae el manuscrito).
 La lista de referencias es la que imprimio el Formateador en el estilo de cita elegido.

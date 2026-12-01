@@ -9,6 +9,8 @@ genera LaTeX por su cuenta. Contenido, en este orden fijo:
     MANIFEST.json            version (sha256 del texto fuente), plantilla, modo, sha256 por fichero
     <bib_name>.csl.json      la misma biblioteca verificada en CSL JSON (T27.2)
     figures/<nombre>         solo las figuras que el .tex referencia
+    <fichero>.sty/.cls       solo si la plantilla elegida del catalogo (T27.4) los aporta, en orden
+                             alfabetico y tras las figuras; `generic` no anade ninguno
 
 Determinismo (AC3): mismo contenido, mismos bytes. Orden de entradas fijo (las figuras por
 nombre), `date_time` fijo (1980-01-01), permisos y sistema creador fijos, compresion DEFLATE
@@ -37,6 +39,7 @@ MANIFEST = "MANIFEST.json"
 _FIXED_DATE = (1980, 1, 1, 0, 0, 0)
 _FILE_MODE = (0o100644) << 16
 _SAFE_FIGURE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.(?:png|jpg)$")
+_SAFE_TEMPLATE_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}\.(?:sty|cls)$")
 _SAFE_BIB = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]{0,63}$")
 
 
@@ -85,6 +88,13 @@ def build_zip(export: LatexExport, *, version: str, template: str, draft: bool,
             raise PackageError(f"la figura {name!r} no la referencia el .tex")
         files[f"figures/{name}"] = bytes(export.figures[name])
 
+    # Ficheros de la plantilla (T27.4): ya validados al cargar el proyecto; aqui se vuelve a exigir el
+    # nombre porque este modulo no se fia de quien lo llame. Nunca pisan al .tex ni a la bibliografia.
+    for name in sorted(export.template_files):
+        if not _SAFE_TEMPLATE_FILE.fullmatch(name) or ".." in name or name in files:
+            raise PackageError(f"nombre de fichero de plantilla no permitido: {name!r}")
+        files[name] = bytes(export.template_files[name])
+
     manifest = {
         "format": "swarm-manuscript-package/1",
         "version_sha256": version,
@@ -107,5 +117,7 @@ def build_zip(export: LatexExport, *, version: str, template: str, draft: bool,
         _entry(zf, MANIFEST, manifest_bytes)
         _entry(zf, csl_name, files[csl_name])
         for name in sorted(n for n in files if n.startswith("figures/")):
+            _entry(zf, name, files[name])
+        for name in sorted(export.template_files):
             _entry(zf, name, files[name])
     return buf.getvalue()

@@ -134,6 +134,8 @@ async def test_empty_text_is_a_clear_error():
 async def test_exports_lists_formats_of_the_project():
     out = await get_article_exports("a1", ADMIN, _Session(_Article()))
     # `mode`/`reasons` (SPEC-039 / AC4): un publicado con compuerta limpia es final.
+    templates = out.pop("templates")   # catalogo del proyecto (T27.4): ver test_export_template_catalog.py
+    assert [t["id"] for t in templates] == ["generic"] and out.pop("official_templates") == []
     assert out == {"formats": ["tex", "bib", "csl", "zip", "docx"], "figures": 0, "mode": "final", "reasons": []}
 
 

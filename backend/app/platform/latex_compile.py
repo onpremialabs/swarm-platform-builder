@@ -213,6 +213,12 @@ def _write_inputs(export, workdir: Path) -> None:
             logger.warning("latex_compile: figura con nombre no valido omitida")
             continue
         (workdir / "figures" / name).write_bytes(data)
+    # Ficheros .sty/.cls de la plantilla elegida (T27.4), validados al cargar el proyecto; aqui se
+    # exige de nuevo un nombre plano y la extension, y nunca se pisa el .tex ni el .bib.
+    for name, data in (getattr(export, "template_files", None) or {}).items():
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\.(?:sty|cls)", name or ""):
+            raise PdfCompileError("Nombre de fichero de plantilla no valido")
+        (workdir / name).write_bytes(data)
 
 
 def _compile_in(workdir: Path, export, timeout: float) -> bytes:

@@ -140,8 +140,11 @@ async def test_published_con_texto_cambiado_tras_la_compuerta_es_borrador():
 
 def test_no_hay_forma_de_pedir_final_por_parametro_ni_cabecera():
     # Las unicas entradas de cliente son token, sesion y `draft`; `draft` solo da consentimiento.
-    for fn in (get_article_paper_tex, get_article_paper_bib, get_article_paper_pdf):
-        assert set(inspect.signature(fn).parameters) == {"article_id", "token_data", "session", "draft"}
+    # `template` (T27.4) elige la plantilla del catalogo del proyecto; no afecta a final/borrador.
+    base = {"article_id", "token_data", "session", "draft"}
+    for fn, extra in ((get_article_paper_tex, {"template"}), (get_article_paper_bib, set()),
+                      (get_article_paper_pdf, {"template"})):
+        assert set(inspect.signature(fn).parameters) == base | extra
     assert "request" not in inspect.signature(router._latex_export).parameters
 
 
