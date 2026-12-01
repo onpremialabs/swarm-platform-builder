@@ -212,7 +212,7 @@ async def test_exports_informa_del_modo(monkeypatch):
     assert final["mode"] == "final" and final["reasons"] == []
     borrador = await get_article_exports("a1", ADMIN, _Session(_Article(status=ArticleStatus.IN_REVIEW)))
     assert borrador["mode"] == "draft" and borrador["reasons"] == [NOT_APPROVED]
-    assert borrador["formats"] == ["tex", "bib", "pdf"]   # /exports no da 409: describe
+    assert borrador["formats"] == ["tex", "bib", "zip", "pdf"]   # /exports no da 409: describe
 
 
 @pytest.mark.asyncio

@@ -34,6 +34,11 @@
   - **AC4 es lo urgente:** las descargas `paper.tex`, `paper.bib` y `paper.pdf` de SPEC-044
     hoy salen de cualquier artículo visible, sin marca de borrador. AC4 se extiende a ellas y
     T27.5 ya no depende de T27.1.
+  - **T27.1 entregado (`GET /articles/{id}/paper.zip`):** el `.zip` se deriva de
+    `output.formats: [latex]` (no se añade un valor `zip` al esquema), pasa por la misma regla
+    de borradores que `paper.tex` y lleva `MANIFEST.json` con el hash de versión. Lo que el
+    `.bib` contenga lo decide el Formateador (SPEC-044); filtrarlo a la biblioteca verificada
+    es T27.2 y AC1 queda completo cuando ese trabajo entre.
   - Queda pendiente decidir si el proyecto «Paper científico» (T27.6) se separa en su propia
     spec, porque no depende de la exportación. No afecta a esta enmienda.
 
