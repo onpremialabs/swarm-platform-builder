@@ -63,7 +63,7 @@ dev-local.cmd
 
 | # | Paso | Debe ocurrir | Resultado |
 |---|------|--------------|-----------|
-| 5.1 | Con el artículo sin aprobar, abrir «Descargas» | Botones «Descargar borrador…» y aviso con los motivos | |
+| 5.1 | Con el artículo sin aprobar, abrir el menú «Exportar» | Acciones «Descargar borrador (…)» y aviso con los motivos | |
 | 5.2 | Pedir `paper.tex` sin `?draft=true` | 409 | |
 | 5.3 | Descargar el borrador | Sufijo `-borrador`; el `.bib` es `references-borrador`; con PDF, marca de agua legible en cada página | |
 | 5.4 | Aprobar y publicar con la compuerta limpia | El modo pasa a final sin recargar a mano; ficheros sin sufijo ni marca | |
@@ -110,3 +110,22 @@ dev-local.cmd
 ## Qué anotar
 
 Tiempos, fallos, textos confusos y todo lo que esperabas y no apareció. Registra además el modelo usado, la versión de TeX y el commit probado.
+
+## 9. Menú «Exportar» (SPEC-039 T27.7; pendiente de comprobar en navegador)
+
+| # | Paso | Debe ocurrir | Resultado |
+|---|------|--------------|-----------|
+| 9.1 | En el detalle del artículo, abrir «Exportar» con ratón y con teclado (Enter/Espacio, flechas, Esc) | Se abre un panel; el foco entra en él; Esc y clic fuera lo cierran y el foco vuelve al botón; Tab fuera lo cierra | |
+| 9.2 | Comprobar que ya no existe la tarjeta «Descargas» | Solo hay un punto de exportación | |
+| 9.3 | Proyecto con `latex`, `docx` y `pdf` declarados | Ofrece .zip, .tex, .bib, CSL JSON, .docx y (si hay motor TeX) PDF; sin motor, nota de PDF no disponible | |
+| 9.4 | Proyecto sin exportaciones, o artículo sin texto | Botón deshabilitado con la explicación a la vista | |
+| 9.5 | `paper-cientifico`: elegir `two-column` y descargar `.zip`, `.tex` y `.pdf` | La petición lleva `?template=two-column`; con `generic` (por defecto) no lleva `template`; `.bib`/CSL/.docx nunca lo llevan | |
+| 9.6 | Con una plantilla que no admite `pdf` | La acción PDF aparece deshabilitada y lo explica | |
+| 9.7 | Entradas de plantillas oficiales (solo-enlace) | Son enlaces `https` que abren en pestaña nueva; no se pueden seleccionar | |
+| 9.8 | Descargar el `.docx` de un artículo con figuras | Descarga y aviso no bloqueante «se omitieron N figuras» | |
+| 9.9 | Descargar un artículo con referencias sin verificar | Aviso «se omitieron N referencia(s) no verificada(s)» | |
+| 9.10 | Aprobar y publicar con el menú cargado | El modo pasa a final sin recargar la página | |
+| 9.11 | Provocar 409 (cambiar el estado en otra pestaña), 422 de plantilla y 403/404 | Mensaje traducido, sin texto del servidor sin escapar; el menú se actualiza tras 409/422 | |
+| 9.12 | Repetir 9.1 a 9.11 en es/en y en tema claro/oscuro | Sin claves a la vista; todo legible; el panel no se corta en pantallas estrechas | |
+| 9.13 | Si el frontend se sirve desde otro origen que el API (`VITE_API_URL`) | Los avisos 9.8/9.9 solo aparecen si el backend expone las cabeceras `X-*` por CORS (hoy no hay `expose_headers`) | |
+

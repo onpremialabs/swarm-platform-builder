@@ -13,6 +13,7 @@ import { articlesApi } from '../api/articles';
 import toast from 'react-hot-toast';
 import GateReportPanel from '../components/GateReportPanel';
 import PipelineStages from '../components/PipelineStages';
+import ExportMenu from '../components/ExportMenu';
 import { describeApiError, stageStates } from '../gate';
 import { tr, useT } from '../i18n/useT';
 
@@ -69,10 +70,6 @@ export default function ArticleDetailPage() {
   const [gateError, setGateError] = useState(null);
   const [runs, setRuns] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [exportsInfo, setExportsInfo] = useState({ formats: [], figures: 0, pdfUnavailable: false, mode: 'final', reasons: [] });
-  const [exportsLoading, setExportsLoading] = useState(true);
-  const [exportsError, setExportsError] = useState(false);
-  const [downloading, setDownloading] = useState(null);
   const [reviewerEmail, setReviewerEmail] = useState('');  // accepts email or full name
   const [showPipelineModal, setShowPipelineModal] = useState(false);
   const [pipelineAgents, setPipelineAgents] = useState([]);   // [{id, label}] from last run
@@ -105,34 +102,6 @@ export default function ArticleDetailPage() {
   }, [id, fetchGateReport]);
 
   useEffect(() => { cargarCompuerta(); }, [cargarCompuerta]);
-
-  // Descargas .tex/.bib según los formatos que declara el proyecto (SPEC-044 / T32.7).
-  const cargarDescargas = useCallback(() => {
-    setExportsLoading(true);
-    setExportsError(false);
-    return articlesApi.exports(id)
-      .then((d) => setExportsInfo({ formats: d.formats || [], figures: d.figures || 0, pdfUnavailable: d.pdf?.available === false, mode: d.mode === 'draft' ? 'draft' : 'final', reasons: d.reasons || [] }))
-      .catch(() => { setExportsError(true); setExportsInfo({ formats: [], figures: 0, pdfUnavailable: false, mode: 'final', reasons: [] }); })
-      .finally(() => setExportsLoading(false));
-  }, [id]);
-
-  // Se recalcula si cambia el estado (aprobar/publicar): el modo final/borrador depende de él.
-  useEffect(() => { cargarDescargas(); }, [cargarDescargas, currentArticle?.status]);
-
-  // Por qué solo hay borrador (SPEC-039 / AC4): los motivos vienen del servidor como códigos.
-  const EXPORT_REASONS = {
-    not_approved: t('detail.exportReasonNotApproved'),
-    no_gate_report: t('detail.exportReasonNoGateReport'),
-    gate_stale: t('detail.exportReasonGateStale'),
-    gate_blockers: t('detail.exportReasonGateBlockers'),
-  };
-
-  const handleDownload = async (kind) => {
-    setDownloading(kind);
-    try { await articlesApi.downloadExport(id, kind, exportsInfo.mode === 'draft'); }
-    catch (err) { toast.error(describeApiError(err, t('detail.downloadError'))); }
-    finally { setDownloading(null); }
-  };
 
   // Ejecuciones del artículo, para la línea de etapas. Sin ellas la línea sale
   // «pendiente»: no es un error de la página, así que no se muestra como tal.
@@ -605,55 +574,8 @@ export default function ArticleDetailPage() {
             </div>
           )}
 
-          {/* Descargas LaTeX: solo si el proyecto las declara (output.formats) */}
-          {(exportsLoading || exportsError || exportsInfo.formats.length > 0 || exportsInfo.pdfUnavailable) && (
-            <div className="card">
-              <div style={{ fontWeight: 600, fontSize: 'var(--font-size-sm)', marginBottom: 'var(--space-3)' }}>{t('detail.exportsTitle')}</div>
-              {exportsLoading && <LoadingState label={t('detail.exportsLoading')} />}
-              {!exportsLoading && exportsError && (
-                <ErrorState description={t('detail.exportsLoadError')} onRetry={cargarDescargas} retryLabel={t('detail.exportsRetry')} />
-              )}
-              {!exportsLoading && !exportsError && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                  {exportsInfo.mode === 'draft' && (
-                    <div role="note" style={{ fontSize: 'var(--font-size-xs)', color: 'var(--status-warning)' }}>
-                      {t('detail.exportDraftNotice', {
-                        reasons: (exportsInfo.reasons.length ? exportsInfo.reasons : ['unknown'])
-                          .map((r) => EXPORT_REASONS[r] || t('detail.exportReasonUnknown')).join('; '),
-                      })}
-                    </div>
-                  )}
-                  {exportsInfo.formats.includes('tex') && (
-                    <button className="btn btn-ghost btn-sm w-full" onClick={() => handleDownload('tex')}
-                      disabled={downloading !== null} aria-label={exportsInfo.mode === 'draft' ? t('detail.downloadTexDraftAria') : t('detail.downloadTexAria')}>
-                      <FileText size={13} /> {exportsInfo.mode === 'draft' ? t('detail.downloadTexDraft') : t('detail.downloadTex')}
-                    </button>
-                  )}
-                  {exportsInfo.formats.includes('bib') && (
-                    <button className="btn btn-ghost btn-sm w-full" onClick={() => handleDownload('bib')}
-                      disabled={downloading !== null} aria-label={exportsInfo.mode === 'draft' ? t('detail.downloadBibDraftAria') : t('detail.downloadBibAria')}>
-                      <FileText size={13} /> {exportsInfo.mode === 'draft' ? t('detail.downloadBibDraft') : t('detail.downloadBib')}
-                    </button>
-                  )}
-                  {exportsInfo.formats.includes('pdf') && (
-                    <button className="btn btn-ghost btn-sm w-full" onClick={() => handleDownload('pdf')}
-                      disabled={downloading !== null} aria-busy={downloading === 'pdf'} aria-label={exportsInfo.mode === 'draft' ? t('detail.downloadPdfDraftAria') : t('detail.downloadPdfAria')}>
-                      <FileText size={13} /> {downloading === 'pdf' ? t('detail.downloadPdfBusy') : (exportsInfo.mode === 'draft' ? t('detail.downloadPdfDraft') : t('detail.downloadPdf'))}
-                    </button>
-                  )}
-                  {exportsInfo.pdfUnavailable && (
-                    <div role="note" style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)' }}>{t('detail.exportPdfUnavailable')}</div>
-                  )}
-                  <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)' }}>{exportsInfo.mode === 'draft' ? t('detail.exportBibNoteDraft') : t('detail.exportBibNote')}</div>
-                  {exportsInfo.figures > 0 && (
-                    <div role="note" style={{ fontSize: 'var(--font-size-xs)', color: 'var(--status-warning)' }}>
-                      {t('detail.exportFiguresNote', { n: exportsInfo.figures })}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
+          {/* Menú «Exportar» (SPEC-039 / T27.7): sustituye a la tarjeta «Descargas» de SPEC-044. */}
+          <ExportMenu articleId={id} status={currentArticle?.status} />
 
           {/* Pipeline actions */}
           <div className="card">
