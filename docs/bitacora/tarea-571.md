@@ -3,7 +3,7 @@
 ## 2026-12-01 15:44 — Completada ✅
 
 - **Rama:** `feat/571-catalogo-plantillas`
-- **PR:** la abierta desde esta rama contra `develop` (`Closes #571`)
+- **PR:** #718 → `develop` (`Closes #571`)
 - **Spec/ADR:** SPEC-039 (AC6, AC5 exigido a todo lo nuevo, §4 «Plantillas versionadas», riesgo de licencias), SPEC-044 (`output:`, AC10/AC12), ADR-0014 (motor TeX y modelo de amenaza)
 - **Dependencias:** #568 y #700, cerradas
 
