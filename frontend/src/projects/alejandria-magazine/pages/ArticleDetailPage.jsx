@@ -69,7 +69,7 @@ export default function ArticleDetailPage() {
   const [gateError, setGateError] = useState(null);
   const [runs, setRuns] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [exportsInfo, setExportsInfo] = useState({ formats: [], figures: 0 });
+  const [exportsInfo, setExportsInfo] = useState({ formats: [], figures: 0, pdfUnavailable: false });
   const [exportsLoading, setExportsLoading] = useState(true);
   const [exportsError, setExportsError] = useState(false);
   const [downloading, setDownloading] = useState(null);
@@ -111,8 +111,8 @@ export default function ArticleDetailPage() {
     setExportsLoading(true);
     setExportsError(false);
     return articlesApi.exports(id)
-      .then((d) => setExportsInfo({ formats: d.formats || [], figures: d.figures || 0 }))
-      .catch(() => { setExportsError(true); setExportsInfo({ formats: [], figures: 0 }); })
+      .then((d) => setExportsInfo({ formats: d.formats || [], figures: d.figures || 0, pdfUnavailable: d.pdf?.available === false }))
+      .catch(() => { setExportsError(true); setExportsInfo({ formats: [], figures: 0, pdfUnavailable: false }); })
       .finally(() => setExportsLoading(false));
   }, [id]);
 
@@ -597,7 +597,7 @@ export default function ArticleDetailPage() {
           )}
 
           {/* Descargas LaTeX: solo si el proyecto las declara (output.formats) */}
-          {(exportsLoading || exportsError || exportsInfo.formats.length > 0) && (
+          {(exportsLoading || exportsError || exportsInfo.formats.length > 0 || exportsInfo.pdfUnavailable) && (
             <div className="card">
               <div style={{ fontWeight: 600, fontSize: 'var(--font-size-sm)', marginBottom: 'var(--space-3)' }}>{t('detail.exportsTitle')}</div>
               {exportsLoading && <LoadingState label={t('detail.exportsLoading')} />}
@@ -617,6 +617,15 @@ export default function ArticleDetailPage() {
                       disabled={downloading !== null} aria-label={t('detail.downloadBibAria')}>
                       <FileText size={13} /> {t('detail.downloadBib')}
                     </button>
+                  )}
+                  {exportsInfo.formats.includes('pdf') && (
+                    <button className="btn btn-ghost btn-sm w-full" onClick={() => handleDownload('pdf')}
+                      disabled={downloading !== null} aria-busy={downloading === 'pdf'} aria-label={t('detail.downloadPdfAria')}>
+                      <FileText size={13} /> {downloading === 'pdf' ? t('detail.downloadPdfBusy') : t('detail.downloadPdf')}
+                    </button>
+                  )}
+                  {exportsInfo.pdfUnavailable && (
+                    <div role="note" style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)' }}>{t('detail.exportPdfUnavailable')}</div>
                   )}
                   <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)' }}>{t('detail.exportBibNote')}</div>
                   {exportsInfo.figures > 0 && (

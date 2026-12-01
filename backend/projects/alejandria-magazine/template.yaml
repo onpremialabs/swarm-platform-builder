@@ -133,8 +133,11 @@ planner:
 
 # ── Exportación del artículo (SPEC-044) ─────────────────────────────────────
 # Formatos que ofrece el proyecto y plantilla LaTeX. Se valida al cargar la plantilla
-# (platform/projects/output.py): un valor desconocido falla aquí, no al exportar. `pdf` está
-# reservado (segunda entrega) y también falla al cargar. Sin este bloque: solo html.
+# (platform/projects/output.py): un valor desconocido falla aquí, no al exportar. Sin este bloque: solo html.
+# `pdf` (T32.6, ADR-0014) es válido pero NO está activado por defecto: compila en un sandbox con el
+# TeX Live de la imagen Docker del backend y hasta que se verifique con un artículo real en esa
+# imagen es una decisión explícita de cada despliegue. Para activarlo: `formats: [html, latex, pdf]`.
+# Sin motor TeX (desarrollo local sin Docker) el PDF se desactiva con aviso y lo demás sigue igual.
 output:
   formats: [html, latex]
   template: generic

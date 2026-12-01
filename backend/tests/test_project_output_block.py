@@ -32,9 +32,12 @@ def test_formatos_duplicados_se_normalizan():
     assert parse_output({"formats": ["latex", "LaTeX", "html"]}).formats == ("latex", "html")
 
 
-def test_pdf_reservado_falla_al_cargar(tmp_path):
-    with pytest.raises(loader.TemplateError, match="pdf.*aún no está disponible"):
-        _cargar(tmp_path, output={"formats": ["html", "pdf"]})
+def test_pdf_es_valido_desde_t32_6(tmp_path):
+    # T32.6 (ADR-0014): `pdf` deja de estar reservado. Antes de #701 este caso exigía un
+    # TemplateError «aún no está disponible»; ahora el formato carga. Que haya o no motor TeX se
+    # decide en tiempo de ejecución (platform/latex_compile.py), no al cargar el proyecto.
+    p = _cargar(tmp_path, output={"formats": ["html", "pdf"]})
+    assert p.output.formats == ("html", "pdf")
 
 
 @pytest.mark.parametrize("bloque, fragmento", [

@@ -45,8 +45,20 @@ export const articlesApi = {
 
   // Descarga .tex / .bib. Va por axios y no por un <a href>: el endpoint pide Bearer y
   // `X-Project-Id`, que el cliente adjunta solo. El nombre sale de Content-Disposition.
+  // Con `responseType: 'blob'` un error llega como Blob: se reabre como JSON para que el
+  // motivo del servidor (p. ej. «motor TeX no instalado», fallo de compilación del .pdf) llegue a
+  // `describeApiError`. El .pdf se compila al pedirlo y puede tardar: no hay almacenado.
   downloadExport: async (id, kind) => {
-    const r = await api.get(`/api/v1/articles/${id}/paper.${kind}`, { responseType: 'blob' });
+    let r;
+    try {
+      r = await api.get(`/api/v1/articles/${id}/paper.${kind}`, { responseType: 'blob' });
+    } catch (err) {
+      const data = err?.response?.data;
+      if (data instanceof Blob) {
+        try { err.response.data = JSON.parse(await data.text()); } catch { /* mejor-esfuerzo: sin cuerpo legible se relanza el error original */ }
+      }
+      throw err;
+    }
     const match = /filename="([^"]+)"/.exec(r.headers['content-disposition'] || '');
     const url = URL.createObjectURL(r.data);
     const a = document.createElement('a');
