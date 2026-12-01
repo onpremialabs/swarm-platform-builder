@@ -27,11 +27,12 @@ import base64
 import hashlib
 import re
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Collection, Dict, List, Optional, Tuple
 
 from app.modules.agents.adapters.paper_layout import _MANUAL_NUMBER_RE, _safe_href
 from app.platform.citation_style import AUTHOR_YEAR_STYLES, _author_year_label, _val
 from app.platform.publication_gate.export_mode import DRAFT_SUFFIX
+from app.platform.publication_gate.references import is_citable
 
 TEMPLATES = ("generic",)
 DEFAULT_TEMPLATE = "generic"
@@ -95,6 +96,7 @@ class _Ctx:
     asset_resolver: Optional[Callable[[str], Optional[str]]] = None
     figures: Dict[str, bytes] = field(default_factory=dict)
     label_keys: Dict[str, List[str]] = field(default_factory=dict)  # autor-ano -> claves
+    unverified: set = field(default_factory=set)   # numeros de referencias NO verificadas (T27.2)
 
     def __post_init__(self) -> None:
         if self.style in AUTHOR_YEAR_STYLES:
@@ -215,8 +217,14 @@ def _inline(text: str, ctx: _Ctx, *, rich: bool = True) -> str:
         elif kind == "italic":
             out.append(f"\\textit{{{_inline(m.group(1), ctx, rich=rich)}}}")
         else:  # cite
-            keys = ",".join(_citation_keys(m, ctx) or [])
-            out.append(f"\\citeas{{{keys}}}{{{escape_latex(m.group(0))}}}")
+            found = _citation_keys(m, ctx) or []
+            gone = {cite_key(n) for n in ctx.unverified}
+            keep = ",".join(k for k in found if k not in gone)
+            literal = escape_latex(m.group(0))
+            # Cita a una referencia fuera de la biblioteca verificada (T27.2): el texto se
+            # conserva, no se inventa entrada y la marca queda visible en el PDF.
+            cmd = "\\citeunv" if any(k in gone for k in found) else "\\citeas"
+            out.append(f"{cmd}{{{keep}}}{{{literal}}}")
         pos = m.end()
     return "".join(out)
 
@@ -366,14 +374,17 @@ def _bib_url(value: str) -> Optional[str]:
     return v.replace("%", r"\%").replace("#", r"\#")
 
 
-def references_to_bibtex(unique_sources: List[Dict[str, Any]]) -> str:
+def references_to_bibtex(unique_sources: List[Dict[str, Any]],
+                         numbers: Optional[List[int]] = None) -> str:
     """Una entrada ``@article``/``@misc`` por fuente de la bibliografia determinista.
 
     ``unique_sources`` es la lista que imprime el Formateador (ya sin incompletas ni
     duplicadas); la clave es ``ref<n>`` con ``n`` su posicion, igual que el numero de la lista.
+    ``numbers`` fija ese ``n`` cuando se omiten referencias (T27.2): la clave no cambia.
     """
     entries: List[str] = []
-    for n, s in enumerate(unique_sources, start=1):
+    nums = numbers if numbers is not None else range(1, len(unique_sources) + 1)
+    for n, s in zip(nums, unique_sources):
         title = _val(s, "title") or "Documento sin título"
         journal = _val(s, "journal")
         authors = _val(s, "authors")
@@ -424,12 +435,16 @@ _PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
 \DeclareUnicodeCharacter{2079}{\textsuperscript{9}}
 % Imprime la cita tal y como la dejo el Formateador y registra su clave en el .bib.
 \newcommand{\citeas}[2]{#2\nocite{#1}}
+% Cita a una referencia fuera de la biblioteca verificada: el texto se conserva con una marca visible.
+\newcommand{\citeunv}[2]{#2\ifx\relax#1\relax\else\nocite{#1}\fi\textsuperscript{\textbf{[sin verificar]}}}
 """
 
 
 # Marca de borrador (SPEC-039 / AC4). Texto fijo: nada del articulo entra aqui, asi que no hay
 # nada que escapar. En el .bib todo lo que queda fuera de una entrada es comentario para BibTeX.
 DRAFT_TEX_HEADER = "% BORRADOR - este articulo no esta aprobado o su compuerta de publicacion tiene bloqueantes.\n"
+OMITTED_BIB_HEADER = "% Referencias omitidas por no estar verificadas (SPEC-032): {keys}\n\n"
+_UNVERIFIED_FLAG = "__unverified__"
 DRAFT_BIB_HEADER = "% BORRADOR - bibliografia de un articulo no aprobado; no es la version final.\n\n"
 _DRAFT_WATERMARK = (
     "\\usepackage{draftwatermark}\n"
@@ -444,6 +459,12 @@ class LatexExport:
     bib: str
     bib_name: str = BIB_NAME
     figures: Dict[str, bytes] = field(default_factory=dict)   # nombre -> bytes (figures/<nombre>)
+    # Fuente unica de las referencias exportadas (T27.2): (n, fuente) de la biblioteca verificada,
+    # de la que salen el .bib y el CSL JSON. `omitted` son los n que quedaron fuera por no estar
+    # verificados (el .tex los cita con `\citeunv`, nunca con una entrada inventada).
+    references: List[Tuple[int, Dict[str, Any]]] = field(default_factory=list)
+    omitted: List[int] = field(default_factory=list)
+    draft: bool = False
 
 
 def _author_block(authors: List[Dict[str, Any]]) -> str:
@@ -471,12 +492,19 @@ def build_latex_export(
     asset_resolver: Optional[Callable[[str], Optional[str]]] = None,
     date: str = "",
     template: str = DEFAULT_TEMPLATE,
+    unverified_indexes: Optional[Collection[int]] = None,
 ) -> LatexExport:
     """Ensambla el ``.tex`` (plantilla ``generic``) y el ``.bib`` de un articulo, sin LLM.
 
     ``body_markdown`` es el texto formateado: cuerpo con las citas ya convertidas y la lista de
     referencias impresa. ``sources`` son las fuentes del articulo; se filtran con la misma regla
     que el Formateador, de modo que el ``.bib`` tiene una entrada por cada referencia impresa.
+
+    ``unverified_indexes`` (SPEC-039 / T27.2) son las posiciones, entre las fuentes citables y en el
+    orden del informe de la compuerta, que **no** quedaron resueltas por ``reference_existence``.
+    ``None`` es solo renderizado (sin filtro, para llamadores sin compuerta); el router lo pasa
+    siempre. Una fuente no verificada, o que comparte URL con una no verificada, no entra en el
+    ``.bib`` ni en el CSL JSON, pero conserva su numero: las claves ``ref<n>`` no se mueven.
 
     ``draft=True`` (SPEC-039 / AC4) produce un **borrador**: marca de agua «BORRADOR» en cada
     pagina del ``.tex`` (paquete ``draftwatermark``, de ``texlive-latex-extra``, que el Dockerfile ya
@@ -489,9 +517,23 @@ def build_latex_export(
     from app.platform.manuscript import split_references_section
 
     style = (scientific_format or "apa").lower()
-    unique, _by_doc, _issues = _build_references({"sources": sources or []}, lambda *a, **k: None)
+    srcs: List[Dict[str, Any]] = []
+    bad_urls = set()
+    citable = 0
+    for s in sources or []:
+        if is_citable(s):
+            citable += 1
+            if unverified_indexes is not None and citable in set(unverified_indexes):
+                s = {**s, _UNVERIFIED_FLAG: True}
+                if s.get("url"):
+                    bad_urls.add(s["url"])
+        srcs.append(s)
+    unique, _by_doc, _issues = _build_references({"sources": srcs}, lambda *a, **k: None)
     refs = {n: s for n, s in enumerate(unique, start=1)}
-    ctx = _Ctx(style=style, refs=refs, asset_resolver=asset_resolver)
+    omitted = [n for n, s in refs.items() if s.get(_UNVERIFIED_FLAG) or (s.get("url") and s["url"] in bad_urls)]
+    verified = [(n, {k: v for k, v in s.items() if k != _UNVERIFIED_FLAG})
+                for n, s in refs.items() if n not in omitted]
+    ctx = _Ctx(style=style, refs=refs, asset_resolver=asset_resolver, unverified=set(omitted))
 
     # La lista impresa se sustituye por \bibliography; lo que haya tras ella (apendice) se conserva.
     if refs:
@@ -501,14 +543,16 @@ def build_latex_export(
     body = markdown_to_latex(before, _ctx=ctx)
     tail = markdown_to_latex(after, _ctx=ctx) if after else ""
 
-    bib = references_to_bibtex(unique)
+    bib = references_to_bibtex([s for _n, s in verified], [n for n, _s in verified])
     bib_name = BIB_NAME + (DRAFT_SUFFIX if draft else "")
+    if omitted:
+        bib = OMITTED_BIB_HEADER.format(keys=" ".join(cite_key(n) for n in omitted)) + bib
     if draft:
         bib = DRAFT_BIB_HEADER + bib
     biblio = ""
-    if refs:
+    if verified:
         heading = "Referencias" if style in ("apa", "vancouver") else "References"
-        keys = ",".join(cite_key(n) for n in refs)
+        keys = ",".join(cite_key(n) for n, _s in verified)
         bst = "plainnat" if style in AUTHOR_YEAR_STYLES else "unsrtnat"
         biblio = (
             f"\\renewcommand{{\\refname}}{{{heading}}}\n\\nocite{{{keys}}}\n"
@@ -530,7 +574,11 @@ def build_latex_export(
     for chunk in (body, biblio, tail):
         if chunk.strip():
             doc.append(chunk)
+    if omitted:
+        doc.append("% Referencias fuera de la biblioteca verificada (sin entrada en el .bib): "
+                   + " ".join(cite_key(n) for n in omitted))
     doc.append("\\end{document}")
 
     return LatexExport(tex=head + "\n".join(doc) + "\n", bib=bib, bib_name=bib_name,
-                       figures=dict(ctx.figures))
+                       figures=dict(ctx.figures),
+                       references=verified, omitted=omitted, draft=draft)

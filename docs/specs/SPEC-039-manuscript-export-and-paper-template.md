@@ -38,7 +38,10 @@
     `output.formats: [latex]` (no se añade un valor `zip` al esquema), pasa por la misma regla
     de borradores que `paper.tex` y lleva `MANIFEST.json` con el hash de versión. Lo que el
     `.bib` contenga lo decide el Formateador (SPEC-044); filtrarlo a la biblioteca verificada
-    es T27.2 y AC1 queda completo cuando ese trabajo entre.
+    es T27.2 (entregado): «biblioteca verificada» = las fuentes que `reference_existence` (SPEC-032) resolvió;
+    el `.bib`, el CSL JSON (`GET /articles/{id}/paper.csl.json`, derivado de `latex`, sin valor nuevo en
+    `output.formats`) y el `.zip` salen del mismo `LatexExport.references`. Una cita a una fuente no
+    verificada queda sin entrada y el `.tex` la marca `[sin verificar]`.
   - Queda pendiente decidir si el proyecto «Paper científico» (T27.6) se separa en su propia
     spec, porque no depende de la exportación. No afecta a esta enmienda.
 

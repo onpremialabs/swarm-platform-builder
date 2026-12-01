@@ -930,7 +930,27 @@ async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed
         asset_resolver=make_project_resolver(str(article.project_id or "")),
         date=system_date(article.created_at),
         template=alejandria.package().output.template,
+        unverified_indexes=_unverified_indexes(report),
     ), mode
+
+
+def _unverified_indexes(report) -> set:
+    """Posiciones (entre las fuentes citables, base 1) que NO resolvio ``reference_existence``.
+
+    "Biblioteca verificada" (SPEC-039 / T27.2) = las fuentes que la compuerta resolvio contra
+    Crossref/OpenAlex/DataCite. El criterio solo guarda como evidencia las que no pasaron; si el
+    informe no trae el criterio (no se evaluo), nada esta verificado: falla cerrada (ADR-0011)."""
+    from app.platform.publication_gate.references import is_citable
+    sources = list(report.sources) if report and report.sources else []
+    total = sum(1 for s in sources if is_citable(s))
+    criterion = next((c for c in ((getattr(report, "criteria", None) or {}).get("criteria") or [])
+                      if c.get("criterion") == "reference_existence"), None)
+    if criterion is None:
+        return set(range(1, total + 1))
+    bad = {int(e["index"]) for e in (criterion.get("evidence") or []) if "index" in e}
+    if criterion.get("status") != "passed" and not bad:
+        return set(range(1, total + 1))   # no paso y no dice cuales: ninguna se da por verificada
+    return bad
 
 
 def _download(content: str, media_type: str, filename: str, extra: dict | None = None) -> Response:
@@ -970,7 +990,7 @@ async def get_article_exports(
                 "pdf": {"available": status.available, "reason": status.reason}}
     export, _mode = await _latex_export(session, article, draft=True)
     # `zip` (SPEC-039 / T27.1) se deriva de `latex`: no es un formato nuevo del esquema `output:`.
-    info = {"formats": ["tex", "bib", "zip"], "figures": len(export.figures), **marks}
+    info = {"formats": ["tex", "bib", "csl", "zip"], "figures": len(export.figures), **marks}
     if "pdf" in _declared_formats():
         # The PDF is compiled on demand and never stored: this only says whether this deployment
         # has the engine. Without it the .tex/.bib downloads are unaffected (SPEC-044 / AC13).
@@ -1011,6 +1031,23 @@ async def get_article_paper_bib(
     export, _mode = await _latex_export(session, article, draft=draft)
     # The .tex says \bibliography{references}: the file must be called that to compile as-is.
     return _download(export.bib, "application/x-bibtex", f"{export.bib_name}.bib")
+
+
+@router.get("/{article_id}/paper.csl.json")
+async def get_article_paper_csl(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+    draft: Annotated[bool, Query(description="Acepta recibir un BORRADOR con marca de agua")] = False,
+):
+    """Download the verified library as CSL JSON (SPEC-039 / T27.2). Same source as ``paper.bib``
+    (``LatexExport.references``), same draft rule (``_export_mode``), authorized by ``latex``."""
+    from app.modules.agents.adapters.csl_json import references_to_csl
+    article = await _load_viewable_article(session, article_id, token_data)
+    export, mode = await _latex_export(session, article, draft=draft)
+    return _download(references_to_csl(export.references, draft=mode.draft), "application/vnd.citationstyles.csl+json",
+                     f"{export.bib_name}.csl.json",
+                     {"X-Export-Omitted-References": str(len(export.omitted))})
 
 
 @router.get("/{article_id}/paper.zip")

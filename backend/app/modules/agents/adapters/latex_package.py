@@ -7,6 +7,7 @@ genera LaTeX por su cuenta. Contenido, en este orden fijo:
     <bib_name>.bib           references.bib (references-borrador.bib en un borrador, porque el
                              .tex dice \\bibliography{references-borrador} y asi compila tal cual)
     MANIFEST.json            version (sha256 del texto fuente), plantilla, modo, sha256 por fichero
+    <bib_name>.csl.json      la misma biblioteca verificada en CSL JSON (T27.2)
     figures/<nombre>         solo las figuras que el .tex referencia
 
 Determinismo (AC3): mismo contenido, mismos bytes. Orden de entradas fijo (las figuras por
@@ -28,7 +29,8 @@ import re
 import zipfile
 from typing import Any, Dict, Optional
 
-from app.modules.agents.adapters.paper_latex import LatexExport
+from app.modules.agents.adapters.csl_json import references_to_csl
+from app.modules.agents.adapters.paper_latex import LatexExport, cite_key
 
 MAIN_TEX = "main.tex"
 MANIFEST = "MANIFEST.json"
@@ -74,6 +76,8 @@ def build_zip(export: LatexExport, *, version: str, template: str, draft: bool,
         raise PackageError("nombre de bibliografia no valido")
     tex_bytes = export.tex.encode("utf-8")
     files: Dict[str, bytes] = {MAIN_TEX: tex_bytes, f"{export.bib_name}.bib": export.bib.encode("utf-8")}
+    csl_name = f"{export.bib_name}.csl.json"
+    files[csl_name] = references_to_csl(export.references, draft=draft).encode("utf-8")
     for name in sorted(export.figures):
         if not _SAFE_FIGURE.fullmatch(name) or ".." in name:
             raise PackageError(f"nombre de figura no permitido: {name!r}")
@@ -88,6 +92,9 @@ def build_zip(export: LatexExport, *, version: str, template: str, draft: bool,
         "mode": "draft" if draft else "final",
         "main": MAIN_TEX,
         "bibliography": f"{export.bib_name}.bib",
+        "csl_json": csl_name,
+        # Citas del .tex a referencias que no estan en la biblioteca verificada (no se inventa entrada).
+        "omitted_references": [cite_key(n) for n in export.omitted],
         "files": {n: _sha(d) for n, d in files.items()},
     }
     manifest.update(extra or {})
@@ -98,6 +105,7 @@ def build_zip(export: LatexExport, *, version: str, template: str, draft: bool,
         for name in (MAIN_TEX, f"{export.bib_name}.bib"):
             _entry(zf, name, files[name])
         _entry(zf, MANIFEST, manifest_bytes)
+        _entry(zf, csl_name, files[csl_name])
         for name in sorted(n for n in files if n.startswith("figures/")):
             _entry(zf, name, files[name])
     return buf.getvalue()

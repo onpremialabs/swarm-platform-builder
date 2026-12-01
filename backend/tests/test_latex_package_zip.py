@@ -66,7 +66,7 @@ async def test_zip_trae_tex_bib_manifiesto_y_figuras(con_figura):
 @pytest.mark.asyncio
 async def test_mismo_dato_sin_figuras_tambien_empaqueta():
     z = _zip(await get_article_paper_zip("a1", ADMIN, _Session(_Article())))
-    assert z.namelist() == ["main.tex", "references.bib", MANIFEST]
+    assert z.namelist() == ["main.tex", "references.bib", MANIFEST, "references.csl.json"]
 
 
 # ------------------------------ AC3: determinismo ------------------------------
@@ -194,7 +194,7 @@ def test_ninguna_entrada_escapa_del_directorio():
     z = zipfile.ZipFile(io.BytesIO(build_zip(e, version="v", template="generic", draft=False)))
     for n in z.namelist():
         assert not n.startswith(("/", "\\")) and ".." not in n.split("/") and "\\" not in n and ":" not in n
-        assert n in ("main.tex", "references.bib", MANIFEST) or n.startswith("figures/")
+        assert n in ("main.tex", "references.bib", MANIFEST, "references.csl.json") or n.startswith("figures/")
 
 
 @pytest.mark.asyncio
