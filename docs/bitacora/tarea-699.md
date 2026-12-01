@@ -3,7 +3,7 @@
 ## 2026-12-01 06:30 — Completada ✅
 
 - **Rama:** `feat/699-renderizador-latex`
-- **PR:** pendiente de numerar (ver la PR que cierra #699) → `develop`
+- **PR:** #703 → `develop`
 - **Spec/ADR:** SPEC-044 (§3 parte B, §4 «Parte B», AC8, AC9, AC10, AC11, AC14)
 - **Dependencias:** #696 (T32.1–T32.3). El issue seguía abierto solo porque la PR #694 se
   mergeó sin `Closes #696`; el código (`manuscript.py`, `citation_style.py`, Formateador sin
