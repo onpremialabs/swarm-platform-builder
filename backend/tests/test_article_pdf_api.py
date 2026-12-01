@@ -88,7 +88,7 @@ async def test_exports_indica_si_el_pdf_esta_disponible(monkeypatch):
     _formats(monkeypatch, ["html", "latex", "pdf"])
     _engine(monkeypatch, True)
     d = await get_article_exports("a1", ADMIN, _Session(_Article()))
-    assert d["formats"] == ["tex", "bib", "pdf"] and d["pdf"] == {"available": True, "reason": ""}
+    assert d["formats"] == ["tex", "bib", "zip", "pdf"] and d["pdf"] == {"available": True, "reason": ""}
 
 
 @pytest.mark.asyncio
@@ -96,7 +96,7 @@ async def test_exports_sin_motor_desactiva_pdf_con_aviso_y_no_rompe_lo_demas(mon
     _formats(monkeypatch, ["html", "latex", "pdf"])
     _engine(monkeypatch, False, "Motor TeX no instalado en este despliegue")
     d = await get_article_exports("a1", ADMIN, _Session(_Article()))
-    assert d["formats"] == ["tex", "bib"]
+    assert d["formats"] == ["tex", "bib", "zip"]
     assert d["pdf"]["available"] is False and "no instalado" in d["pdf"]["reason"]
 
 
@@ -104,7 +104,7 @@ async def test_exports_sin_motor_desactiva_pdf_con_aviso_y_no_rompe_lo_demas(mon
 async def test_exports_sin_pdf_declarado_no_trae_el_campo(monkeypatch):
     _formats(monkeypatch, ["html", "latex"])
     d = await get_article_exports("a1", ADMIN, _Session(_Article()))
-    assert "pdf" not in d and d["formats"] == ["tex", "bib"]
+    assert "pdf" not in d and d["formats"] == ["tex", "bib", "zip"]
 
 
 @pytest.mark.asyncio

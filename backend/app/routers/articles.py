@@ -969,7 +969,8 @@ async def get_article_exports(
         return {"formats": ["pdf"] if status.available else [], "figures": 0, **marks,
                 "pdf": {"available": status.available, "reason": status.reason}}
     export, _mode = await _latex_export(session, article, draft=True)
-    info = {"formats": ["tex", "bib"], "figures": len(export.figures), **marks}
+    # `zip` (SPEC-039 / T27.1) se deriva de `latex`: no es un formato nuevo del esquema `output:`.
+    info = {"formats": ["tex", "bib", "zip"], "figures": len(export.figures), **marks}
     if "pdf" in _declared_formats():
         # The PDF is compiled on demand and never stored: this only says whether this deployment
         # has the engine. Without it the .tex/.bib downloads are unaffected (SPEC-044 / AC13).
@@ -1010,6 +1011,42 @@ async def get_article_paper_bib(
     export, _mode = await _latex_export(session, article, draft=draft)
     # The .tex says \bibliography{references}: the file must be called that to compile as-is.
     return _download(export.bib, "application/x-bibtex", f"{export.bib_name}.bib")
+
+
+@router.get("/{article_id}/paper.zip")
+async def get_article_paper_zip(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+    draft: Annotated[bool, Query(description="Acepta recibir un BORRADOR con marca de agua")] = False,
+):
+    """Download the reproducible ``.zip`` (SPEC-039 / T27.1): ``main.tex``, ``references.bib``,
+    ``figures/`` and a ``MANIFEST.json`` with the version hash. Built on demand, never stored.
+
+    Authorized by ``output.formats: [latex]`` (the package is the same export, packed). Same
+    draft rule as ``paper.tex`` (one check, ``_export_mode``): a non-final article needs
+    ``?draft=true`` (409 otherwise) and is named ``-borrador``. Same bytes for the same version."""
+    from app.modules.agents.adapters.latex_package import PackageError, build_zip, version_hash
+    from app.modules.agents.domain import alejandria
+
+    article = await _load_viewable_article(session, article_id, token_data)
+    export, mode = await _latex_export(session, article, draft=draft)
+    fmt = (article.scientific_format.value if article.scientific_format else None) or "apa"
+    template = alejandria.package().output.template
+    from app.platform.manuscript_metadata import system_authors
+    version = version_hash(title=article.title or "", abstract=article.abstract or "",
+                           body=article.body or "", authors=system_authors(article.authors),
+                           scientific_format=fmt, template=template)
+    try:
+        data = build_zip(export, version=version, template=template, draft=mode.draft)
+    except PackageError as exc:
+        raise HTTPException(status_code=422, detail=f"No se pudo empaquetar: {exc}")
+    return Response(content=data, media_type="application/zip", headers={
+        "Content-Disposition": f'attachment; filename="{_download_name(article.title, "zip", mode.draft)}"',
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Export-Version": version,
+    })
 
 
 @router.get("/{article_id}/paper.pdf")

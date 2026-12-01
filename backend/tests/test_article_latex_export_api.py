@@ -134,7 +134,7 @@ async def test_empty_text_is_a_clear_error():
 async def test_exports_lists_formats_of_the_project():
     out = await get_article_exports("a1", ADMIN, _Session(_Article()))
     # `mode`/`reasons` (SPEC-039 / AC4): un publicado con compuerta limpia es final.
-    assert out == {"formats": ["tex", "bib"], "figures": 0, "mode": "final", "reasons": []}
+    assert out == {"formats": ["tex", "bib", "zip"], "figures": 0, "mode": "final", "reasons": []}
 
 
 @pytest.mark.asyncio
