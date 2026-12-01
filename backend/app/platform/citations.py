@@ -177,6 +177,9 @@ EXTRACT_CHARS = 280
 # `[F3]`, `[F1, F3]`, `[F1; F2]`
 _BRACKET = re.compile(r"\[\s*(F\d+(?:\s*[,;]\s*F\d+)*)\s*\]")
 _CITE = re.compile(r"F\d+")
+# Públicos para quien reescribe las citas del texto (SPEC-044): el contrato de marcador es este.
+MARKER_RE = _BRACKET
+CITE_ID_RE = _CITE
 # Cita autor-año entre paréntesis: «(HarnessDev, 2024)», «(Code as Agent Harness et al., 2024)»,
 # «(Smith & Lee 2020; Ruiz, 2021)». No es una cita válida (T23.9 / AC10): el contrato es `[F#]`.
 _AUTOR_ANIO = re.compile(r"\(\s*[A-ZÁÉÍÓÚÜÑ][^()\[\]]*?(?:,\s*|\s)(?:19|20)\d{2}[a-z]?\b[^()\[\]]*\)")

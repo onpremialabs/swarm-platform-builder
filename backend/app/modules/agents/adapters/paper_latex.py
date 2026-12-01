@@ -1,0 +1,512 @@
+"""Renderizador determinista a LaTeX y BibTeX (SPEC-044, parte B; T32.4).
+
+Hermano de ``paper_layout.py``: parte del mismo texto formateado (cuerpo en Markdown ya con
+las citas convertidas y la bibliografia determinista) y produce un ``.tex`` y un ``.bib``. No
+llama a ningun LLM, no abre la red y no compila nada.
+
+Decisiones de diseno (ver bitacora de la tarea #699):
+
+* **Escapado total (AC10).** Todo texto que viene del articulo pasa por :func:`escape_latex`:
+  la barra invertida y las llaves se neutralizan, asi que ``\\write18``, ``\\input`` o
+  ``\\immediate`` del contenido salen como texto inerte. Los unicos comandos del ``.tex`` son
+  los que emite este modulo; la plantilla fija el conjunto de paquetes.
+* **Citas sin alterar el texto (AC11).** Las citas del texto ya salieron convertidas por el
+  Formateador (``[n]``, autor-ano o superindices). Se conservan **literales** y se envuelven en
+  ``\\citeas{refN,...}{<literal>}``, que imprime exactamente ese texto y registra la clave con
+  ``\\nocite``. Las claves son ``ref<n>``, con ``n`` el numero de la bibliografia determinista.
+  Una cita que no se puede resolver contra una referencia se deja como texto, sin clave.
+* **Mismas fuentes que la bibliografia impresa.** El ``.bib`` sale de ``_build_references`` del
+  Formateador: misma regla de fuentes incompletas (SPEC-032/AC2), misma deduplicacion y mismo
+  numero.
+* **Imagenes** solo si el ``asset_resolver`` (almacen del proyecto) las resuelve; nunca se
+  descarga nada.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import re
+from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+from app.modules.agents.adapters.paper_layout import _MANUAL_NUMBER_RE, _safe_href
+from app.platform.citation_style import AUTHOR_YEAR_STYLES, _author_year_label, _val
+
+TEMPLATES = ("generic",)
+DEFAULT_TEMPLATE = "generic"
+BIB_NAME = "references"
+
+_ESCAPES = {
+    "\\": r"\textbackslash{}",
+    "&": r"\&",
+    "%": r"\%",
+    "$": r"\$",
+    "#": r"\#",
+    "_": r"\_",
+    "{": r"\{",
+    "}": r"\}",
+    "~": r"\textasciitilde{}",
+    "^": r"\textasciicircum{}",
+    "<": r"\textless{}",
+    ">": r"\textgreater{}",
+    "|": r"\textbar{}",
+    # Evitan que ``\item [x]`` o ``\\ [x]`` lean el texto como argumento opcional.
+    "[": "{[}",
+    "]": "{]}",
+}
+_CONTROL_RE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+
+
+def escape_latex(text: str) -> str:
+    """Escapa todo caracter con significado especial en LaTeX y descarta los de control."""
+    text = _CONTROL_RE.sub("", text or "")
+    return "".join(_ESCAPES.get(ch, ch) for ch in text)
+
+
+# BibTeX cuenta las llaves sin mirar la barra invertida: ``\{`` descuadraria el campo.
+_BIB_ESCAPES = {**_ESCAPES, "{": r"\textbraceleft{}", "}": r"\textbraceright{}"}
+
+
+def _escape_bib(text: str) -> str:
+    text = _CONTROL_RE.sub("", text or "")
+    return "".join(_BIB_ESCAPES.get(ch, ch) for ch in text)
+
+
+def _safe_latex_url(url: str) -> Optional[str]:
+    """URL apta para ``\\href``: esquema permitido y sin caracteres de control de TeX."""
+    href = _safe_href(url)
+    if not href or re.search(r"[\\{}^|\"<>\s]", href):
+        return None
+    return href.replace("%", r"\%").replace("#", r"\#").replace("&", r"\&")
+
+
+# ---------------------------------------------------------------------------
+# Referencias y claves
+# ---------------------------------------------------------------------------
+def cite_key(n: int) -> str:
+    return f"ref{n}"
+
+
+@dataclass
+class _Ctx:
+    style: str = "ieee"
+    refs: Dict[int, Dict[str, Any]] = field(default_factory=dict)   # n -> fuente
+    asset_resolver: Optional[Callable[[str], Optional[str]]] = None
+    figures: Dict[str, bytes] = field(default_factory=dict)
+    label_keys: Dict[str, List[str]] = field(default_factory=dict)  # autor-ano -> claves
+
+    def __post_init__(self) -> None:
+        if self.style in AUTHOR_YEAR_STYLES:
+            for n, src in self.refs.items():
+                label = _author_year_label(self.style, src)
+                if label:
+                    self.label_keys.setdefault(label, []).append(cite_key(n))
+
+
+_SUPER_TO_ASCII = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
+
+# En la forma en que las emite el Formateador (citation_style._render_group).
+_NUMERIC_CITE = re.compile(r"\[(\d{1,3}(?:\s*,\s*\d{1,3})*)\](?!\()")
+_VANCOUVER_CITE = re.compile(r"\((\d{1,3}(?:,\d{1,3})*)\)")
+_SUPER_CITE = re.compile(r"[⁰¹²³⁴⁵⁶⁷⁸⁹]+(?:,[⁰¹²³⁴⁵⁶⁷⁸⁹]+)*")
+_PAREN_CITE = re.compile(r"\(([^()]+)\)")
+
+
+def _citation_regex(style: str) -> "re.Pattern":
+    if style in AUTHOR_YEAR_STYLES:
+        return _PAREN_CITE
+    return {"vancouver": _VANCOUVER_CITE, "nature": _SUPER_CITE}.get(style, _NUMERIC_CITE)
+
+
+def _citation_keys(match: "re.Match", ctx: _Ctx) -> Optional[List[str]]:
+    """Claves de una cita del texto, o ``None`` si no casa con ninguna referencia impresa."""
+    if ctx.style in AUTHOR_YEAR_STYLES:
+        keys: List[str] = []
+        for part in match.group(1).split(";"):
+            found = ctx.label_keys.get(part.strip())
+            if not found:
+                return None
+            keys.extend(found)
+        return list(dict.fromkeys(keys))
+    raw = match.group(0).translate(_SUPER_TO_ASCII) if ctx.style == "nature" else match.group(1)
+    nums = [int(x) for x in re.findall(r"\d+", raw)]
+    if nums and all(n in ctx.refs for n in nums):
+        return [cite_key(n) for n in dict.fromkeys(nums)]
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Inline
+# ---------------------------------------------------------------------------
+_IMAGE_RE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
+_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+_BOLD_RE = re.compile(r"\*\*([^*]+)\*\*")
+_BOLD2_RE = re.compile(r"__([^_]+)__")
+_ITALIC_RE = re.compile(r"(?<!\*)\*([^*]+)\*(?!\*)")
+_CODE_RE = re.compile(r"`([^`]+)`")
+_IMG_MIMES = {"image/png": "png", "image/jpeg": "jpg"}
+
+
+def _figure(alt: str, ref: str, ctx: _Ctx) -> str:
+    """Figura solo si el almacen del proyecto la resuelve; jamas se descarga nada."""
+    if ctx.asset_resolver is None:
+        return ""
+    uri = ctx.asset_resolver((ref or "").strip())
+    m = re.match(r"^data:(image/[a-z+.-]+);base64,(.+)$", uri or "", re.S)
+    if not m or m.group(1) not in _IMG_MIMES:
+        return ""
+    try:
+        raw = base64.b64decode(m.group(2), validate=True)
+    except ValueError:
+        return ""
+    name = f"fig-{hashlib.sha1(raw).hexdigest()[:12]}.{_IMG_MIMES[m.group(1)]}"
+    ctx.figures[name] = raw
+    caption = f"\\caption{{{escape_latex(alt.strip())}}}" if alt.strip() else ""
+    return (
+        "\\begin{figure}[htbp]\\centering"
+        f"\\includegraphics[width=0.8\\linewidth]{{figures/{name}}}{caption}\\end{{figure}}"
+    )
+
+
+def _next_cite(rx: "re.Pattern", text: str, pos: int, ctx: _Ctx) -> Optional["re.Match"]:
+    """Primera cita a partir de ``pos`` que casa con una referencia; las demas son texto."""
+    m = rx.search(text, pos)
+    while m and _citation_keys(m, ctx) is None:
+        m = rx.search(text, m.end())
+    return m
+
+
+def _inline(text: str, ctx: _Ctx, *, rich: bool = True) -> str:
+    """Markdown en linea a LaTeX. ``rich=False`` (cabeceras) no emite citas, enlaces ni figuras."""
+    patterns: List[Tuple[str, "re.Pattern"]] = [
+        ("code", _CODE_RE), ("image", _IMAGE_RE), ("link", _LINK_RE), ("bold", _BOLD_RE),
+        ("bold", _BOLD2_RE), ("italic", _ITALIC_RE),
+    ]
+    cite_re = _citation_regex(ctx.style) if rich and ctx.refs else None
+
+    out: List[str] = []
+    pos = 0
+    while pos < len(text):
+        best: Optional[Tuple[int, str, "re.Match"]] = None
+        for kind, rx in patterns:
+            m = rx.search(text, pos)
+            if m and (best is None or m.start() < best[0]):
+                best = (m.start(), kind, m)
+        if cite_re is not None:
+            m = _next_cite(cite_re, text, pos, ctx)
+            if m and (best is None or m.start() < best[0]):
+                best = (m.start(), "cite", m)
+        if best is None:
+            out.append(escape_latex(text[pos:]))
+            break
+        start, kind, m = best
+        out.append(escape_latex(text[pos:start]))
+        if kind == "code":
+            out.append(f"\\texttt{{{escape_latex(m.group(1))}}}")
+        elif kind == "image":
+            out.append(_figure(m.group(1), m.group(2), ctx) if rich else "")
+        elif kind == "link":
+            url = _safe_latex_url(m.group(2)) if rich else None
+            label = _inline(m.group(1), ctx, rich=rich)
+            out.append(f"\\href{{{url}}}{{{label}}}" if url else label)
+        elif kind == "bold":
+            out.append(f"\\textbf{{{_inline(m.group(1), ctx, rich=rich)}}}")
+        elif kind == "italic":
+            out.append(f"\\textit{{{_inline(m.group(1), ctx, rich=rich)}}}")
+        else:  # cite
+            keys = ",".join(_citation_keys(m, ctx) or [])
+            out.append(f"\\citeas{{{keys}}}{{{escape_latex(m.group(0))}}}")
+        pos = m.end()
+    return "".join(out)
+
+
+# ---------------------------------------------------------------------------
+# Bloques
+# ---------------------------------------------------------------------------
+_SECTION_CMDS = {1: "section", 2: "section", 3: "subsection", 4: "subsubsection",
+                 5: "paragraph", 6: "subparagraph"}
+_TABLE_SEP_RE = re.compile(r"^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$")
+
+
+def _split_row(line: str) -> List[str]:
+    s = line.strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|") and not s.endswith("\\|"):
+        s = s[:-1]
+    return [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", s)]
+
+
+def _table(header: List[str], aligns: List[str], rows: List[List[str]], ctx: _Ctx) -> str:
+    """Tabla Markdown a ``tabular`` (booktabs) con las mismas celdas."""
+    n = max([len(header), len(aligns)] + [len(r) for r in rows])
+
+    def pad(r: List[str]) -> List[str]:
+        return r + [""] * (n - len(r))
+
+    spec = "".join(a if a in ("c", "r") else "l" for a in pad(aligns))
+
+    def fmt(r: List[str]) -> str:
+        return " & ".join(_inline(c, ctx) for c in pad(r)) + r" \\"
+
+    return "\n".join([
+        "\\begin{center}\\small",
+        f"\\adjustbox{{max width=\\textwidth}}{{\\begin{{tabular}}{{{spec}}}",
+        "\\toprule", fmt(header), "\\midrule", *(fmt(r) for r in rows), "\\bottomrule",
+        "\\end{tabular}}", "\\end{center}",
+    ])
+
+
+def markdown_to_latex(
+    md: str,
+    *,
+    style: str = "ieee",
+    refs: Optional[Dict[int, Dict[str, Any]]] = None,
+    asset_resolver: Optional[Callable[[str], Optional[str]]] = None,
+    figures: Optional[Dict[str, bytes]] = None,
+    strip_numbering: bool = True,
+    _ctx: Optional[_Ctx] = None,
+) -> str:
+    """Convierte Markdown (el subconjunto de ``markdown_to_html`` mas tablas) a LaTeX.
+
+    ``refs`` mapea el numero de la bibliografia a su fuente y activa la conversion de las citas
+    ya presentes en el texto a ``\\citeas``. ``figures`` recoge ``nombre -> bytes`` de las
+    imagenes incluidas. Con ``strip_numbering`` se quita la numeracion manual de las cabeceras
+    («3. Metodo»), porque LaTeX numera las secciones (como hace el HTML de ACL).
+    """
+    if not md:
+        return ""
+    ctx = _ctx or _Ctx(style=(style or "ieee").lower(), refs=refs or {},
+                       asset_resolver=asset_resolver,
+                       figures=figures if figures is not None else {})
+    lines = md.replace("\r\n", "\n").split("\n")
+    parts: List[str] = []
+    paragraph: List[str] = []
+    items: List[str] = []
+    list_type: Optional[str] = None
+
+    def flush_paragraph() -> None:
+        if paragraph:
+            parts.append(_inline(" ".join(paragraph), ctx))
+            paragraph.clear()
+
+    def flush_list() -> None:
+        nonlocal list_type
+        if items:
+            env = "itemize" if list_type == "ul" else "enumerate"
+            body = "\n".join(f"\\item {_inline(it, ctx)}" for it in items)
+            parts.append(f"\\begin{{{env}}}\n{body}\n\\end{{{env}}}")
+            items.clear()
+            list_type = None
+
+    i = 0
+    while i < len(lines):
+        stripped = lines[i].strip()
+        i += 1
+        if not stripped:
+            flush_paragraph()
+            flush_list()
+            continue
+
+        if "|" in stripped and i < len(lines) and "-" in lines[i] \
+                and _TABLE_SEP_RE.match(lines[i].strip()):
+            flush_paragraph()
+            flush_list()
+            header = _split_row(stripped)
+            aligns = []
+            for c in _split_row(lines[i]):
+                aligns.append("c" if c.startswith(":") and c.endswith(":") else
+                              "r" if c.endswith(":") else "l")
+            i += 1
+            rows: List[List[str]] = []
+            while i < len(lines) and "|" in lines[i] and lines[i].strip():
+                rows.append(_split_row(lines[i]))
+                i += 1
+            parts.append(_table(header, aligns, rows, ctx))
+            continue
+
+        heading = re.match(r"^(#{1,6})\s+(.*)$", stripped)
+        if heading:
+            flush_paragraph()
+            flush_list()
+            level = len(heading.group(1))
+            title = heading.group(2)
+            if strip_numbering:
+                title = _MANUAL_NUMBER_RE.sub("", title)
+            parts.append(f"\\{_SECTION_CMDS[level]}{{{_inline(title, ctx, rich=False)}}}")
+            continue
+
+        ul = re.match(r"^[-*+]\s+(.*)$", stripped)
+        ol = re.match(r"^\d+[.)]\s+(.*)$", stripped)
+        if ul or ol:
+            flush_paragraph()
+            new_type = "ul" if ul else "ol"
+            if list_type and list_type != new_type:
+                flush_list()
+            list_type = new_type
+            items.append((ul or ol).group(1))
+            continue
+
+        flush_list()
+        paragraph.append(stripped)
+
+    flush_paragraph()
+    flush_list()
+    return "\n\n".join(p for p in parts if p.strip())
+
+
+# ---------------------------------------------------------------------------
+# BibTeX
+# ---------------------------------------------------------------------------
+def _bib_url(value: str) -> Optional[str]:
+    v = value.strip()
+    if not v or re.search(r"[\\{}\s]", v):
+        return None
+    return v.replace("%", r"\%").replace("#", r"\#")
+
+
+def references_to_bibtex(unique_sources: List[Dict[str, Any]]) -> str:
+    """Una entrada ``@article``/``@misc`` por fuente de la bibliografia determinista.
+
+    ``unique_sources`` es la lista que imprime el Formateador (ya sin incompletas ni
+    duplicadas); la clave es ``ref<n>`` con ``n`` su posicion, igual que el numero de la lista.
+    """
+    entries: List[str] = []
+    for n, s in enumerate(unique_sources, start=1):
+        title = _val(s, "title") or "Documento sin título"
+        journal = _val(s, "journal")
+        authors = _val(s, "authors")
+        year_raw = _val(s, "year")
+        ym = re.search(r"(?<!\d)(\d{4})(?!\d)", year_raw)
+        year = ym.group(1) if ym else year_raw
+        doi = _bib_url(_val(s, "doi"))
+        url_raw = _val(s, "url")
+        url = _bib_url(url_raw) if url_raw.lower().startswith(("http://", "https://")) else None
+
+        fields: List[Tuple[str, str]] = []
+        if authors:
+            names = " and ".join(p.strip() for p in authors.split(";") if p.strip())
+            fields.append(("author", "{" + _escape_bib(names) + "}"))
+        fields.append(("title", "{{" + _escape_bib(title) + "}}"))
+        if journal:
+            fields.append(("journal", "{" + _escape_bib(journal) + "}"))
+        if year:
+            fields.append(("year", "{" + _escape_bib(year) + "}"))
+        if doi:
+            fields.append(("doi", "{" + doi + "}"))
+        if url:
+            fields.append(("url", "{" + url + "}"))
+        kind = "article" if journal else "misc"
+        body = ",\n".join(f"  {k} = {v}" for k, v in fields)
+        entries.append(f"@{kind}{{{cite_key(n)},\n{body}\n}}")
+    return "\n\n".join(entries) + ("\n" if entries else "")
+
+
+# ---------------------------------------------------------------------------
+# Documento
+# ---------------------------------------------------------------------------
+_PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage[__NATBIB__]{natbib}
+\usepackage[hidelinks]{hyperref}
+\DeclareUnicodeCharacter{2074}{\textsuperscript{4}}
+\DeclareUnicodeCharacter{2075}{\textsuperscript{5}}
+\DeclareUnicodeCharacter{2076}{\textsuperscript{6}}
+\DeclareUnicodeCharacter{2077}{\textsuperscript{7}}
+\DeclareUnicodeCharacter{2078}{\textsuperscript{8}}
+\DeclareUnicodeCharacter{2079}{\textsuperscript{9}}
+% Imprime la cita tal y como la dejo el Formateador y registra su clave en el .bib.
+\newcommand{\citeas}[2]{#2\nocite{#1}}
+"""
+
+
+@dataclass
+class LatexExport:
+    tex: str
+    bib: str
+    bib_name: str = BIB_NAME
+    figures: Dict[str, bytes] = field(default_factory=dict)   # nombre -> bytes (figures/<nombre>)
+
+
+def _author_block(authors: List[Dict[str, Any]]) -> str:
+    cells = []
+    for a in authors or []:
+        name = (a.get("name") or "").strip()
+        if not name:
+            continue
+        lines = [escape_latex(name)]
+        for raw in ((a.get("affiliation") or ""), (a.get("email") or "")):
+            lines += [f"{{\\small {escape_latex(x.strip())}}}" for x in raw.splitlines() if x.strip()]
+        cells.append(" \\\\ ".join(lines))
+    return " \\and ".join(cells)
+
+
+def build_latex_export(
+    *,
+    title: str,
+    authors: List[Dict[str, Any]],
+    abstract: str,
+    body_markdown: str,
+    scientific_format: str,
+    sources: Optional[List[Dict[str, Any]]] = None,
+    asset_resolver: Optional[Callable[[str], Optional[str]]] = None,
+    date: str = "",
+    template: str = DEFAULT_TEMPLATE,
+) -> LatexExport:
+    """Ensambla el ``.tex`` (plantilla ``generic``) y el ``.bib`` de un articulo, sin LLM.
+
+    ``body_markdown`` es el texto formateado: cuerpo con las citas ya convertidas y la lista de
+    referencias impresa. ``sources`` son las fuentes del articulo; se filtran con la misma regla
+    que el Formateador, de modo que el ``.bib`` tiene una entrada por cada referencia impresa.
+    """
+    if template not in TEMPLATES:
+        raise ValueError(f"Plantilla LaTeX desconocida: {template!r}")
+    from app.modules.agents.adapters.formateador import _build_references
+    from app.platform.manuscript import split_references_section
+
+    style = (scientific_format or "apa").lower()
+    unique, _by_doc, _issues = _build_references({"sources": sources or []}, lambda *a, **k: None)
+    refs = {n: s for n, s in enumerate(unique, start=1)}
+    ctx = _Ctx(style=style, refs=refs, asset_resolver=asset_resolver)
+
+    # La lista impresa se sustituye por \bibliography; lo que haya tras ella (apendice) se conserva.
+    if refs:
+        before, after = split_references_section(body_markdown or "")
+    else:
+        before, after = (body_markdown or ""), ""
+    body = markdown_to_latex(before, _ctx=ctx)
+    tail = markdown_to_latex(after, _ctx=ctx) if after else ""
+
+    bib = references_to_bibtex(unique)
+    biblio = ""
+    if refs:
+        heading = "Referencias" if style in ("apa", "vancouver") else "References"
+        keys = ",".join(cite_key(n) for n in refs)
+        bst = "plainnat" if style in AUTHOR_YEAR_STYLES else "unsrtnat"
+        biblio = (
+            f"\\renewcommand{{\\refname}}{{{heading}}}\n\\nocite{{{keys}}}\n"
+            f"\\bibliographystyle{{{bst}}}\n\\bibliography{{{BIB_NAME}}}"
+        )
+
+    natbib_opt = "authoryear" if style in AUTHOR_YEAR_STYLES else "numbers"
+    head = _PREAMBLE.replace("__NATBIB__", natbib_opt)
+    head += f"\\title{{{escape_latex((title or 'Untitled').strip())}}}\n"
+    head += f"\\author{{{_author_block(authors)}}}\n"
+    head += f"\\date{{{escape_latex((date or '').strip())}}}\n"
+
+    doc: List[str] = ["\\begin{document}", "\\maketitle"]
+    if (abstract or "").strip():
+        doc.append(f"\\begin{{abstract}}\n{_inline(abstract.strip(), ctx)}\n\\end{{abstract}}")
+    doc.append("\\tableofcontents\n\\newpage")
+    for chunk in (body, biblio, tail):
+        if chunk.strip():
+            doc.append(chunk)
+    doc.append("\\end{document}")
+
+    return LatexExport(tex=head + "\n".join(doc) + "\n", bib=bib, figures=dict(ctx.figures))

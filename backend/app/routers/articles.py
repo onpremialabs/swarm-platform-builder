@@ -2,7 +2,7 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, File
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -790,17 +790,11 @@ async def assign_reviewer(
     return ArticleResponse.model_validate(article)
 
 
-@router.get("/{article_id}/paper", response_class=HTMLResponse)
-async def get_article_paper(
-    article_id: UUID,
-    token_data=Depends(get_current_user),
-    session: AsyncSession = Depends(get_session),
-):
-    """Return the printable paper-layout HTML for an article.
+async def _load_viewable_article(session: AsyncSession, article_id: UUID, token_data) -> ArticleModel:
+    """Load an article applying the visibility rule of ``GET /{id}/paper``.
 
-    Serves the stored ``paper_html`` produced by the Publicador. If it is empty
-    (e.g. the article was never run through the Publicador), the layout is built
-    on the fly so the paper view always works. Visibility matches get_article.
+    Shared by the paper view and the LaTeX/BibTeX downloads so both answer the
+    same 404/403 to the same person.
     """
     stmt = select(ArticleModel).where(ArticleModel.id == article_id)
     result = await session.execute(stmt)
@@ -817,6 +811,22 @@ async def get_article_paper(
     is_assigned_reviewer = article.reviewer_id and str(article.reviewer_id) == user_id
     if not is_admin and not is_redactor and not is_owner and not is_published and not is_assigned_reviewer:
         raise HTTPException(status_code=403, detail="Forbidden")
+    return article
+
+
+@router.get("/{article_id}/paper", response_class=HTMLResponse)
+async def get_article_paper(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """Return the printable paper-layout HTML for an article.
+
+    Serves the stored ``paper_html`` produced by the Publicador. If it is empty
+    (e.g. the article was never run through the Publicador), the layout is built
+    on the fly so the paper view always works. Visibility matches get_article.
+    """
+    article = await _load_viewable_article(session, article_id, token_data)
 
     paper_html = article.paper_html or ""
     if not paper_html.strip():
@@ -837,6 +847,165 @@ async def get_article_paper(
         )
 
     return HTMLResponse(content=paper_html)
+
+
+# --------------------------------------------------------------------------- #
+# LaTeX / BibTeX export (SPEC-044 / T32.7, AC8). Generated on demand, never stored.
+# --------------------------------------------------------------------------- #
+
+def _declared_formats() -> tuple:
+    from app.modules.agents.domain import alejandria
+    return tuple(alejandria.package().output.formats)
+
+
+def _download_name(title: str, ext: str) -> str:
+    """ASCII-only file name from the title: no quotes, CR/LF or path separators can survive."""
+    import re
+    import unicodedata
+
+    base = unicodedata.normalize("NFKD", title or "").encode("ascii", "ignore").decode("ascii")
+    base = re.sub(r"[^A-Za-z0-9]+", "-", base).strip("-").lower()[:60].strip("-")
+    return f"{base or 'articulo'}.{ext}"
+
+
+async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed: str = "latex"):
+    """Build the ``.tex``/``.bib`` pair from the article's final text. No LLM, no network.
+
+    ``fmt_needed`` is the ``output.formats`` entry that authorizes the request: ``latex`` for the
+    sources, ``pdf`` for the compiled file (which is built from the same export)."""
+    from app.modules.agents.adapters.paper_latex import build_latex_export
+    from app.modules.agents.domain import alejandria
+    from app.platform.assets import make_project_resolver
+    from app.platform.manuscript_metadata import system_authors, system_date
+    from app.platform.publication_gate.service import latest_report
+
+    if fmt_needed not in _declared_formats():
+        raise HTTPException(status_code=404, detail=("Este proyecto no declara la exportación a LaTeX (output.formats)" if fmt_needed == "latex"
+                    else f"Este proyecto no declara la exportación '{fmt_needed}' (output.formats)"))
+    if not (article.body or "").strip():
+        raise HTTPException(status_code=422, detail="El artículo no tiene texto que exportar")
+
+    # Same sources the publication gate evaluated: the .bib has one entry per printed reference.
+    report = await latest_report(session, article.id)
+    fmt = (article.scientific_format.value if article.scientific_format else None) or "apa"
+    return build_latex_export(
+        title=article.title or "",
+        authors=system_authors(article.authors),
+        abstract=article.abstract or "",
+        body_markdown=article.body or "",
+        scientific_format=fmt,
+        sources=list(report.sources) if report and report.sources else [],
+        asset_resolver=make_project_resolver(str(article.project_id or "")),
+        date=system_date(article.created_at),
+        template=alejandria.package().output.template,
+    )
+
+
+def _download(content: str, media_type: str, filename: str, extra: dict | None = None) -> Response:
+    headers = {
+        "Content-Disposition": f'attachment; filename="{filename}"',
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+    }
+    headers.update(extra or {})
+    return Response(content=content, media_type=f"{media_type}; charset=utf-8", headers=headers)
+
+
+@router.get("/{article_id}/exports")
+async def get_article_exports(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """Downloads available for this article, from its project's ``output.formats``.
+
+    ``figures`` is how many images the ``.tex`` references under ``figures/`` and
+    that the two downloads do NOT deliver: the UI warns about them.
+    """
+    article = await _load_viewable_article(session, article_id, token_data)
+    declared = _declared_formats()
+    if not ({"latex", "pdf"} & set(declared)) or not (article.body or "").strip():
+        return {"formats": [], "figures": 0}
+    if "latex" not in declared:
+        # Only `pdf` declared: no .tex/.bib downloads, just the compiled file.
+        from app.platform.latex_compile import engine_status
+        status = engine_status()
+        return {"formats": ["pdf"] if status.available else [], "figures": 0,
+                "pdf": {"available": status.available, "reason": status.reason}}
+    export = await _latex_export(session, article)
+    info = {"formats": ["tex", "bib"], "figures": len(export.figures)}
+    if "pdf" in _declared_formats():
+        # The PDF is compiled on demand and never stored: this only says whether this deployment
+        # has the engine. Without it the .tex/.bib downloads are unaffected (SPEC-044 / AC13).
+        from app.platform.latex_compile import engine_status
+        status = engine_status()
+        info["pdf"] = {"available": status.available, "reason": status.reason}
+        if status.available:
+            info["formats"].append("pdf")
+    return info
+
+
+@router.get("/{article_id}/paper.tex")
+async def get_article_paper_tex(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """Download the LaTeX source. Visibility matches ``GET /{id}/paper``."""
+    article = await _load_viewable_article(session, article_id, token_data)
+    export = await _latex_export(session, article)
+    extra = {"X-Latex-Figures-Omitted": str(len(export.figures))} if export.figures else None
+    return _download(export.tex, "text/x-tex", _download_name(article.title, "tex"), extra)
+
+
+@router.get("/{article_id}/paper.bib")
+async def get_article_paper_bib(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """Download the BibTeX file. Visibility matches ``GET /{id}/paper``."""
+    article = await _load_viewable_article(session, article_id, token_data)
+    export = await _latex_export(session, article)
+    # The .tex says \bibliography{references}: the file must be called that to compile as-is.
+    return _download(export.bib, "application/x-bibtex", f"{export.bib_name}.bib")
+
+
+@router.get("/{article_id}/paper.pdf")
+async def get_article_paper_pdf(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """Compile the LaTeX export to PDF in a sandbox (SPEC-044 / T32.6, ADR-0014).
+
+    Same access control as ``paper.tex``. Generated on demand, never stored. 404: the project does
+    not declare ``pdf``; 503: no TeX engine here, or too many compilations running; 422: the engine
+    rejected the document; 504: it exceeded the time limit. In every failure the .tex stays
+    downloadable and nothing is reported as generated."""
+    import asyncio
+
+    from app.platform.latex_compile import (
+        PdfBusy, PdfCompileError, PdfEngineUnavailable, PdfTimeout, compile_pdf,
+    )
+
+    article = await _load_viewable_article(session, article_id, token_data)
+    export = await _latex_export(session, article, fmt_needed="pdf")
+    try:
+        pdf = await asyncio.to_thread(compile_pdf, export)
+    except PdfEngineUnavailable as exc:
+        raise HTTPException(status_code=503, detail=f"PDF no disponible: {exc.reason}")
+    except PdfBusy as exc:
+        raise HTTPException(status_code=503, detail=exc.reason, headers={"Retry-After": "10"})
+    except PdfTimeout as exc:
+        raise HTTPException(status_code=504, detail=exc.reason)
+    except PdfCompileError as exc:
+        raise HTTPException(status_code=422, detail=f"No se pudo compilar el PDF: {exc.reason}")
+    return Response(content=pdf, media_type="application/pdf", headers={
+        "Content-Disposition": f'attachment; filename="{_download_name(article.title, "pdf")}"',
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+    })
 
 
 class PaperPreviewDTO(BaseModel):

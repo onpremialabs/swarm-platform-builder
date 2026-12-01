@@ -4,11 +4,12 @@
 - **Autor:** Equipo de plataforma (borrador asistido)
 - **Fecha:** 2026-11-30
 - **Épica:** E32 (GitHub Project)
-- **ADR relacionado:** ninguno por ahora (si se añade un motor TeX al despliegue, hace falta un ADR; ver §9 Q2)
+- **ADR relacionado:** [ADR-0014](../adr/0014-motor-tex-compilacion-pdf.md) (motor TeX para el PDF, T32.6)
 - **Severidad:** 🟠 (el Formateador puede perder contenido y el pipeline sigue) / 🟡 (exportación)
 
 > **Estado de autoría:** Ready (2026-11-30). Aclarada el 2026-11-30 con `/speckit-clarify` (ver
-> Clarifications): sin `[NEEDS CLARIFICATION]` abiertos; Q2 queda diferida a la segunda entrega.
+> Clarifications): sin `[NEEDS CLARIFICATION]` abiertos; Q2 (motor TeX) cerrada el 2026-12-01
+> con el ADR-0014.
 > Se apoya en [SPEC-032](SPEC-032-publication-gate-framework.md) (compuerta de
 > publicación y referencias deterministas), [SPEC-036](SPEC-036-scientific-review-by-criteria.md)
 > (revisión) y [SPEC-043](SPEC-043-agent-planner.md) (la observación del 2026-11-26 que
@@ -39,6 +40,16 @@
 - Q: ¿Se entrega la parte A (corrección del Formateador) por separado y antes de la parte B? →
   A: Sí. La parte A (T32.1–T32.3, AC1–AC7) se entregó aparte en la PR #694, a petición del
   2026-11-30; la parte B (T32.4, T32.5, T32.7 y, después, T32.6) sigue en esta spec.
+
+### Session 2026-12-01
+
+- Q: Q2 — ¿Qué motor TeX compila el PDF y dónde se ejecuta? → A: **TeX Live instalado en la imagen
+  Docker del backend, ejecutado como subproceso** (`pdflatex` + `bibtex`). Descartados: un contenedor
+  aparte (servicio, API interna y despliegue desproporcionados para una descarga opcional) y
+  `tectonic` (descarga paquetes de la red al compilar). Decisión de la persona mantenedora; razones,
+  modelo de amenaza y consecuencias en [ADR-0014](../adr/0014-motor-tex-compilacion-pdf.md).
+  El PDF sigue siendo opcional por proyecto (`output.formats`) y por despliegue: sin motor (local sin
+  Docker) se desactiva con aviso. Se genera bajo demanda y no se almacena.
 
 ## 1. Problema
 
@@ -78,7 +89,7 @@
   `[F#]`; el LLM, si se conserva como respaldo, no puede reducir el texto;
   (c) un renderizador **determinista y sin LLM** que emita `.tex` y `.bib` del artículo
   publicado, con una plantilla configurable;
-  (d) en una **segunda entrega**, compilación opcional a PDF, en sandbox y sin red;
+  (d) compilación opcional a PDF, en sandbox y sin red (segunda entrega, T32.6; ADR-0014);
   (e) la configuración de salida se declara en `template.yaml` y se valida al cargar el
   proyecto, como el resto de la plantilla.
 - **No-objetivos:**
@@ -142,17 +153,18 @@
   SPEC-032 AC2).
 - [ ] **AC12** — *Given* un bloque `output:` en `template.yaml` *When* se carga el proyecto
   *Then* se valida (formatos y plantilla conocidos) y un valor desconocido **falla al
-  cargar**, no al exportar. En la primera entrega `pdf` está reservado y también falla al
-  cargar, con un mensaje que dice que aún no está disponible.
-- [ ] **AC13** *(segunda entrega)* — *Given* `output.formats` con `pdf` y un motor TeX disponible *When* se
+  cargar**, no al exportar. `pdf` es un formato válido desde T32.6; si el despliegue no tiene motor TeX, se
+  desactiva con aviso al exportar, no al cargar.
+- [ ] **AC13** — *Given* `output.formats` con `pdf` y un motor TeX disponible *When* se
   compila *Then* corre en un sandbox **sin `shell-escape`, sin red y con límite de
   tiempo**; si falla o excede el límite, el `.tex` sigue disponible, el fallo se informa
-  con su motivo y **no se marca el PDF como generado**.
+  con su motivo y **no se marca el PDF como generado**. Sin motor TeX en el despliegue, `pdf`
+  se desactiva con aviso y el resto de la exportación no cambia (T32.6, ADR-0014).
 - [ ] **AC14** — *Given* tablas Markdown en el texto *When* se renderiza *Then* salen como
   tablas LaTeX con el mismo contenido de celdas; una imagen solo se incluye si ya está
   almacenada y **nunca se descarga ninguna desde la red**.
 - [ ] **AC15** — *Given* un artículo publicado *When* la persona abre su ficha *Then* ve las
-  descargas disponibles según el proyecto (`.tex` y `.bib`; el `.pdf` en la segunda entrega), con las cadenas por
+  descargas disponibles según el proyecto (`.tex`, `.bib` y, con motor TeX, `.pdf`), con las cadenas por
   i18n (es/en), y los dos builds de Vite pasan.
 
 ## 4. Diseño propuesto
@@ -193,8 +205,9 @@
 - **Escapado y seguridad (AC10):** todo texto de usuario o de modelo se escapa; la
   plantilla fija los paquetes permitidos; nada de `\input`, `\include` ni `\write18` sale del
   contenido.
-- **PDF (AC13):** opcional. Un proceso aparte con el motor TeX, `--no-shell-escape`, sin red
-  y con tiempo máximo. Si el motor no está instalado, la opción `pdf` se desactiva con
+- **PDF (AC13):** opcional. Un subproceso con TeX Live de la imagen del backend (ADR-0014),
+  `-no-shell-escape`, ficheros paranoicos, entorno limpio, sin red (supuesto, no garantía) y con
+  tiempo máximo; módulo `platform/latex_compile.py`. Si el motor no está instalado, la opción `pdf` se desactiva con
   aviso, no rompe la exportación.
 - **API:** `GET /articles/{id}/paper.tex`, `.bib` y `.pdf`, con el mismo control de acceso
   que `GET /articles/{id}/paper`. Se generan **bajo demanda y no se almacenan**, así que no
@@ -209,7 +222,7 @@
 | Se sigue perdiendo texto por un camino no cubierto | Se publica un artículo incompleto | Verificador estructural en cada ejecución (AC1, AC2) y traza con conteos (AC7). |
 | Texto sin marcadores `[F#]` | La conversión determinista no aplica | Conservar el respaldo con LLM, pero siempre tras el verificador; si falla, se conserva el original. |
 | LaTeX con contenido hostil | Lectura de ficheros o ejecución al compilar | Escapado total, sin `shell-escape`, sin red, tiempo máximo y sandbox (AC10, AC13). |
-| El motor TeX engorda la imagen y amplía la superficie | Coste operativo y de seguridad | PDF opcional y desactivable; ADR si se añade al despliegue (§9 Q2). |
+| El motor TeX engorda la imagen y amplía la superficie | Coste operativo y de seguridad | PDF opcional y desactivable; ADR-0014 (§9 Q2) con el modelo de amenaza; cerca de 300 MB más en la imagen. |
 | Se espera una plantilla de revista concreta | Expectativa incumplida | Dejarlo explícito en No-objetivos; la plantilla genérica es el primer paso. |
 | La exportación diverge del HTML publicado | Dos versiones del mismo artículo | Ambos parten del mismo texto formateado y del mismo análisis de Markdown. |
 
@@ -274,7 +287,7 @@ tasks:
     depends_on: []
     acceptance: [AC12]
   - id: T32.6
-    title: "[Segunda entrega] Compilación opcional a PDF en sandbox, sin shell-escape ni red, con límite de tiempo (requiere ADR del motor TeX)"
+    title: "Compilación opcional a PDF en sandbox, sin shell-escape ni red, con límite de tiempo (requiere ADR del motor TeX)"
     sev: medium
     depends_on: [T32.4]
     acceptance: [AC13]
@@ -289,13 +302,12 @@ tasks:
 
 - **Q1 — Alcance de la entrega.** *Cerrada* (2026-11-30): la parte A se entrega por separado y
   antes (PR #694).
-- **Q2 — Motor TeX.** *Diferida a la segunda entrega* (ver Clarifications, 2026-11-30): solo
-  hace falta cuando se añada el PDF. Entonces habrá que elegir motor (por ejemplo `tectonic` o
-  TeX Live), decidir si va en la imagen del backend o en un contenedor aparte, y escribir el ADR.
+- **Q2 — Motor TeX.** *Cerrada* (2026-12-01): TeX Live en la imagen del backend, como
+  subproceso (ver Clarifications y ADR-0014).
 - **Q3 — Plantillas.** *Cerrada* (2026-11-30): solo la genérica en la primera entrega.
 - **Q4 — PDF en la primera entrega.** *Cerrada* (2026-11-30): solo `.tex` y `.bib`; el PDF, en
   una segunda entrega.
 - **Q5 — Texto sin marcadores.** *Cerrada* (2026-11-30): se conserva el respaldo con LLM,
   siempre tras el verificador.
 
-Ninguna pregunta bloqueante queda abierta; Q2 se decide con la segunda entrega.
+Ninguna pregunta abierta.

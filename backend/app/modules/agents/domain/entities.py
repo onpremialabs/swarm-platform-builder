@@ -25,6 +25,9 @@ class AgentState(TypedDict):
     scientific_format: str
     # Fuentes que el Formateador dejó fuera por incompletas, con los campos que faltan (SPEC-032/AC2)
     reference_issues: List[Dict[str, Any]]
+    # Lo que hizo el Formateador con el texto: camino, cabeceras y parrafos antes y despues,
+    # citas convertidas o sin resolver, trozos del modelo descartados (SPEC-044/AC7).
+    formatter_report: Dict[str, Any]
     published_url: str
     # Citas por fragmento (SPEC-035/T23.1; contrato en platform/citations.py): mapa
     # `F# → {fragment_id, doc_id, page, extract, hash}`, las citas leídas del borrador, los

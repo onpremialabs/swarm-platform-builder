@@ -273,7 +273,10 @@ Plataforma
 
 La forma del pipeline **es un dato**: añadir un agente o cambiar el bucle se hace en
 `template.yaml`, no en Python, y la plantilla se valida al cargar (capacidad
-inexistente, nodo no declarado o perfil que falta fallan al arrancar).
+inexistente, nodo no declarado o perfil que falta fallan al arrancar). El bloque
+`output:` (`formats: [html, latex]`, `template: generic`; SPEC-044) declara los formatos de
+exportación del artículo y también se valida al cargar: `pdf` (compilación en sandbox con TeX Live
+de la imagen Docker, ADR-0014) se ofrece solo si hay motor, y un formato, plantilla o clave desconocidos fallan al cargar, no al exportar. Sin bloque, solo HTML.
 
 ---
 
@@ -341,8 +344,8 @@ flowchart TD
 | 1 | **Investigador** | `claude-opus-5` · `gemma2:2b` (sin fuentes en Ollama: `llama3.2:1b`) | Busca contexto en **RAG (Qdrant)**: en su bucket **y en la biblioteca compartida** del proyecto (`__library__`), con re-ranking semántico; los `rag_doc_ids` elegidos en el modal tienen precedencia. Extrae **título y autores** de cada documento (metadatos PDF + heurística de primera página) para construir citas reales. Sintetiza el contexto con LLM (`timeout 600s`, `num_ctx 8192`, tope de **1024 tokens** de salida). **No realiza scraping web ni consulta APIs externas**; sus fuentes son las del RAG. |
 | 2 | **Redactor** | `claude-sonnet-5` · `llama3.2:3b` | Recibe el contexto de investigación y genera un borrador académico estructurado en Markdown (Abstract, Introducción, Metodología, Resultados y Discusión), emitido token a token. Incorpora el feedback del Revisor en iteraciones sucesivas. `num_ctx 4096`, `keep_alive 0`. |
 | 3 | **Revisor** | `claude-sonnet-5` · `llama3.2:1b` | Evalúa el borrador (score 0-100 + **coherencia**) y lista comentarios. Si `score < 80` y `loop_count < 3`, reenvía al Redactor. Si determina que la redacción **no es coherente**, dispara un **HITL** que pregunta al usuario: *subir otra fuente* (reejecuta la investigación con el nuevo documento) o *continuar* con el borrador actual. `num_ctx 4096`, `keep_alive 0`. |
-| 4 | **Formateador** | `claude-haiku-4-5` · `llama3.2:3b` | Reformatea únicamente las citas y la sección de Referencias según el estilo solicitado: **APA**, **IEEE**, **Vancouver**, **Chicago** o **Nature**. Si el resultado es más corto que el 50 % del original, descarta y devuelve el texto original. `num_ctx 4096`, `keep_alive 0`. |
-| 5 | **Publicador** | — (no usa LLM) | Escribe `formatted_text` (o `draft_text` si el formateador no se ejecutó) en la base de datos, cambia el estado a `PUBLISHED` y registra `published_at`. Además genera la **maquetación tipo paper** (HTML imprimible, una plantilla por formato de cita) y la guarda en `paper_html`, accesible en `GET /api/v1/articles/{id}/paper`. |
+| 4 | **Formateador** | `claude-haiku-4-5` · `llama3.2:3b` | Cambia únicamente las marcas de cita y construye la sección de Referencias según el estilo solicitado: **APA**, **IEEE**, **Vancouver**, **Chicago**, **Nature** o **ACL**. **Nunca elimina ni altera texto** (SPEC-044): si el borrador lleva marcadores `[F#]` convierte las citas en código, sin modelo, con el mismo número o autor-año que la bibliografía; si no los lleva, un modelo puede reescribir las citas trozo a trozo (`num_ctx 4096`, nunca un trozo recortado) y su salida solo se acepta si, sin las marcas de cita, es idéntica al original bloque a bloque. Una cita que no se puede resolver se deja como está y se avisa. Lo que haya tras la lista de referencias (un apéndice) se conserva. La traza lleva el camino usado y el recuento de cabeceras y párrafos antes y después (`formatter_report`). |
+| 5 | **Publicador** | — (no usa LLM) | Escribe `formatted_text` (o `draft_text` si el formateador no se ejecutó) en la base de datos, cambia el estado a `PUBLISHED` y registra `published_at`. Además genera la **maquetación tipo paper** (HTML imprimible, una plantilla por formato de cita) y la guarda en `paper_html`, accesible en `GET /api/v1/articles/{id}/paper`. Si el proyecto declara `latex` en `output.formats`, el artículo también se descarga como `GET /api/v1/articles/{id}/paper.tex` y `paper.bib`, generados bajo demanda y sin LLM (SPEC-044); `GET /articles/{id}/exports` dice qué descargas ofrece. |
 
 > **Gestión de memoria** (Ollama): cada agente usa `keep_alive=0` para descargar el modelo de la RAM/VRAM al terminar, evitando conflictos de KV-cache entre agentes. `num_ctx` está fijado por agente para controlar el uso de RAM sin sacrificar calidad.
 >

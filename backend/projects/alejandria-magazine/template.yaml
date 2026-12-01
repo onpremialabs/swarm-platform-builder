@@ -131,6 +131,17 @@ planner:
   # defecto 60.
   context_ttl_minutes: 60
 
+# ── Exportación del artículo (SPEC-044) ─────────────────────────────────────
+# Formatos que ofrece el proyecto y plantilla LaTeX. Se valida al cargar la plantilla
+# (platform/projects/output.py): un valor desconocido falla aquí, no al exportar. Sin este bloque: solo html.
+# `pdf` (T32.6, ADR-0014) es válido pero NO está activado por defecto: compila en un sandbox con el
+# TeX Live de la imagen Docker del backend y hasta que se verifique con un artículo real en esa
+# imagen es una decisión explícita de cada despliegue. Para activarlo: `formats: [html, latex, pdf]`.
+# Sin motor TeX (desarrollo local sin Docker) el PDF se desactiva con aviso y lo demás sigue igual.
+output:
+  formats: [html, latex]
+  template: generic
+
 # ── Compuerta de publicación (SPEC-032, ADR-0011) ───────────────────────────
 # Comprobaciones deterministas, sin LLM, sobre el texto final tras el Formateador.
 # Falla cerrada: lo que no se puede comprobar (`not_verified`) bloquea. Los criterios
