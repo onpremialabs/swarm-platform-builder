@@ -32,6 +32,12 @@ def test_formatos_duplicados_se_normalizan():
     assert parse_output({"formats": ["latex", "LaTeX", "html"]}).formats == ("latex", "html")
 
 
+def test_docx_es_valido_desde_t27_3(tmp_path):
+    # SPEC-039/T27.3: `docx` es un formato propio de `output.formats` (no derivado de `latex`).
+    p = _cargar(tmp_path, output={"formats": ["html", "docx"]})
+    assert p.output.formats == ("html", "docx")
+
+
 def test_pdf_es_valido_desde_t32_6(tmp_path):
     # T32.6 (ADR-0014): `pdf` deja de estar reservado. Antes de #701 este caso exigía un
     # TemplateError «aún no está disponible»; ahora el formato carga. Que haya o no motor TeX se
@@ -42,7 +48,7 @@ def test_pdf_es_valido_desde_t32_6(tmp_path):
 
 @pytest.mark.parametrize("bloque, fragmento", [
     ({"template": "fancy"}, "plantilla desconocida 'fancy'"),
-    ({"formats": ["docx"]}, "formato desconocido 'docx'"),
+    ({"formats": ["odt"]}, "formato desconocido 'odt'"),
     ({"formatos": ["html"]}, "claves que no se reconocen: formatos"),
     ({"formats": []}, "no puede estar vacía"),
     ({"formats": "html"}, "debe ser una lista"),
@@ -61,7 +67,7 @@ def test_parse_directo_lanza_output_config_error():
         parse_output({"template": "otra"})
 
 
-def test_alejandria_declara_html_y_latex():
+def test_alejandria_declara_html_latex_y_docx():
     p = loader.load_from(loader.PROJECTS_ROOT / "alejandria-magazine")
-    assert p.output.formats == ("html", "latex")
+    assert p.output.formats == ("html", "latex", "docx")
     assert p.output.template == "generic"

@@ -204,7 +204,7 @@
 - **Configuración** en `template.yaml`, validada al cargar:
   ```yaml
   output:
-    formats: [html, latex]      # html | latex | pdf
+    formats: [html, latex]      # html | latex | pdf | docx (docx: SPEC-039/T27.3)
     template: generic           # plantilla LaTeX; `generic` es la única de la primera entrega
   ```
 - **Plantilla `generic`:** título, autores y afiliaciones, resumen, índice, secciones

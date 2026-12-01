@@ -274,9 +274,9 @@ Plataforma
 La forma del pipeline **es un dato**: añadir un agente o cambiar el bucle se hace en
 `template.yaml`, no en Python, y la plantilla se valida al cargar (capacidad
 inexistente, nodo no declarado o perfil que falta fallan al arrancar). El bloque
-`output:` (`formats: [html, latex]`, `template: generic`; SPEC-044) declara los formatos de
+`output:` (`formats: [html, latex, docx]`, `template: generic`; SPEC-044 y SPEC-039) declara los formatos de
 exportación del artículo y también se valida al cargar: `pdf` (compilación en sandbox con TeX Live
-de la imagen Docker, ADR-0014) se ofrece solo si hay motor, y un formato, plantilla o clave desconocidos fallan al cargar, no al exportar. Sin bloque, solo HTML.
+de la imagen Docker, ADR-0014) se ofrece solo si hay motor, `docx` (`GET /articles/{id}/paper.docx`, SPEC-039/T27.3) no necesita ninguno, y un formato, plantilla o clave desconocidos fallan al cargar, no al exportar. Sin bloque, solo HTML.
 
 ---
 

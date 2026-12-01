@@ -3,7 +3,7 @@
 Declara en qué formatos se exporta el artículo del proyecto y con qué plantilla LaTeX:
 
     output:
-      formats: [html, latex]   # html | latex | pdf
+      formats: [html, latex]   # html | latex | pdf | docx
       template: generic        # solo `generic` en la primera entrega
 
 Se valida **al cargar el proyecto**: un valor roto es un `TemplateError`, no un fallo a la hora de
@@ -16,6 +16,9 @@ Decisión de ubicación: vive junto al cargador (`platform/projects/`) y no en e
 renderizador LaTeX (T32.4), para que validar la plantilla no dependa del renderizador y los dos
 puedan evolucionar por separado. T32.7 lee `ProjectPackage.output`.
 
+`docx` (SPEC-039/T27.3) es un formato propio, no derivado de `latex`: el .docx se genera sin LaTeX ni
+motor TeX, asi que un proyecto puede ofrecerlo solo. (`zip` y CSL JSON si se derivan de `latex`.)
+
 Sin bloque `output:` se conserva el comportamiento anterior: solo HTML.
 """
 from __future__ import annotations
@@ -23,7 +26,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Tuple
 
-FORMATOS_SOPORTADOS = ("html", "latex", "pdf")
+FORMATOS_SOPORTADOS = ("html", "latex", "pdf", "docx")
 FORMATOS_RESERVADOS: Tuple[str, ...] = ()   # ninguno desde T32.6
 PLANTILLAS_SOPORTADAS = ("generic",)
 CLAVES_SOPORTADAS = ("formats", "template")

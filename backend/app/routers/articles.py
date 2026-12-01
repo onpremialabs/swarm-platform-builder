@@ -953,6 +953,19 @@ def _unverified_indexes(report) -> set:
     return bad
 
 
+def _export_version(article: ArticleModel) -> tuple:
+    """``(hash de version, plantilla)`` del articulo: una sola identidad para el .zip y el .docx."""
+    from app.modules.agents.adapters.latex_package import version_hash
+    from app.modules.agents.domain import alejandria
+    from app.platform.manuscript_metadata import system_authors
+
+    fmt = (article.scientific_format.value if article.scientific_format else None) or "apa"
+    template = alejandria.package().output.template
+    return version_hash(title=article.title or "", abstract=article.abstract or "",
+                        body=article.body or "", authors=system_authors(article.authors),
+                        scientific_format=fmt, template=template), template
+
+
 def _download(content: str, media_type: str, filename: str, extra: dict | None = None) -> Response:
     headers = {
         "Content-Disposition": f'attachment; filename="{filename}"',
@@ -976,21 +989,32 @@ async def get_article_exports(
     """
     article = await _load_viewable_article(session, article_id, token_data)
     declared = _declared_formats()
-    if not ({"latex", "pdf"} & set(declared)) or not (article.body or "").strip():
+    if not ({"latex", "pdf", "docx"} & set(declared)) or not (article.body or "").strip():
         return {"formats": [], "figures": 0}
     # `mode` (SPEC-039 / AC4): `final` or `draft`, so the UI does not have to guess. In `draft`
     # the downloads need `?draft=true` and carry the «BORRADOR» watermark; `reasons` says why.
     mode = await _export_mode(session, article)
     marks = {"mode": mode.mode, "reasons": list(mode.reasons)}
     if "latex" not in declared:
-        # Only `pdf` declared: no .tex/.bib downloads, just the compiled file.
-        from app.platform.latex_compile import engine_status
-        status = engine_status()
-        return {"formats": ["pdf"] if status.available else [], "figures": 0, **marks,
-                "pdf": {"available": status.available, "reason": status.reason}}
+        # No `latex`: no .tex/.bib downloads. Only the compiled file (`pdf`) and/or the `.docx`.
+        formats = ["docx"] if "docx" in declared else []
+        out: dict = {"formats": formats, "figures": 0, **marks}
+        if "pdf" in declared:
+            from app.platform.latex_compile import engine_status
+            status = engine_status()
+            if status.available:
+                formats.append("pdf")
+            out["pdf"] = {"available": status.available, "reason": status.reason}
+        if "docx" in declared:
+            export, _mode = await _latex_export(session, article, fmt_needed="docx", draft=True)
+            out["figures"] = len(export.figures)
+        return out
     export, _mode = await _latex_export(session, article, draft=True)
     # `zip` (SPEC-039 / T27.1) se deriva de `latex`: no es un formato nuevo del esquema `output:`.
     info = {"formats": ["tex", "bib", "csl", "zip"], "figures": len(export.figures), **marks}
+    if "docx" in declared:
+        # `docx` (T27.3) es un formato propio de `output.formats`; sin figuras (limite documentado).
+        info["formats"].append("docx")
     if "pdf" in _declared_formats():
         # The PDF is compiled on demand and never stored: this only says whether this deployment
         # has the engine. Without it the .tex/.bib downloads are unaffected (SPEC-044 / AC13).
@@ -1063,17 +1087,11 @@ async def get_article_paper_zip(
     Authorized by ``output.formats: [latex]`` (the package is the same export, packed). Same
     draft rule as ``paper.tex`` (one check, ``_export_mode``): a non-final article needs
     ``?draft=true`` (409 otherwise) and is named ``-borrador``. Same bytes for the same version."""
-    from app.modules.agents.adapters.latex_package import PackageError, build_zip, version_hash
-    from app.modules.agents.domain import alejandria
+    from app.modules.agents.adapters.latex_package import PackageError, build_zip
 
     article = await _load_viewable_article(session, article_id, token_data)
     export, mode = await _latex_export(session, article, draft=draft)
-    fmt = (article.scientific_format.value if article.scientific_format else None) or "apa"
-    template = alejandria.package().output.template
-    from app.platform.manuscript_metadata import system_authors
-    version = version_hash(title=article.title or "", abstract=article.abstract or "",
-                           body=article.body or "", authors=system_authors(article.authors),
-                           scientific_format=fmt, template=template)
+    version, template = _export_version(article)
     try:
         data = build_zip(export, version=version, template=template, draft=mode.draft)
     except PackageError as exc:
@@ -1083,6 +1101,42 @@ async def get_article_paper_zip(
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
         "X-Export-Version": version,
+    })
+
+
+@router.get("/{article_id}/paper.docx")
+async def get_article_paper_docx(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+    draft: Annotated[bool, Query(description="Acepta recibir un BORRADOR con marca visible")] = False,
+):
+    """Download the manuscript as ``.docx`` (SPEC-039 / T27.3): IMRaD headings as Word styles,
+    citations and the reference list in the article's citation style. Built on demand, never stored.
+
+    Authorized by its own ``output.formats: [docx]`` (it does not depend on LaTeX). Same draft rule
+    as every other download (one check, ``_export_mode``): a non-final article needs ``?draft=true``
+    (409 otherwise), gets a «BORRADOR» banner and page header and a ``-borrador`` file name. Same
+    bytes for the same version; the version hash goes in ``X-Export-Version`` and ``docProps``."""
+    from app.modules.agents.adapters.docx_export import MEDIA_TYPE, build_docx
+    from app.platform.manuscript_metadata import system_authors, system_date
+
+    article = await _load_viewable_article(session, article_id, token_data)
+    export, mode = await _latex_export(session, article, fmt_needed="docx", draft=draft)
+    version, template = _export_version(article)
+    fmt = (article.scientific_format.value if article.scientific_format else None) or "apa"
+    data = build_docx(export, title=article.title or "", authors=system_authors(article.authors),
+                      abstract=article.abstract or "", body_markdown=article.body or "",
+                      scientific_format=fmt, date=system_date(article.created_at), version=version,
+                      template=template, draft=mode.draft)
+    return Response(content=data, media_type=MEDIA_TYPE, headers={
+        "Content-Disposition": f'attachment; filename="{_download_name(article.title, "docx", mode.draft)}"',
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Export-Version": version,
+        "X-Export-Omitted-References": str(len(export.omitted)),
+        # Las figuras no van en el .docx (limite documentado): se avisa en vez de omitirlas en silencio.
+        "X-Docx-Figures-Omitted": str(len(export.figures)),
     })
 
 

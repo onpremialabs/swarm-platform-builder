@@ -42,6 +42,16 @@
     el `.bib`, el CSL JSON (`GET /articles/{id}/paper.csl.json`, derivado de `latex`, sin valor nuevo en
     `output.formats`) y el `.zip` salen del mismo `LatexExport.references`. Una cita a una fuente no
     verificada queda sin entrada y el `.tex` la marca `[sin verificar]`.
+  - **T27.3 entregado (`GET /articles/{id}/paper.docx`):** a diferencia del `.zip` y el CSL JSON, `docx`
+    **sí** es un valor nuevo de `output.formats` (validado al cargar en `platform/projects/output.py`, mismo
+    esquema): el `.docx` no se deriva de LaTeX ni necesita motor TeX, así que un proyecto puede ofrecerlo
+    sin `latex`. Se genera a mano en OOXML con `zipfile` (**sin `python-docx`**: no se amplía la cadena de
+    suministro de SPEC-020 y el resultado es determinista byte a byte). Pasa por la misma regla de borradores
+    (`_export_mode`; banner y cabecera «BORRADOR», sufijo `-borrador`), reutiliza `LatexExport`
+    (`all_refs`/`omitted`) para resolver citas con la regla de verificadas de T27.2 («[sin verificar]»), y el
+    hash de versión es el de `latex_package.version_hash` (cabecera `X-Export-Version` y `docProps/custom.xml`).
+    Límites: figuras fuera (`X-Docx-Figures-Omitted`), listas como texto, enlaces como texto con URL, sin TOC ni
+    plantillas por revista.
   - Queda pendiente decidir si el proyecto «Paper científico» (T27.6) se separa en su propia
     spec, porque no depende de la exportación. No afecta a esta enmienda.
 
