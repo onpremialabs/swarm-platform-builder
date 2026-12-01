@@ -1,0 +1,106 @@
+# Plantilla de proyecto «Paper científico» — esquema v1 (SPEC-039 AC7 / T27.6).
+#
+# Un paper (manuscrito para una revista o congreso), no un artículo de revista de
+# divulgación. Reutiliza los adaptadores del motor (mismos nombres de agente y mismas
+# capacidades que AlejandrIA Magazine) y cambia lo que es dato: los perfiles
+# `.agent.md`, las guías de reporte y el flujo precargado.
+#
+# LÍMITES CONOCIDOS (ver docs/bitacora/tarea-573.md):
+#  * Brief del paper (SPEC-033): NO está implementado en el código (no existe
+#    `study_brief`, ni `PUT /articles/{id}/brief`). Esta plantilla no declara un brief
+#    inventado; cuando SPEC-033 exista, se declarará aquí. Hasta entonces el enfoque lo
+#    da la persona en el modal de ejecución, como en cualquier proyecto.
+#  * La compuerta de publicación, la abstención del Investigador y las reglas del Flow
+#    Designer las lee hoy el motor del paquete de AlejandrIA (`alejandria.package()`),
+#    no del de este proyecto: los bloques `gate:`/`research:`/`planner:` no se declaran
+#    aquí porque no se aplicarían todavía a sus artículos.
+version: 1
+slug: paper-cientifico
+name: Paper científico
+description: >-
+  Manuscrito científico para revista o congreso: revisión de literatura sobre la
+  biblioteca verificada, redacción en IMRaD, revisión por pares contra la guía de
+  reporte del tipo de estudio, formato bibliográfico y publicación.
+use_case_type: paper_cientifico
+
+agents:
+  - name: investigador
+    entrypoint: app.modules.agents.adapters.investigador:run_investigador
+    requires: [rag_results, llm]
+    profile: agents/investigador.agent.md
+    description: Busca fuentes en la base de conocimiento y sintetiza el material.
+
+  - name: redactor
+    entrypoint: app.modules.agents.adapters.redactor:run_redactor
+    requires: [rag_results, llm, llm_stream]
+    profile: agents/redactor.agent.md
+    description: Escribe el borrador a partir de la investigación y del feedback.
+
+  - name: revisor
+    entrypoint: app.modules.agents.adapters.revisor:run_revisor
+    requires: [llm]
+    profile: agents/revisor.agent.md
+    description: Evalúa el borrador y decide si vuelve al redactor.
+
+  - name: formateador
+    entrypoint: app.modules.agents.adapters.formateador:run_formateador
+    requires: [llm]
+    profile: agents/formateador.agent.md
+    description: Aplica el formato científico y construye las referencias.
+
+  - name: publicador
+    entrypoint: app.modules.agents.adapters.publicador:run_publicador
+    requires: [format]
+    profile: agents/publicador.agent.md
+    description: Persiste el artículo final y genera la maquetación imprimible.
+
+# ── Flujo precargado ────────────────────────────────────────────────────────
+# Es el flujo que aparece guardado en el Flow Designer al crear el proyecto.
+graph:
+  sequence: [investigador, redactor, revisor, formateador, publicador]
+  review_loops:
+    - reviewer: revisor
+      on_reject: redactor
+      threshold: 80
+      max_loops: 3
+      on_exhausted: stop
+      retry_targets: [investigador, redactor]
+  flow_rules:
+    orphans: warning
+    requires:
+      - agent: publicador
+        any_of: [redactor]
+        severity: error
+        satisfied_by_existing_output: true
+      - agent: publicador
+        any_of: [formateador, revisor]
+        severity: warning
+
+# ── Guías de reporte ────────────────────────────────────────────────────────
+# Solo nombres de guías reales y su estructura por secciones (los grupos de ítems de la
+# propia guía). NO se transcriben ítems: la guía oficial es la fuente. CONTENIDO
+# PENDIENTE DE REVISIÓN POR UNA PERSONA DEL DOMINIO antes de darlo por bueno.
+# `agents` son los agentes cuyo perfil recibe la guía al sembrar el proyecto.
+reporting_guides:
+  - id: consort
+    name: CONSORT 2010
+    study_type: ensayo clínico aleatorizado
+    reference: https://www.consort-statement.org/
+    sections: [Title and abstract, Introduction, Methods, Results, Discussion, Other information]
+    agents: [redactor, revisor]
+  - id: prisma
+    name: PRISMA 2020
+    study_type: revisión sistemática y metaanálisis
+    reference: https://www.prisma-statement.org/
+    sections: [Title, Abstract, Introduction, Methods, Results, Discussion, Other information]
+    agents: [redactor, revisor]
+  - id: strobe
+    name: STROBE
+    study_type: estudio observacional (cohortes, casos y controles, transversal)
+    reference: https://www.strobe-statement.org/
+    sections: [Title and abstract, Introduction, Methods, Results, Discussion, Other information]
+    agents: [redactor, revisor]
+
+output:
+  formats: [html, latex]
+  template: generic

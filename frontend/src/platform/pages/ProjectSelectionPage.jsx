@@ -5,7 +5,7 @@ import { AsyncState, EmptyState } from '../components/ui/states';
 import { useNavigate } from 'react-router-dom';
 import {
   BookOpen, Plus, Trash2, ChevronRight, Loader,
-  Newspaper, Code2, Megaphone, Ticket, Palette, Wand2,
+  Newspaper, FileText, Code2, Megaphone, Ticket, Palette, Wand2,
 } from 'lucide-react';
 import { useProjectStore } from '../store/projectStore';
 import { useAuthStore } from '../store/authStore';
@@ -22,6 +22,13 @@ const USE_CASES = [
     icon: <Newspaper size={22} />,
     color: 'var(--brand-primary)',
     disabled: true, // this is the system project, handled separately
+  },
+  {
+    value: 'paper_cientifico',
+    labelKey: 'projects.useCases.paper_cientifico.label',
+    descriptionKey: 'projects.useCases.paper_cientifico.description',
+    icon: <FileText size={22} />,
+    color: 'var(--brand-primary)',
   },
   {
     value: 'desarrollo',

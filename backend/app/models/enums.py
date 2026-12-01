@@ -30,6 +30,7 @@ class ArticleStatus(str, Enum):
 class ProjectUseCaseType(str, Enum):
     """Project use case types."""
     ALEJANDRIA_MAGAZINE = "alejandria_magazine"
+    PAPER_CIENTIFICO = "paper_cientifico"
     DESARROLLO = "desarrollo"
     MARKETING = "marketing"
     TIQUETING = "tiqueting"
