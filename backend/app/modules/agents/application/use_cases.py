@@ -20,6 +20,7 @@ from app.platform.project_context import ProjectContext
 from app.models import AgentRunModel, AgentRunStepModel, ArticleModel, ArticleStatus
 from app.modules.agents.domain.entities import AgentState
 from app.modules.agents.domain import alejandria
+from app.platform.projects.resolution import slug_for_project_id, slug_from_state
 from app.platform.engine.agents import MODO_CAPACIDADES, bundle_for, resolve_runner, uses_llm
 from app.platform.capabilities.binding import CLAVE_ESTADO as CLAVE_CAPACIDADES
 from app.platform.engine.graph import GraphSpec, build_graph
@@ -513,7 +514,7 @@ def _next_after_revisor(flow: List[str]) -> str:
 
 def route_after_revisor(state: AgentState) -> str:
     """Arista condicional tras el revisor, construida desde el bucle del proyecto."""
-    return make_review_router(alejandria.review_loop())(state)
+    return make_review_router(alejandria.review_loop(slug_from_state(state)))(state)
 
 
 async def _halt_for_human_review(article_id: uuid.UUID, final_state: Dict[str, Any], flow: List[str]) -> bool:
@@ -526,7 +527,7 @@ async def _halt_for_human_review(article_id: uuid.UUID, final_state: Dict[str, A
     Solo una persona sale de este estado: reejecutar (vuelve a `draft`) o rechazar.
     """
     try:
-        loop = alejandria.review_loop()
+        loop = alejandria.review_loop(slug_from_state(final_state))
     except LookupError:
         return False
     if loop.on_exhausted != "stop" or loop.reviewer not in flow:
@@ -577,7 +578,7 @@ class Orchestrator:
         return lambda state, _name=name: run_generic_agent(_name, state)
 
     @staticmethod
-    def compile_graph(flow_sequence: List[str]) -> Any:
+    def compile_graph(flow_sequence: List[str], project_slug: Optional[str] = None) -> Any:
         """Compila el grafo del flujo pedido (SPEC-013 / T8.3).
 
         El motor ya no conoce a los agentes ni al bucle de AlejandrIA: la forma
@@ -588,10 +589,10 @@ class Orchestrator:
         if not flow_sequence:
             raise ValueError("flow_sequence cannot be empty")
 
-        alejandria.register()
+        alejandria.register_project(project_slug)
         # La secuencia la pide quien lanza el pipeline (puede ser un subconjunto:
         # reejecutar solo revisor+formateador); los bucles los pone la plantilla.
-        spec = GraphSpec(sequence=tuple(flow_sequence), loops=alejandria.loops())
+        spec = GraphSpec(sequence=tuple(flow_sequence), loops=alejandria.loops(project_slug))
 
         def node_factory(name: str):
             runner = resolve_runner(name, Orchestrator._load_dynamic_agent)
@@ -628,7 +629,9 @@ class Orchestrator:
         checkpoint (the node that previously failed) instead of starting over, so
         the work already done by completed agents is preserved.
         """
-        compiled_graph = cls.compile_graph(flow_sequence)
+        # Plantilla del proyecto del artículo (T27.6c): bucle, compuerta, abstención...
+        project_slug = await slug_for_project_id(project.project_id if project else None)
+        compiled_graph = cls.compile_graph(flow_sequence, project_slug)
         config = _thread_config(article_id)
 
         # Resume only makes sense if a checkpoint actually exists; otherwise fall
@@ -652,6 +655,7 @@ class Orchestrator:
             article_id=article_id,
             author_id=author_id,
             project_id=project.project_id if project else None,
+            project_slug=project_slug,
             title=title,
             keywords=keywords,
             research_data="",

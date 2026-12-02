@@ -132,6 +132,12 @@ Docker (`docker compose up --build`, backend en `:8080`).
   La temperatura se **recorta al rango del proveedor** dentro del dispatcher —
   Anthropic devuelve 400 por encima de 1.0—, así que recorta también para quien
   llame a `call_llm` directamente.
+- **Plantilla por proyecto (T27.6c)**: la compuerta, el bucle de revisión, la abstención del
+  Investigador, las reglas del Flow Designer, el planificador y la exportación leen la plantilla **del
+  proyecto del artículo**: `alejandria.package(slug)`, con el slug de
+  `platform/projects/resolution.py` (`slug_for_article`/`slug_for_project`; en el pipeline,
+  `AgentState.project_slug`). Un `use_case_type` sin plantilla cae en AlejandrIA. Un test estructural
+  falla si aparece `alejandria.package()` sin slug. Un proyecto que no declare `gate:` publica sin compuerta.
 - **Capacidades (T8.3)**: `backend/app/platform/capabilities/registry.py` declara
   las capacidades del motor (`rag`, `rag_results`, `llm`, `llm_stream`, `search`, `literature`,
   `format`, `publish`) y `binding.py` las resuelve para un agente. Con

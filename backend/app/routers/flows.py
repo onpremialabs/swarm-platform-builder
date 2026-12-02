@@ -1,6 +1,7 @@
 """Flows router: CRUD for saved visual LangGraph flows."""
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Optional
+from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,14 +12,18 @@ from app.core.database import get_session
 from app.routers.auth import get_current_user
 from app.core.config import settings
 from app.modules.agents.domain import alejandria
+from app.platform.projects.resolution import DEFAULT_SLUG, slug_for_project
 from app.platform.flow_validation import blocking, relax_dependencies, validate_flow
 
 router = APIRouter(prefix="/api/v1/flows", tags=["flows"])
 
 
-def _reject_invalid(nodes: list, edges: list, flow_sequence: list[str] | None = None) -> None:
-    """422 con los problemas estructurados si el grafo trae errores bloqueantes."""
-    issues = validate_flow(nodes, edges, alejandria.package().flow_rules, flow_sequence)
+def _reject_invalid(nodes: list, edges: list, flow_sequence: list[str] | None = None,
+                    slug: str = DEFAULT_SLUG) -> None:
+    """422 con los problemas estructurados si el grafo trae errores bloqueantes.
+
+    Las reglas son las de la plantilla del proyecto del flujo (T27.6c, #713)."""
+    issues = validate_flow(nodes, edges, alejandria.package(slug).flow_rules, flow_sequence)
     if not settings.FLOW_RULES_ENFORCE:
         issues = relax_dependencies(issues)
     errors = blocking(issues)
@@ -33,9 +38,21 @@ def _reject_invalid(nodes: list, edges: list, flow_sequence: list[str] | None = 
 
 
 @router.get("/rules")
-async def flow_rules(token_data=Depends(get_current_user)):
-    """Reglas de dependencia del proyecto, para que el lienzo avise mientras se dibuja."""
-    return alejandria.package().flow_rules.as_dict()
+async def flow_rules(
+    token_data=Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+    x_project_id: Optional[str] = Header(default=None, alias="X-Project-Id"),
+):
+    """Reglas de dependencia del proyecto activo, para que el lienzo avise mientras se dibuja.
+
+    El proyecto sale de `X-Project-Id` (el cliente lo adjunta solo). Son reglas de la
+    plantilla, no datos del proyecto: sin cabecera o con una inválida valen las de AlejandrIA."""
+    try:
+        project_id = UUID(x_project_id) if x_project_id else None
+    except ValueError:
+        project_id = None
+    slug = await slug_for_project(session, project_id)
+    return alejandria.package(slug).flow_rules.as_dict()
 
 
 @router.get("", response_model=list[SavedFlowResponse])
@@ -63,7 +80,7 @@ async def create_flow(
     session: AsyncSession = Depends(get_session)
 ):
     """Save a new visual flow."""
-    _reject_invalid(req.nodes, req.edges, req.flow_sequence)
+    _reject_invalid(req.nodes, req.edges, req.flow_sequence, await slug_for_project(session, req.project_id))
     flow = SavedFlowModel(
         name=req.name,
         author_id=UUID(token_data["user_id"]),
@@ -121,6 +138,7 @@ async def update_flow(
         req.nodes if req.nodes is not None else flow.nodes,
         req.edges if req.edges is not None else flow.edges,
         req.flow_sequence if req.flow_sequence is not None else flow.flow_sequence,
+        await slug_for_project(session, flow.project_id),
     )
 
     if req.name is not None:

@@ -16,7 +16,7 @@ PDF = b"%PDF-1.5 fake"
 
 
 def _formats(monkeypatch, formats):
-    monkeypatch.setattr(router, "_declared_formats", lambda: tuple(formats))
+    monkeypatch.setattr(router, "_declared_formats", lambda slug=None: tuple(formats))
 
 
 def _engine(monkeypatch, available=True, reason=""):

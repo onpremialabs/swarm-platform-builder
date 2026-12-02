@@ -185,7 +185,7 @@ async def test_el_tope_lo_fija_la_plantilla_no_el_autor(mundo, entorno, monkeypa
         p, logs, agent_settings={"investigador": {"max_subqueries": 1}}))
     assert len(out["research_coverage"]["subqueries"]) == 4      # el 1 del autor no cuenta
     assert any("max_subqueries" in m for _l, m in logs)
-    monkeypatch.setattr(investigador, "_max_subqueries", lambda: 2)
+    monkeypatch.setattr(investigador, "_max_subqueries", lambda state=None: 2)
     out = await investigador.run_investigador(_estado(p))
     assert len(out["research_coverage"]["subqueries"]) == 2
 
