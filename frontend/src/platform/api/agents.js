@@ -1,4 +1,5 @@
 import api from './client';
+import { authorProvidedPayload } from '../authorProvided';
 
 const BASE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
@@ -139,8 +140,8 @@ export const agentsApi = {
     api.patch(`/api/v1/agents/rag/library/records/${id}`, changes).then(r => r.data),
 
   // Declara (o retira) un documento «aportado por el autor» (SPEC-034 / T22.13 / AC14).
-  declareLibraryRecordAuthorProvided: (id, declared = true) =>
-    api.post(`/api/v1/agents/rag/library/records/${id}/author-provided`, { declared }).then(r => r.data),
+  declareLibraryRecordAuthorProvided: (id, declared = true, documentType) =>
+    api.post(`/api/v1/agents/rag/library/records/${id}/author-provided`, authorProvidedPayload(declared, documentType)).then(r => r.data),
 
   // status: 'candidate' | 'accepted' | 'discarded'
   curateLibraryRecord: (id, status, mustCite = false) =>
