@@ -41,6 +41,9 @@ from app.platform.planner.config import PlannerConfig, PlannerConfigError, parse
 from app.platform.projects.guides import GuidesConfigError, ReportingGuide, parse_guides
 from app.platform.projects.output import OutputConfig, OutputConfigError, parse_output
 from app.platform.flow_validation import ERROR, NO_RULES, WARNING, FlowRules, Requirement
+from app.platform.publication_gate.approval_config import (
+    ApprovalConfig, ApprovalConfigError, parse_approval,
+)
 from app.platform.publication_gate.config import GateConfig, GateConfigError, parse_gate
 
 logger = logging.getLogger(__name__)
@@ -82,6 +85,8 @@ class ProjectPackage:
     output: OutputConfig = OutputConfig()
     #: guías de reporte (`reporting_guides:`, SPEC-039/AC7); vacío si el proyecto no declara ninguna.
     reporting_guides: Tuple[ReportingGuide, ...] = ()
+    #: aprobación (`approval:`, SPEC-032/AC18): si quien lanzó el pipeline puede aprobar lo suyo; por defecto no.
+    approval: ApprovalConfig = ApprovalConfig()
 
     def profile_path(self, agent: str) -> Optional[Path]:
         return self.profiles.get(agent)
@@ -283,6 +288,13 @@ def _compuerta(datos: Dict[str, Any], nombres: set) -> Optional[GateConfig]:
     return config
 
 
+def _aprobacion(datos: Dict[str, Any]) -> ApprovalConfig:
+    try:
+        return parse_approval(datos.get("approval"))
+    except ApprovalConfigError as exc:
+        raise TemplateError(str(exc)) from exc
+
+
 def _investigacion(datos: Dict[str, Any]) -> ResearchConfig:
     try:
         return parse_research(datos.get("research"))
@@ -338,6 +350,7 @@ def load_from(raiz: Path) -> ProjectPackage:
         profiles=perfiles,
         flow_rules=_reglas_de_flujo(datos, {a.name for a in agentes}),
         gate=_compuerta(datos, {a.name for a in agentes}),
+        approval=_aprobacion(datos),
         research=_investigacion(datos),
         planner=_planificador(datos),
         output=_salida(datos, raiz),

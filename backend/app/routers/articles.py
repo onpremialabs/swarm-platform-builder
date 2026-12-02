@@ -256,10 +256,15 @@ async def _publish_through_the_gate(
     user_id = UUID(token_data["user_id"])
     report = await latest_report(session, article.id)
 
+    # Autoaprobación (AC8/AC18): el interruptor global de desarrollo, o la declaración del
+    # proyecto en su plantilla. Solo levanta el 403 del propietario; nada más se relaja.
+    paquete = alejandria.package(await slug_for_article(session, article))
+    allow_self = settings.PUBLICATION_ALLOW_SELF_APPROVAL or paquete.approval.allow_self_approval
+
     denial, warning = approval_denial(
         article=article, user_id=user_id, role=role, report=report,
         enforce=settings.PUBLICATION_GATE_ENFORCE,
-        allow_self_approval=settings.PUBLICATION_ALLOW_SELF_APPROVAL,
+        allow_self_approval=allow_self,
     )
     # Quién puede va antes que en qué estado está: no se revela nada a quien no puede.
     if denial is not None and denial.status == 403:
@@ -290,7 +295,7 @@ async def _publish_through_the_gate(
             denial, warning = approval_denial(
                 article=article, user_id=user_id, role=role, report=report,
                 enforce=settings.PUBLICATION_GATE_ENFORCE,
-                allow_self_approval=settings.PUBLICATION_ALLOW_SELF_APPROVAL,
+                allow_self_approval=allow_self,
             )
         if denial is not None:
             raise HTTPException(status_code=denial.status,
@@ -313,6 +318,8 @@ async def _publish_through_the_gate(
     article.approved_by = user_id
     article.approved_at = article.published_at
     article.approved_text_sha256 = text_sha256(article.body)
+    # Quien aprueba es quien lanzó el pipeline: queda dicho, no se deduce después (AC18).
+    article.self_approved = article.author_id == user_id
     return decision, warning
 
 
@@ -355,6 +362,7 @@ async def approve_article(
         detail={
             "decision": "approved",
             "text_sha256": article.approved_text_sha256,
+            "self_approved": bool(article.self_approved),
             # Con la compuerta en modo aviso, queda constancia de qué no se cumplía.
             "gate_warning": warning.code if warning else None,
             "gate_warnings": list(decision.warnings),
@@ -462,16 +470,25 @@ async def _load_for_gate(session: AsyncSession, article_id: UUID, token_data: di
     return article
 
 
+#: Aviso del informe de compuerta cuando aprobó quien lanzó el pipeline (SPEC-032/AC18).
+SELF_APPROVED_NOTICE = "Aprobado por quien lanzó el pipeline: sin revisión independiente"
+
+
 def _gate_payload(report, article: ArticleModel) -> dict:
     from app.platform.publication_gate.service import is_current
 
     if report is None:
         # Los artículos anteriores a la compuerta no tienen informe (SPEC-032/AC6).
         return {"report": None, "current": False}
-    return {
+    payload = {
         "report": GateReportResponse.model_validate(report).model_dump(mode="json"),
         "current": is_current(report, article),
     }
+    # AC18: una aprobación dada por quien lanzó el pipeline no es una revisión independiente.
+    if article.approved_by is not None and article.self_approved:
+        payload["self_approved"] = True
+        payload["notice"] = SELF_APPROVED_NOTICE
+    return payload
 
 
 @router.get("/{article_id}/gate-report")

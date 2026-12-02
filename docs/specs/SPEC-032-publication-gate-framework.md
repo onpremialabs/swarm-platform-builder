@@ -215,6 +215,14 @@ final tras el Formateador**, (3) aprobación humana explícita (FW §3, regla de
   («sin revisión independiente»). *And* sin esa declaración (valor por defecto `false`) rige el 403
   de AC8. El valor se valida al cargar la plantilla y no lo cambia la persona autora por artículo.
   El interruptor global `PUBLICATION_ALLOW_SELF_APPROVAL` (solo con `DEBUG`) no cambia.
+  *Implementación (T20.17):* `approval.allow_self_approval` lo valida `publication_gate/approval_config.py`
+  al cargar la plantilla (solo booleano; clave desconocida o `"true"` entre comillas → `TemplateError`) y
+  `ProjectPackage.approval` lo expone. `_publish_through_the_gate` (común a `approve` y `publish`) pasa a
+  `approval_denial` `allow_self_approval = PUBLICATION_ALLOW_SELF_APPROVAL or approval.allow_self_approval`,
+  que solo levanta el 403 del propietario. `articles.self_approved` (migración `0017`) se fija al aprobar
+  (`autor == quien aprueba`), se reinicia cuando el Publicador invalida la aprobación por texto nuevo, va en el
+  registro de auditoría `article.approved` y `GET /articles/{id}/gate-report` añade `self_approved` y
+  `notice` («sin revisión independiente») mientras la aprobación vigente sea de ese tipo.
 
 ## 4. Diseño propuesto
 

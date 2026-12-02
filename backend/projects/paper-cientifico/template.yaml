@@ -156,6 +156,15 @@ planner:
   # defecto 60.
   context_ttl_minutes: 60
 
+# ── Aprobación (SPEC-032 AC18, ADR-0013) ────────────────────────────────────
+# `allow_self_approval: true` deja que quien lanzó el pipeline apruebe y publique su artículo
+# (trabajo en solitario). Por defecto `false`: rige el 403 de AC8. Solo levanta ese 403; el
+# Revisor, la compuerta, el autor responsable y el 409 por texto cambiado se aplican igual. El
+# registro guarda `self_approved=true` y el informe dice «sin revisión independiente». Se valida
+# al cargar la plantilla; el autor no lo cambia por artículo.
+approval:
+  allow_self_approval: false
+
 # ── Compuerta de publicación (SPEC-032, ADR-0011) ───────────────────────────
 # Comprobaciones deterministas, sin LLM, sobre el texto final tras el Formateador.
 # Falla cerrada: lo que no se puede comprobar (`not_verified`) bloquea. Los criterios
