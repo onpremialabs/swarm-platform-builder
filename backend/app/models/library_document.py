@@ -57,6 +57,10 @@ class CurationStatus(str, Enum):
     DISCARDED = "discarded"
 
 
+#: Tipos de documento de la clase «aportado por el autor» (AC17: parte de su estructura mínima).
+DOCUMENT_TYPES = ("draft", "report", "thesis", "dataset", "other")
+
+
 class VerificationMethod(str, Enum):
     """Cómo se verificó el DOI (AC4, AC5)."""
 
@@ -176,6 +180,9 @@ class LibraryDocumentModel(Base):
     author_provided = Column(Boolean, nullable=False, default=False, server_default=false())
     author_provided_at = Column(DateTime)
     author_provided_by = Column(SA_UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
+    #: Tipo de documento que declara la persona (`DOCUMENT_TYPES`); sustituye al identificador en
+    #: la estructura mínima de la clase (SPEC-032 AC17).
+    document_type = Column(String(16))
 
     added_by = Column(SA_UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)

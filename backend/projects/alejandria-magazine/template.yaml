@@ -178,6 +178,11 @@ gate:
     backoff_s: 1.0
     max_total_s: 120           # por evaluación
     cache_ttl_days: 30         # solo se cachean los positivos
+    # Documentos que una persona declaró «aportados por el autor» (sin identificador, ADR-0013,
+    # AC17): no se consultan en Crossref/OpenAlex/DataCite. `block` (por defecto) bloquea;
+    # `warn` no bloquea, el informe los lista y Referencias los etiqueta. Un DOI declarado que no
+    # resuelve bloquea siempre.
+    author_supplied: warn
   # Retractaciones y expresiones de preocupación según Crossref (SPEC-035 AC5).
   # `block` bloquea; `warn` deja el aviso en el informe sin bloquear. Si Crossref no
   # responde, la referencia queda `not_verified` y bloquea (falla cerrada, ADR-0011).

@@ -28,7 +28,7 @@ from typing import Any, Awaitable, Callable, Iterable, Optional
 from urllib.parse import quote
 
 from app.platform.metrics import observe_gate_external_error, observe_gate_reference
-from app.platform.publication_gate.references import is_citable
+from app.platform.publication_gate.references import is_author_supplied, is_citable
 from app.platform.publication_gate.types import CriterionResult, CriterionStatus
 
 logger = logging.getLogger(__name__)
@@ -56,6 +56,8 @@ class ResolverConfig:
     cache_ttl_days: float = 30.0
     candidates: int = 5
     contact_email: str = ""
+    #: Severidad de la clase «aportada por el autor» (ADR-0013, AC17): `block` | `warn`.
+    author_supplied: str = "block"
 
 
 @dataclass
@@ -585,6 +587,22 @@ async def check_reference_existence(
             enriched.append(src)
             continue
         index += 1
+        if is_author_supplied(src):
+            # AC17: sin consulta a ningún servicio; no hay identificador que resolver.
+            enriched.append(src)
+            observe_gate_reference("author_supplied")
+            evidence.append({
+                "index": index,
+                "title": str(src.get("title", "")) or "(sin título)",
+                "status": "author_supplied",
+                "severity": cfg.author_supplied,
+                "reason": "documento aportado por el autor, sin identificador",
+                "declared_at": src.get("author_provided_at"),
+                "retraction_checked": False,
+            })
+            if cfg.author_supplied == "block" and worst is CriterionStatus.PASSED:
+                worst = CriterionStatus.NOT_VERIFIED
+            continue
         if sess.expired():
             out = ReferenceOutcome(CriterionStatus.NOT_VERIFIED, "tiempo máximo de evaluación agotado")
         else:

@@ -162,3 +162,18 @@ async def test_endpoint_declara_y_revierte(world, client):
         assert r.status_code == 200
         r = await ac.post(url, json={"declared": True}, headers=h)
         assert r.status_code == 409
+
+
+@pytest.mark.asyncio
+async def test_la_declaracion_registra_el_tipo_de_documento(mundo):
+    """AC17: el tipo de documento sustituye al identificador en la estructura mínima."""
+    p = mundo["p1"]
+    doc = await _doc(p, 1, verified=None, doi=False)
+    async with AsyncSessionLocal() as s:
+        hecho = await library.declare_author_provided(
+            s, p, doc.id, declared_by=mundo["user"], document_type="thesis")
+    assert hecho.document_type == "thesis"
+    async with AsyncSessionLocal() as s:
+        with pytest.raises(ValueError, match="tipo de documento"):
+            await library.declare_author_provided(
+                s, p, doc.id, declared_by=mundo["user"], document_type="inventado")

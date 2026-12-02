@@ -15,6 +15,7 @@ from app.platform.manuscript import (
 )
 from app.platform.publication_gate.references import (
     check_reference_structure,
+    is_author_supplied,
     is_citable,
     missing_fields,
 )
@@ -85,7 +86,21 @@ def _finalize(parts: list, link: str) -> str:
     return ref
 
 
+#: Etiqueta de Referencias para un documento «aportado por el autor» (SPEC-032 AC17, ADR-0013).
+AUTHOR_SUPPLIED_LABEL = "documento aportado por el autor, sin identificador"
+
+
 def format_source_deterministic(s: dict, style: str, index: int) -> str:
+    """Format a single source, labelling those the author supplied without an identifier."""
+    ref = _format_source_base(s, style, index)
+    if is_author_supplied(s):
+        doc_type = str(s.get("document_type") or "").strip()
+        detalle = f"{AUTHOR_SUPPLIED_LABEL}" + (f"; {doc_type}" if doc_type else "")
+        ref = f"{ref} [{detalle}]"
+    return ref
+
+
+def _format_source_base(s: dict, style: str, index: int) -> str:
     """Format a single source into a bibliography citation deterministically.
 
     Missing fields (authors, year, journal) are omitted rather than rendered as

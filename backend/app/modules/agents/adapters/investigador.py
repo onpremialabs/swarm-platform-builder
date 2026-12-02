@@ -497,6 +497,8 @@ async def run_investigador(state: Dict[str, Any]) -> Dict[str, Any]:
             # severidad y Referencias la etiqueta; sin DOI no se inventa un identificador.
             "source_class": library.source_class(fila),
             "author_provided_at": declarado.isoformat() + "Z" if declarado else None,
+            "author_provided_by": str(fila.author_provided_by) if getattr(fila, "author_provided_by", None) else None,
+            "document_type": (getattr(fila, "document_type", None) or "").strip(),
         })
     # Lo no verificado alimenta la síntesis y nada más: ni `sources` ni `[Fuente: …]`.
     contexto_no_citable = [
