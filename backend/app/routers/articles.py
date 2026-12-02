@@ -19,6 +19,7 @@ from app.platform.audit import AuditAction, record_audit
 from app.routers.auth import get_current_user, require_redactor
 from app.platform.project_access import get_project_context
 from app.platform.project_context import ProjectContext
+from app.platform.projects.resolution import slug_for_article
 from pydantic import BaseModel
 
 
@@ -266,7 +267,7 @@ async def _publish_through_the_gate(
     if article.status not in allowed_statuses:
         raise HTTPException(status_code=409, detail="El artículo no está en un estado que permita publicarlo")
 
-    config = alejandria.package().gate
+    config = alejandria.package(await slug_for_article(session, article)).gate
     if config is None:
         decision = legacy_decision()
     else:
@@ -502,7 +503,7 @@ async def reevaluate_gate_report(
     from app.platform.publication_gate.service import evaluate_and_store, latest_report
 
     article = await _load_for_gate(session, article_id, token_data)
-    config = alejandria.package().gate
+    config = alejandria.package(await slug_for_article(session, article)).gate
     if config is None:
         raise HTTPException(status_code=404, detail="El proyecto no declara una compuerta de publicación")
     previo = await latest_report(session, article.id)
@@ -605,7 +606,7 @@ async def set_source_doi(
     article = await _load_for_gate(session, article_id, token_data)
     if article.status == ArticleStatus.PUBLISHED:
         raise HTTPException(status_code=409, detail="Un artículo publicado no se modifica")
-    config = alejandria.package().gate
+    config = alejandria.package(await slug_for_article(session, article)).gate
     if config is None:
         raise HTTPException(status_code=404, detail="El proyecto no declara una compuerta de publicación")
     doi = normalize_doi(body.doi)
@@ -855,9 +856,8 @@ async def get_article_paper(
 # LaTeX / BibTeX export (SPEC-044 / T32.7, AC8). Generated on demand, never stored.
 # --------------------------------------------------------------------------- #
 
-def _declared_formats() -> tuple:
-    from app.modules.agents.domain import alejandria
-    return tuple(alejandria.package().output.formats)
+def _declared_formats(slug: str | None = None) -> tuple:
+    return tuple(_output_config(slug).formats)
 
 
 def _download_name(title: str, ext: str, draft: bool = False) -> str:
@@ -879,19 +879,20 @@ async def _export_mode(session: AsyncSession, article: ArticleModel):
     from app.platform.publication_gate.export_mode import decide_export_mode
     from app.platform.publication_gate.service import is_current, latest_report
 
-    gate_required = alejandria.package().gate is not None
+    gate_required = alejandria.package(await slug_for_article(session, article)).gate is not None
     report = await latest_report(session, article.id) if gate_required else None
     gate = (GateState(passed=bool((report.criteria or {}).get("passed")),
                       current=is_current(report, article)) if report else None)
     return decide_export_mode(status=article.status, gate_required=gate_required, gate=gate)
 
 
-def _output_config():
+def _output_config(slug: str | None = None):
+    """``output:`` de la plantilla del proyecto del artículo (T27.6c); sin ``slug``, la de AlejandrIA."""
     from app.modules.agents.domain import alejandria
-    return alejandria.package().output
+    return alejandria.package(slug).output
 
 
-def _resolve_template(name: str | None, fmt_needed: str = "latex"):
+def _resolve_template(name: str | None, fmt_needed: str = "latex", slug: str | None = None):
     """La plantilla (``TemplateEntry``) que pide ``?template=<id>`` (SPEC-039 / T27.4, AC6).
 
     ``None`` -> la del proyecto (``output.template``). Un id desconocido, mal formado o que no soporta
@@ -899,7 +900,7 @@ def _resolve_template(name: str | None, fmt_needed: str = "latex"):
     validado al arrancar: nunca forma una ruta ni toca el filesystem, y no se devuelve en el error."""
     import re
 
-    out = _output_config()
+    out = _output_config(slug)
     if name is None or name == "":
         entry = out.default
     else:
@@ -919,18 +920,18 @@ def _resolve_template(name: str | None, fmt_needed: str = "latex"):
     return entry
 
 
-def _templates_info() -> list:
+def _templates_info(slug: str | None = None) -> list:
     """Plantillas del proyecto para ``/exports``: id, nombre, licencia y formatos; las oficiales que
     solo se enlazan van aparte (``official``), sin ser elegibles."""
-    out = _output_config()
+    out = _output_config(slug)
     default = out.default.id
     return [{"id": t.id, "name": t.name, "license": t.license, "source": t.source,
              "formats": list(t.formats), "default": t.id == default} for t in out.available()]
 
 
-def _official_templates_info() -> list:
+def _official_templates_info(slug: str | None = None) -> list:
     return [{"id": t.id, "name": t.name, "official_url": t.official_url, "license": t.license}
-            for t in _output_config().templates if not t.selectable]
+            for t in _output_config(slug).templates if not t.selectable]
 
 
 async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed: str = "latex",
@@ -949,7 +950,8 @@ async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed
     from app.platform.manuscript_metadata import system_authors, system_date
     from app.platform.publication_gate.service import latest_report
 
-    if fmt_needed not in _declared_formats():
+    slug = await slug_for_article(session, article)
+    if fmt_needed not in _declared_formats(slug):
         raise HTTPException(status_code=404, detail=("Este proyecto no declara la exportación a LaTeX (output.formats)" if fmt_needed == "latex"
                     else f"Este proyecto no declara la exportación '{fmt_needed}' (output.formats)"))
     if not (article.body or "").strip():
@@ -957,7 +959,7 @@ async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed
 
     # ``template``: la ``TemplateEntry`` ya resuelta por el handler (``_resolve_template``) o ``None``
     # -> la del proyecto. Los formatos que no usan plantilla (docx) ignoran el catalogo.
-    entry = template if template is not None else _output_config().default
+    entry = template if template is not None else _output_config(slug).default
 
     mode = await _export_mode(session, article)
     if mode.draft and not draft:
@@ -1004,7 +1006,7 @@ def _unverified_indexes(report) -> set:
     return bad
 
 
-def _export_version(article: ArticleModel, template=None) -> tuple:
+def _export_version(article: ArticleModel, template=None, slug: str | None = None) -> tuple:
     """``(hash de version, plantilla)`` del articulo: una sola identidad para el .zip y el .docx.
 
     ``template`` es la ``TemplateEntry`` elegida (``None`` -> la del proyecto). El hash lleva su
@@ -1015,7 +1017,7 @@ def _export_version(article: ArticleModel, template=None) -> tuple:
     from app.platform.manuscript_metadata import system_authors
 
     fmt = (article.scientific_format.value if article.scientific_format else None) or "apa"
-    entry = template if template is not None else _output_config().default
+    entry = template if template is not None else _output_config(slug).default
     return version_hash(title=article.title or "", abstract=article.abstract or "",
                         body=article.body or "", authors=system_authors(article.authors),
                         scientific_format=fmt, template=entry.identity), entry.id
@@ -1043,7 +1045,8 @@ async def get_article_exports(
     that the two downloads do NOT deliver: the UI warns about them.
     """
     article = await _load_viewable_article(session, article_id, token_data)
-    declared = _declared_formats()
+    slug = await slug_for_article(session, article)
+    declared = _declared_formats(slug)
     if not ({"latex", "pdf", "docx"} & set(declared)) or not (article.body or "").strip():
         return {"formats": [], "figures": 0}
     # `mode` (SPEC-039 / AC4): `final` or `draft`, so the UI does not have to guess. In `draft`
@@ -1067,11 +1070,11 @@ async def get_article_exports(
     export, _mode = await _latex_export(session, article, draft=True)
     # `zip` (SPEC-039 / T27.1) se deriva de `latex`: no es un formato nuevo del esquema `output:`.
     info = {"formats": ["tex", "bib", "csl", "zip"], "figures": len(export.figures), **marks,
-            "templates": _templates_info(), "official_templates": _official_templates_info()}
+            "templates": _templates_info(slug), "official_templates": _official_templates_info(slug)}
     if "docx" in declared:
         # `docx` (T27.3) es un formato propio de `output.formats`; sin figuras (limite documentado).
         info["formats"].append("docx")
-    if "pdf" in _declared_formats():
+    if "pdf" in declared:
         # The PDF is compiled on demand and never stored: this only says whether this deployment
         # has the engine. Without it the .tex/.bib downloads are unaffected (SPEC-044 / AC13).
         from app.platform.latex_compile import engine_status
@@ -1094,8 +1097,8 @@ async def get_article_paper_tex(
 
     Only an approved article with a clean gate is exported as final; any other needs
     ``?draft=true`` (watermarked, ``-borrador`` file name) or gets 409 (SPEC-039 / AC4)."""
-    entry = _resolve_template(template, "latex")
     article = await _load_viewable_article(session, article_id, token_data)
+    entry = _resolve_template(template, "latex", await slug_for_article(session, article))
     export, mode = await _latex_export(session, article, draft=draft, template=entry)
     extra = {"X-Latex-Figures-Omitted": str(len(export.figures))} if export.figures else None
     return _download(export.tex, "text/x-tex", _download_name(article.title, "tex", mode.draft), extra)
@@ -1148,10 +1151,10 @@ async def get_article_paper_zip(
     ``?draft=true`` (409 otherwise) and is named ``-borrador``. Same bytes for the same version."""
     from app.modules.agents.adapters.latex_package import PackageError, build_zip
 
-    entry = _resolve_template(template, "latex")
     article = await _load_viewable_article(session, article_id, token_data)
+    entry = _resolve_template(template, "latex", await slug_for_article(session, article))
     export, mode = await _latex_export(session, article, draft=draft, template=entry)
-    version, template_id = _export_version(article, entry)
+    version, template_id = _export_version(article, entry, await slug_for_article(session, article))
     # La licencia y la procedencia solo se declaran para plantillas del catalogo: el manifiesto de
     # `generic` no cambia (T27.1, AC3).
     extra = {} if entry.builtin else {"template_license": entry.license, "template_source": entry.source}
@@ -1186,7 +1189,7 @@ async def get_article_paper_docx(
 
     article = await _load_viewable_article(session, article_id, token_data)
     export, mode = await _latex_export(session, article, fmt_needed="docx", draft=draft)
-    version, template = _export_version(article)
+    version, template = _export_version(article, slug=await slug_for_article(session, article))
     fmt = (article.scientific_format.value if article.scientific_format else None) or "apa"
     data = build_docx(export, title=article.title or "", authors=system_authors(article.authors),
                       abstract=article.abstract or "", body_markdown=article.body or "",
@@ -1224,8 +1227,8 @@ async def get_article_paper_pdf(
         PdfBusy, PdfCompileError, PdfEngineUnavailable, PdfTimeout, compile_pdf,
     )
 
-    entry = _resolve_template(template, "pdf")
     article = await _load_viewable_article(session, article_id, token_data)
+    entry = _resolve_template(template, "pdf", await slug_for_article(session, article))
     export, mode = await _latex_export(session, article, fmt_needed="pdf", draft=draft, template=entry)
     try:
         pdf = await asyncio.to_thread(compile_pdf, export)

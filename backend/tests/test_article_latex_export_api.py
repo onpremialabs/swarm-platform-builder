@@ -67,7 +67,7 @@ def _gate_sources(monkeypatch):
 
 
 def _formats(monkeypatch, formats):
-    monkeypatch.setattr(router, "_declared_formats", lambda: tuple(formats))
+    monkeypatch.setattr(router, "_declared_formats", lambda slug=None: tuple(formats))
 
 
 ADMIN = {"role": "admin", "user_id": "x"}

@@ -161,7 +161,7 @@ async def test_un_proyecto_sin_compuerta_conserva_el_comportamiento_anterior(db,
     from dataclasses import replace
 
     sin_gate = replace(alejandria.package(), gate=None)
-    monkeypatch.setattr(alejandria, "package", lambda: sin_gate)
+    monkeypatch.setattr(alejandria, "package", lambda slug=None: sin_gate)
     _, art = await _articulo()
     res = await _publicar(art, "Texto sin más")
     a, informes = await _leer(art.id)

@@ -38,6 +38,7 @@ from app.platform.audit import AuditAction, record_audit
 from app.routers.auth import get_current_user, require_redactor
 from app.core.config import settings
 from app.modules.agents.domain import alejandria
+from app.platform.projects.resolution import slug_for_project
 from app.platform.flow_validation import blocking, relax_dependencies, validate_sequence
 from app.core.stream_auth import issue_ticket, consume_ticket
 from app.modules.agents.application.use_cases import (
@@ -532,19 +533,21 @@ class LibrarySearch(BaseModel):
     sources: list[str] | None = None
 
 
-def _project_sources() -> list[str]:
+async def _project_sources(session: AsyncSession, project: ProjectContext) -> list[str]:
     """Bases de `research.sources` del proyecto (por defecto OpenAlex y Crossref)."""
-    return list(alejandria.package().research.sources)
+    slug = await slug_for_project(session, project.project_id)
+    return list(alejandria.package(slug).research.sources)
 
 
 @router.get("/rag/library/search/config")
 async def library_search_config(
     token_data=Depends(get_current_user),
     project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
 ):
     """Si el descubrimiento está activo y qué bases ofrece el proyecto (T22.11)."""
     activo = library_discovery.is_enabled()
-    return {"enabled": activo, "sources": _project_sources(),
+    return {"enabled": activo, "sources": await _project_sources(session, project),
             "message": None if activo else library_discovery.DISABLED_MESSAGE}
 
 
@@ -563,7 +566,7 @@ async def search_library_literature(
     if not library_discovery.is_enabled():
         return await library_discovery.discover_and_store(
             session, project.project_id, payload.query, [])
-    permitidas = _project_sources()
+    permitidas = await _project_sources(session, project)
     pedidas = [s.strip().lower() for s in (payload.sources or permitidas)]
     fuera = [s for s in pedidas if s not in permitidas]
     if fuera or not pedidas:
@@ -1058,7 +1061,7 @@ async def run_agent_pipeline(
     if not resume and plan_row is None:
         issues = validate_sequence(
             req.flow_sequence,
-            alejandria.package().flow_rules,
+            alejandria.package(await slug_for_project(session, project.project_id)).flow_rules,
             existing_output=bool((article.body or "").strip()),
         )
         if not settings.FLOW_RULES_ENFORCE:
@@ -1233,7 +1236,7 @@ async def _rag_notes_for_context(session: AsyncSession, project: ProjectContext)
     """
     from app.platform.planner import build_catalog, check_rag_readiness
 
-    paquete = alejandria.package()
+    paquete = alejandria.package(await slug_for_project(session, project.project_id))
     catalogo = build_catalog(paquete)
     investigan = [a.name for a in catalogo.agents
                   if "rag_results" in a.capabilities and a.name not in catalogo.writer_agents]
@@ -1286,7 +1289,7 @@ async def context_turn(
         respuesta = await context_service.handle_turn(
             session, article_id=article_id, project_id=project.project_id,
             user_id=UUID(token_data["user_id"]), message=mensaje,
-            config=alejandria.package().planner,
+            config=alejandria.package(await slug_for_project(session, project.project_id)).planner,
             article={"title": article.title}, rag_notes=notas, restart=req.restart,
         )
     except context_service.ContextConversationClosed:
@@ -1338,7 +1341,7 @@ async def _catalogo_y_rag(session, project, plan_agents):
     """Catálogo del proyecto y comprobación de RAG para `plan_agents` (sin LLM)."""
     from app.platform.planner import build_catalog, check_rag_readiness
 
-    paquete = alejandria.package()
+    paquete = alejandria.package(await slug_for_project(session, project.project_id))
     catalogo = build_catalog(paquete)
     investigan = [a.name for a in catalogo.agents
                   if "rag_results" in a.capabilities and a.name not in catalogo.writer_agents]
@@ -1381,7 +1384,7 @@ async def propose_article_plan(
     claves = [plans.texto_cita(k) for k in (ctx.get("keywords") or [])]
     try:
         propuesta = await propose_plan(
-            build_catalog(alejandria.package()),
+            build_catalog(alejandria.package(await slug_for_project(session, project.project_id))),
             {"title": article.title, "focus": foco, "keywords": claves, "existing_output": existente},
             context_hint=plans.context_hint(contexto, req.answers),
         )

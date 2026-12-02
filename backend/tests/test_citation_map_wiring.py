@@ -198,7 +198,7 @@ async def test_si_el_mapa_no_se_pudo_guardar_queda_not_verified_y_no_se_omite(db
 async def test_sin_gate_citation_support_declarado_se_comporta_como_antes(db, monkeypatch):
     pkg = alejandria.package()
     sin_soporte = replace(pkg, gate=replace(pkg.gate, citation_support_min_overlap=None))
-    monkeypatch.setattr(alejandria, "package", lambda: sin_soporte)
+    monkeypatch.setattr(alejandria, "package", lambda slug=None: sin_soporte)
     art = await _articulo()
     _, res = await _ejecutar(art, formatear=True)
     assert _criterio(await _informe(art.id)) is None

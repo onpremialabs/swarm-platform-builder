@@ -144,6 +144,14 @@
   `platform/export/`), uno por formato, con interfaz común. El exportador LaTeX **ya existe**
   (`adapters/paper_latex.py`, SPEC-044/T32.4): los demás (`.docx`, CSL JSON, el `.zip`) se
   construyen sobre él o a su lado, sin duplicarlo.
+- **Plantilla por proyecto (T27.6c, #713):** el motor ya no lee siempre la plantilla de AlejandrIA. Cada
+  pieza —compuerta, bucle de revisión, abstención del Investigador, reglas del Flow Designer,
+  fuentes de literatura, planificador/catálogo y la exportación (`output.formats` y catálogo de plantillas)—
+  pide `alejandria.package(slug)`, con `slug` resuelto desde el `use_case_type` del proyecto del artículo
+  (`platform/projects/resolution.py`; ejecución: `AgentState.project_slug`). Sin plantilla propia
+  (`custom`, etc.) cae en AlejandrIA. Por eso `paper-cientifico` declara ahora `gate:`, `research:` y
+  `planner:`. `seed_preloaded_flow` sigue siendo genérico: un proyecto `alejandria_magazine` creado por API
+  recibe el flujo de su propia plantilla (efecto aceptado, cubierto por test).
 - **Plantillas** versionadas en `backend/projects/<slug>/export/`, referenciadas
   desde `template.yaml` a través del bloque `output:` de SPEC-044 (`output.template`).
 - **Escape y sandbox:** sin ejecución de código al exportar. La compilación a PDF es de

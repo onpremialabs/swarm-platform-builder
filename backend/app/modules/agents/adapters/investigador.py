@@ -35,29 +35,32 @@ def _clean_doc_title(filename: str) -> str:
     return name
 
 
-def _min_sources() -> int:
+def _min_sources(state=None) -> int:
     """N de la abstención: de `research.min_sources` en `template.yaml`, y de ningún otro sitio.
 
     Deliberadamente **no** se lee de `agent_settings` ni del artículo: el autor no puede
     bajar el listón de evidencia que el proyecto exige (SPEC-034 AC7).
     """
     from app.modules.agents.domain import alejandria  # perezoso: evita un ciclo de imports
+    from app.platform.projects.resolution import slug_from_state
 
-    return alejandria.package().research.min_sources
+    return alejandria.package(slug_from_state(state)).research.min_sources
 
 
-def _min_substantive_fragments() -> int:
+def _min_substantive_fragments(state=None) -> int:
     """K de la abstención por contenido: de `research.min_substantive_fragments`, y de ningún otro sitio."""
     from app.modules.agents.domain import alejandria  # perezoso: evita un ciclo de imports
+    from app.platform.projects.resolution import slug_from_state
 
-    return alejandria.package().research.min_substantive_fragments
+    return alejandria.package(slug_from_state(state)).research.min_substantive_fragments
 
 
-def _max_subqueries() -> int:
+def _max_subqueries(state=None) -> int:
     """Tope de sub-preguntas: de `research.max_subqueries` en `template.yaml`, y de ningún otro sitio."""
     from app.modules.agents.domain import alejandria  # perezoso: evita un ciclo de imports
+    from app.platform.projects.resolution import slug_from_state
 
-    return alejandria.package().research.max_subqueries
+    return alejandria.package(slug_from_state(state)).research.max_subqueries
 
 
 async def _proponer_subpreguntas(state: Dict[str, Any], maximo: int, log) -> List[Dict[str, str]]:
@@ -243,8 +246,8 @@ async def run_investigador(state: Dict[str, Any]) -> Dict[str, Any]:
     rag_doc_ids = agent_cfg.get("rag_doc_ids") or None
     if isinstance(rag_doc_ids, list) and len(rag_doc_ids) == 0:
         rag_doc_ids = None
-    minimo = _min_sources()
-    minimo_fragmentos = _min_substantive_fragments()
+    minimo = _min_sources(state)
+    minimo_fragmentos = _min_substantive_fragments(state)
     umbral = resolve_score_threshold()
 
     # ── Etapa 1: RAG local ───────────────────────────────────────────────────
@@ -279,7 +282,7 @@ async def run_investigador(state: Dict[str, Any]) -> Dict[str, Any]:
         ) or []
 
     # Sub-preguntas de sección (AC18): el modelo las propone solo con título y enfoque.
-    subpreguntas = await _proponer_subpreguntas(state, _max_subqueries(), log)
+    subpreguntas = await _proponer_subpreguntas(state, _max_subqueries(state), log)
     log(f"🧭 {len(subpreguntas)} sub-pregunta(s) de sección: "
         + "; ".join(f"[{q['id']}] {subq.ETIQUETAS[q['section']]}" for q in subpreguntas))
 

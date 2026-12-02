@@ -5,15 +5,16 @@
 # capacidades que AlejandrIA Magazine) y cambia lo que es dato: los perfiles
 # `.agent.md`, las guías de reporte y el flujo precargado.
 #
-# LÍMITES CONOCIDOS (ver docs/bitacora/tarea-573.md):
+# LÍMITES CONOCIDOS (ver docs/bitacora/tarea-573.md y tarea-713.md):
 #  * Brief del paper (SPEC-033): NO está implementado en el código (no existe
 #    `study_brief`, ni `PUT /articles/{id}/brief`). Esta plantilla no declara un brief
 #    inventado; cuando SPEC-033 exista, se declarará aquí. Hasta entonces el enfoque lo
 #    da la persona en el modal de ejecución, como en cualquier proyecto.
-#  * La compuerta de publicación, la abstención del Investigador y las reglas del Flow
-#    Designer las lee hoy el motor del paquete de AlejandrIA (`alejandria.package()`),
-#    no del de este proyecto: los bloques `gate:`/`research:`/`planner:` no se declaran
-#    aquí porque no se aplicarían todavía a sus artículos.
+#  * La compuerta, la abstención del Investigador, las reglas del Flow Designer, el
+#    planificador y la exportación las lee el motor del paquete **del proyecto del
+#    artículo** (T27.6c, #713), no del de AlejandrIA: los bloques `gate:`/`research:`/
+#    `planner:` de abajo SÍ se aplican. Un proyecto que no declare `gate:` publica sin
+#    compuerta.
 version: 1
 slug: paper-cientifico
 name: Paper científico
@@ -118,3 +119,126 @@ output:
     - id: ieee-conference
       name: IEEE conference (plantilla oficial)
       official_url: https://www.ieee.org/conferences/publishing/templates.html
+
+# ── Descubrimiento de literatura (SPEC-034) ─────────────────────────────────
+# Bases que consulta la capacidad `literature`, por `safe_get`. Una base desconocida
+# falla al cargar la plantilla. Disponibles: openalex, crossref, semantic_scholar,
+# arxiv, pubmed. Semantic Scholar solo responde con SEMANTIC_SCHOLAR_API_KEY en el
+# entorno: sin ella se omite con aviso. Activa arxiv/pubmed según la disciplina.
+research:
+  sources: [openalex, crossref]
+  # Abstención del Investigador (AC7): con menos de N fuentes **verificadas** (DOI resuelto
+  # o aportado por el autor) por encima del umbral de similitud, no investiga ni sintetiza
+  # desde el conocimiento del modelo: se detiene y se lo dice al autor. Entero >= 1, por
+  # defecto 3. Es de la plantilla: el autor no lo puede bajar desde el artículo.
+  min_sources: 3
+  # Abstención por contenido (AC16): aunque haya N fuentes citables, con menos de K fragmentos
+  # **sustantivos** (no `references`, con texto utilizable; un documento `abstract_only` cuenta
+  # como máximo uno) entre ellas no sintetiza. Entero >= 1, por defecto 3. Del proyecto: el
+  # autor no lo puede bajar desde el artículo.
+  min_substantive_fragments: 3
+  # Recuperación por sub-preguntas de sección (AC18): además de por el título, el Investigador
+  # recupera evidencia por sub-preguntas (problema, método, resultados, limitaciones) que propone
+  # el modelo SOLO a partir del título y el enfoque del autor. `max_subqueries` las acota: entero
+  # >= 1, por defecto 6. Del proyecto: el autor no lo cambia desde el artículo. Una sección sin
+  # evidencia sustantiva queda «sin cobertura» en la traza y el Redactor no la rellena.
+  max_subqueries: 6
+
+# ── Planificador de agentes (SPEC-043) ──────────────────────────────────────
+# Agente conversacional de contexto (AC6, AC14): pregunta a la persona lo que falta
+# (enfoque, palabras clave, formato científico) antes de planificar. Tope y caducidad son
+# del proyecto y se validan al cargar la plantilla (platform/planner/config.py).
+planner:
+  # Máximo de mensajes de la persona por conversación. Entero >= 1, por defecto 8. Agotado
+  # sin un contexto válido, la conversación termina con error y motivo (no rellena huecos).
+  context_max_turns: 8
+  # Minutos de inactividad tras los que una conversación abierta caduca. Entero >= 1, por
+  # defecto 60.
+  context_ttl_minutes: 60
+
+# ── Compuerta de publicación (SPEC-032, ADR-0011) ───────────────────────────
+# Comprobaciones deterministas, sin LLM, sobre el texto final tras el Formateador.
+# Falla cerrada: lo que no se puede comprobar (`not_verified`) bloquea. Los criterios
+# de `pending` aún no tienen dato: no bloquean y el informe los lista como pendientes.
+# Se valida al cargar la plantilla (platform/publication_gate/config.py).
+gate:
+  placeholders:
+    - "(Author, Year)"
+    - "(Autor, Año)"
+    - "(Author et al., Year)"
+    - "[?]"
+    - "[??]"
+    - "[citation needed]"
+    - "[cita necesaria]"
+    - "TODO"
+    - "TBD"
+    - "XXX"
+    # Expresiones regulares (prefijo `regex:`, SPEC-037 AC2): se validan al cargar.
+    # Plantilla de autoría sin rellenar: «[Su Nombre/Autoría]», «[Your Name]», «[Autor]».
+    # No casa con enlaces markdown `[Autor](url)` (lookahead).
+    - 'regex:(?i)\[\s?(?:su |tu |your )?(?:nombre|name|autor(?:[ií]a)?|author)(?:\s?/\s?(?:nombre|name|autor(?:[ií]a)?|author))?\s?\](?!\()'
+  # Fechas de metadatos (líneas «Fecha: …») fuera del rango de vida del artículo: la
+  # fecha de creación del artículo la pasa el servicio de la compuerta. Una fecha en el
+  # cuerpo o en una cita no se examina.
+  dates:
+    labels: [Fecha, Date, Fecha de publicación, Publication date, Published]
+    tolerance_days: 1
+  references:
+    title_similarity: 0.90     # similitud mínima del título con el registro
+    other_authors_ratio: 0.5   # fracción de los demás autores que debe coincidir
+    timeout_s: 10              # por consulta a Crossref/OpenAlex
+    retries: 2                 # con espera exponencial
+    backoff_s: 1.0
+    max_total_s: 120           # por evaluación
+    cache_ttl_days: 30         # solo se cachean los positivos
+  # Retractaciones y expresiones de preocupación según Crossref (SPEC-035 AC5).
+  # `block` bloquea; `warn` deja el aviso en el informe sin bloquear. Si Crossref no
+  # responde, la referencia queda `not_verified` y bloquea (falla cerrada, ADR-0011).
+  retractions:
+    retracted: block
+    concern: warn
+  # Soporte de cada cita por su fragmento (SPEC-035 AC2/AC4, T23.8). Lee el mapa
+  # cita→fragmento que guarda el Publicador sobre el texto final. En MODO AVISO mientras
+  # `CITATION_SUPPORT_ENFORCE` esté apagado (por defecto): el informe lo marca y lo explica
+  # (`not_verified`, `advisory`), pero no bloquea. Pasar a bloqueo es decisión posterior.
+  citation_support:
+    min_overlap: 0.25
+    # Juez de modelo independiente del redactor (T23.4, AC3): perfil `citation_judge`. Si su
+    # modelo coincide con el del Redactor no juzga y las citas quedan `not_verified`.
+    judge: true
+    # Citas que el informe propone para verificación humana (AC7); 0 = ninguna.
+    sample_size: 5
+  structure:
+    sections: [introduction, methods, results, discussion, references]
+    titles:
+      es:
+        introduction: [Introducción]
+        methods: [Métodos, Metodología]
+        results: [Resultados]
+        discussion: [Discusión]
+        references: [Referencias, Bibliografía]
+      en:
+        introduction: [Introduction]
+        methods: [Methods, Methodology, Materials and Methods]
+        results: [Results]
+        discussion: [Discussion]
+        references: [References, Bibliography]
+  pending:
+    - {id: V01, phase: "Fase 4 (4.2)"}
+    - {id: V05, phase: "Fase 4 (4.3)"}
+    - {id: V06, phase: "Fase 4"}
+    - {id: V07, phase: "Fase 4 (4.1, 4.9)"}
+    - {id: V08, phase: "Fase 4"}
+    - {id: V12, phase: "Fase 5 (5.1)"}
+    - {id: V13, phase: "Fase 5 (5.2)"}
+    - {id: V14, phase: "Fase 5 (5.3)"}
+    - {id: V16, phase: "Fase 5 (5.4)"}
+  # A qué agente se devuelve el manuscrito cuando un criterio bloquea (AC14). La
+  # devolución automática es de la Fase 2: hoy lo informa y una persona reejecuta.
+  responsible:
+    reference_existence: investigador
+    reference_structure: investigador
+    retractions: investigador
+    placeholders: redactor
+    citation_support: redactor
+    imrad_structure: redactor

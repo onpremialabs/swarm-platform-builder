@@ -147,7 +147,9 @@ async def _apply_gate(session, article, state: Dict[str, Any], log) -> tuple:
     from app.modules.agents.domain import alejandria
     from app.platform.publication_gate.service import evaluate_and_store
 
-    config = alejandria.package().gate
+    from app.platform.projects.resolution import slug_from_state
+
+    config = alejandria.package(slug_from_state(state)).gate
     if config is None:
         assign_published(article, legacy_decision())
         log("✅ Artículo publicado (el proyecto no declara compuerta).")

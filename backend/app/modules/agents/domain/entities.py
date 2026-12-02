@@ -12,6 +12,9 @@ class AgentState(TypedDict):
     # estado y no en una variable de módulo porque varios pipelines de proyectos
     # distintos pueden estar en vuelo a la vez en el mismo proceso.
     project_id: Optional[uuid.UUID]
+    # Plantilla del proyecto (`template.yaml`) que gobierna esta ejecución: bucle, compuerta,
+    # abstención. La fija el orquestador desde el proyecto; ausente = AlejandrIA (T27.6c, #713).
+    project_slug: Optional[str]
     title: str
     keywords: List[str]
     research_data: str

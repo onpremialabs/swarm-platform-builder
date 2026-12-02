@@ -333,7 +333,7 @@ def con_catalogo(tmp_path, monkeypatch):
                                                       "official_url": "https://x.example/t"}],
                      formats=("html", "latex", "docx"))
     out = loader.load_from(raiz).output
-    monkeypatch.setattr(router, "_output_config", lambda: out)
+    monkeypatch.setattr(router, "_output_config", lambda slug=None: out)
     _formats(monkeypatch, ["latex", "docx"])
     return out
 
@@ -403,7 +403,7 @@ async def test_paper_zip_declara_la_plantilla_en_el_manifiesto(con_catalogo):
 async def test_plantilla_que_no_soporta_pdf_es_422(tmp_path, monkeypatch):
     raiz = _proyecto(tmp_path, templates=[_propia(formats=["latex"])], formats=("html", "latex", "pdf"))
     out = loader.load_from(raiz).output
-    monkeypatch.setattr(router, "_output_config", lambda: out)
+    monkeypatch.setattr(router, "_output_config", lambda slug=None: out)
     _formats(monkeypatch, ["latex", "pdf"])
     with pytest.raises(HTTPException) as e:
         await router.get_article_paper_pdf("a1", ADMIN, _Session(_Article()), template="mia")
