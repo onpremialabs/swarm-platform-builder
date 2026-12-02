@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ShieldCheck, RefreshCw, ArrowRight } from 'lucide-react';
 import {
   ACTION_LABELS, agentLabel, BLOCKING, CRITERION_LABELS, CRITERION_STATUS, evidenceLines,
-  nextStep, PENDING_REASONS, summaryLines,
+  isSelfApproved, nextStep, PENDING_REASONS, summaryLines,
 } from '../gate';
 import { useT } from '../i18n/useT';
 
@@ -106,6 +106,13 @@ export default function GateReportPanel({
             <span className={`badge ${report.criteria.passed ? 'badge-approved' : 'badge-error'}`}>
               {report.criteria.passed ? t('gate.noBlockers') : t('gate.withBlockers')}
             </span>
+            {isSelfApproved(data) && (
+              <div role="status" data-testid="gate-self-approved" style={{
+                fontSize: 'var(--font-size-xs)', color: 'var(--warning)', marginTop: 6, fontWeight: 600,
+              }}>
+                {t('gate.selfApproved')}
+              </div>
+            )}
             {!data.current && (
               <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--warning)', marginTop: 6 }}>
                 {t('gate.textChanged')}
