@@ -768,6 +768,18 @@
       "importButton": "Importar BibTeX / DOI",
       "statusAria": "Estado de las referencias",
       "loading": "Cargando las referencias…"
+    },
+    "authorProvidedModal": {
+      "title": "Declare as author-provided",
+      "typeLabel": "Document type",
+      "confirm": "Declare"
+    },
+    "documentType": {
+      "draft": "Draft",
+      "report": "Report",
+      "thesis": "Thesis",
+      "dataset": "Dataset",
+      "other": "Other"
     }
   },
   "agentEditor": {

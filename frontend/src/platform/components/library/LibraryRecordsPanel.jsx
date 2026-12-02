@@ -16,6 +16,7 @@ import { mensajeDeCarga } from '../../api/errors';
 import { AsyncState, EmptyState } from '../ui/states';
 import Modal from '../ui/Modal';
 import { translate, useTranslation } from '../../i18n';
+import { DEFAULT_DOCUMENT_TYPE, DOCUMENT_TYPES, documentTypeKey } from '../../authorProvided';
 
 const PESTANAS = [
   { id: 'candidate', labelKey: 'library.tabs.candidate' },
@@ -53,6 +54,7 @@ export function VerificationBadge({ record }) {
       <span className="badge badge-approved" title={record.author_provided_at
         ? t('library.authorProvidedAt', { date: record.author_provided_at }) : t('library.authorProvidedTitle')}>
         {t('library.authorProvided')}
+        {documentTypeKey(record.document_type) && <> · {t(documentTypeKey(record.document_type))}</>}
       </span>
     );
   }
@@ -134,6 +136,30 @@ function EditRecordModal({ record, onClose, onSaved }) {
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
           <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>{t('library.cancel')}</button>
           <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>{saving ? t('library.saving') : t('library.save')}</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+function AuthorProvidedModal({ record, busy, onClose, onConfirm }) {
+  const { t } = useTranslation();
+  const uid = useId();
+  const [type, setType] = useState(DEFAULT_DOCUMENT_TYPE);
+  return (
+    <Modal onClose={onClose} title={t('library.authorProvidedModal.title')} panelStyle={{ maxWidth: 460 }}>
+      <form onSubmit={(e) => { e.preventDefault(); onConfirm(record, type); }}
+        style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+        <div>{record.title}</div>
+        <div className="input-group">
+          <label className="input-label" htmlFor={`${uid}-type`}>{t('library.authorProvidedModal.typeLabel')}</label>
+          <select id={`${uid}-type`} className="input" value={type} onChange={(e) => setType(e.target.value)}>
+            {DOCUMENT_TYPES.map((d) => <option key={d} value={d}>{t(`library.documentType.${d}`)}</option>)}
+          </select>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>{t('library.cancel')}</button>
+          <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>{t('library.authorProvidedModal.confirm')}</button>
         </div>
       </form>
     </Modal>
@@ -405,6 +431,7 @@ export default function LibraryRecordsPanel() {
   const [tab, setTab] = useState('accepted');
   const [busyId, setBusyId] = useState(null);
   const [editing, setEditing] = useState(null);
+  const [declaring, setDeclaring] = useState(null);
   const [importing, setImporting] = useState(false);
 
   const load = useCallback(async () => {
@@ -448,10 +475,17 @@ export default function LibraryRecordsPanel() {
     }
   };
 
-  const authorProvided = async (record, declared) => {
+  // Declarar pide primero el tipo de documento (AC17); revocar actúa directamente.
+  const askAuthorProvided = (record, declared) => {
+    if (declared) setDeclaring(record);
+    else authorProvided(record, false);
+  };
+
+  const authorProvided = async (record, declared, documentType) => {
     setBusyId(record.id);
+    setDeclaring(null);
     try {
-      const saved = await agentsApi.declareLibraryRecordAuthorProvided(record.id, declared);
+      const saved = await agentsApi.declareLibraryRecordAuthorProvided(record.id, declared, documentType);
       replace(saved);
       toast.success(t(declared ? 'library.record.authorProvidedDone' : 'library.record.authorProvidedRevoked'));
     } catch (err) {
@@ -511,11 +545,15 @@ export default function LibraryRecordsPanel() {
         >
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
             {visibles.map((r) => (
-              <RecordRow key={r.id} record={r} busy={busyId === r.id} onCurate={curate} onEdit={setEditing} onUploadPdf={uploadPdf} onAuthorProvided={authorProvided} />
+              <RecordRow key={r.id} record={r} busy={busyId === r.id} onCurate={curate} onEdit={setEditing} onUploadPdf={uploadPdf} onAuthorProvided={askAuthorProvided} />
             ))}
           </ul>
         </AsyncState>
       </div>
+      {declaring && (
+        <AuthorProvidedModal record={declaring} busy={busyId === declaring.id}
+          onClose={() => setDeclaring(null)} onConfirm={(r, type) => authorProvided(r, true, type)} />
+      )}
       {editing && (
         <EditRecordModal record={editing} onClose={() => setEditing(null)}
           onSaved={(saved) => { replace(saved); setEditing(null); }} />

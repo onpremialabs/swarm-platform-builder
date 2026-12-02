@@ -768,6 +768,18 @@
       "importButton": "Importar BibTeX / DOI",
       "statusAria": "Estado de las referencias",
       "loading": "Cargando las referencias…"
+    },
+    "authorProvidedModal": {
+      "title": "Declarar aportado por el autor",
+      "typeLabel": "Tipo de documento",
+      "confirm": "Declarar"
+    },
+    "documentType": {
+      "draft": "Borrador",
+      "report": "Informe",
+      "thesis": "Tesis",
+      "dataset": "Conjunto de datos",
+      "other": "Otro"
     }
   },
   "agentEditor": {
