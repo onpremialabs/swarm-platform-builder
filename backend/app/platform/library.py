@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.library_document import (
+    DOCUMENT_TYPES,
     CurationStatus,
     LibraryDocumentModel,
     TextStatus,
@@ -126,6 +127,7 @@ async def citable_documents(session: AsyncSession, project_id: UUID) -> list[Lib
 
 async def declare_author_provided(
     session: AsyncSession, project_id: UUID, document_id: UUID, *, declared_by: UUID | None,
+    document_type: str = "other",
 ) -> LibraryDocumentModel | None:
     """Una persona declara el documento «aportado por el autor» (AC14, ADR-0013).
 
@@ -135,6 +137,8 @@ async def declare_author_provided(
     """
     if declared_by is None:
         raise ValueError("solo una persona puede declarar un documento «aportado por el autor»")
+    if document_type not in DOCUMENT_TYPES:
+        raise ValueError(f"tipo de documento inválido: {document_type!r}; usa uno de {list(DOCUMENT_TYPES)}")
     doc = await get_document(session, project_id, document_id)
     if doc is None:
         return None
@@ -148,6 +152,7 @@ async def declare_author_provided(
     doc.author_provided = True
     doc.author_provided_at = datetime.utcnow()
     doc.author_provided_by = declared_by
+    doc.document_type = document_type
     await session.commit()
     await session.refresh(doc)
     return doc
@@ -163,6 +168,7 @@ async def revoke_author_provided(
     doc.author_provided = False
     doc.author_provided_at = None
     doc.author_provided_by = None
+    doc.document_type = None
     await session.commit()
     await session.refresh(doc)
     return doc

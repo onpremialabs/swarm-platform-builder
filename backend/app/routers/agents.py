@@ -431,6 +431,8 @@ async def update_library_record(
 
 class AuthorProvidedDeclaration(BaseModel):
     declared: bool = True
+    #: Tipo de documento (AC17); solo se usa al declarar.
+    document_type: str = "other"
 
 
 @router.post("/rag/library/records/{document_id}/author-provided")
@@ -451,6 +453,7 @@ async def declare_library_record_author_provided(
             doc = await library.declare_author_provided(
                 session, project.project_id, document_id,
                 declared_by=UUID(token_data["user_id"]),
+                document_type=payload.document_type,
             )
         else:
             doc = await library.revoke_author_provided(session, project.project_id, document_id)

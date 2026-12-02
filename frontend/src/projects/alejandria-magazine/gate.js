@@ -94,7 +94,11 @@ export function summaryLines(criterion) {
   if (!s) return [];
   switch (s.code) {
     case 'reference_existence':
-      return [`${s.ok} de ${s.total} referencias resueltas en Crossref/OpenAlex.`];
+      return [
+        `${s.ok} de ${s.total} referencias resueltas en Crossref/OpenAlex.`,
+        ...(s.author_supplied || []).map((a) => `«${a.title}»: documento aportado por el autor, sin identificador (${a.severity === 'warn' ? 'aviso, no bloquea' : 'bloquea'}).`),
+        ...(s.retraction_unchecked ? [`No se pudo comprobar la retractación de ${s.retraction_unchecked} documento(s) sin identificador.`] : []),
+      ];
     case 'reference_structure':
       return [`${s.ok} de ${s.total} referencias con todos sus datos.`];
     case 'retractions': {

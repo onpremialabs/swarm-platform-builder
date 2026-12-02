@@ -108,11 +108,17 @@ def parse_gate(raw: Any) -> GateConfig:
     valores: dict = {}
     for clave, valor in refs.items():
         _exigir(
-            clave in _NUMEROS or clave == "contact_email",
+            clave in _NUMEROS or clave in ("contact_email", "author_supplied"),
             f"'gate.references.{clave}' no es un ajuste conocido",
         )
         if clave == "contact_email":
             _exigir(isinstance(valor, str), "'gate.references.contact_email' debe ser texto")
+        elif clave == "author_supplied":
+            # ADR-0013 / AC17: severidad de la clase «aportada por el autor».
+            _exigir(
+                valor in SEVERITIES,
+                f"'gate.references.author_supplied' debe ser uno de {list(SEVERITIES)}, no {valor!r}",
+            )
         else:
             lo, hi = _NUMEROS[clave]
             _exigir(

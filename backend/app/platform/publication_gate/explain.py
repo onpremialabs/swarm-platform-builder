@@ -11,7 +11,7 @@ propone ninguna.
 """
 from typing import Mapping, Sequence
 
-from app.platform.publication_gate.references import is_citable
+from app.platform.publication_gate.references import is_author_supplied, is_citable
 from app.platform.publication_gate.types import CriterionResult, CriterionStatus
 
 #: Tope de referencias que se listan como evidencia de un criterio superado.
@@ -40,16 +40,31 @@ def _summary(c: CriterionResult, sources: Sequence[dict], sections: Sequence[str
         out = {"code": c.criterion, "total": len(citables), "ok": len(buenas)}
         if ok:
             out["items"] = [_item(s) for s in buenas[:MAX_ITEMS]]
+        if c.criterion == "reference_existence":
+            # AC17: se listan una a una y el informe dice que su retractación no se pudo comprobar.
+            propias = [e for e in c.evidence if e.get("status") == "author_supplied"]
+            if propias:
+                out["author_supplied"] = [
+                    {"index": e["index"], "title": e.get("title", ""), "severity": e.get("severity"),
+                     "declared_at": e.get("declared_at")}
+                    for e in propias
+                ]
+                out["retraction_unchecked"] = len(propias)
         return out
     if c.criterion == "retractions":
         avisos = [e for e in c.evidence if e.get("kind")]
-        return {
+        out = {
             "code": "retractions",
             "retracted": sum(1 for e in avisos if e["kind"] == "retracted"),
             "concern": sum(1 for e in avisos if e["kind"] == "concern"),
             "unchecked": sum(1 for e in c.evidence if e.get("status") == "not_verified"),
             "warnings": sum(1 for e in avisos if e.get("severity") == "warn"),
         }
+        # AC17: sin identificador no hay retractación que consultar (solo si hay de esa clase).
+        sin_id = sum(1 for s in _citables(sources) if is_author_supplied(s))
+        if sin_id:
+            out["no_identifier"] = sin_id
+        return out
     if c.criterion == "placeholders":
         return {"code": "placeholders", "found": len(c.evidence)}
     if c.criterion == "citation_support":

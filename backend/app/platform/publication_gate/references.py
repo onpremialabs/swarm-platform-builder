@@ -32,9 +32,38 @@ def _has_identifier(source: dict) -> bool:
     return _val(source, "url").lower().startswith(("http://", "https://"))
 
 
+#: Clase «aportada por el autor» (ADR-0013); es la que `library.source_class` pone en la fuente.
+AUTHOR_PROVIDED_CLASS = "author_provided"
+
+#: Estructura mínima de esa clase: sustituye al identificador por el tipo de documento (AC17).
+AUTHOR_SUPPLIED_FIELDS: dict[str, tuple[str, ...]] = {
+    "authors": ("authors",),
+    "year": ("year",),
+    "title": ("title", "filename"),
+    "document_type": ("document_type",),
+}
+
+
+def is_author_supplied(source: dict) -> bool:
+    """¿Es un documento que una persona declaró «aportado por el autor»? (ADR-0013, AC17.)
+
+    Exige la clase **y** la fecha de la declaración —que solo escribe
+    `library.declare_author_provided`, con una persona— y que no traiga DOI: un DOI
+    declarado se verifica siempre y, si no resuelve, bloquea; no se «lava» con la clase.
+    """
+    return (
+        source.get("source_class") == AUTHOR_PROVIDED_CLASS
+        and bool(source.get("author_provided_at"))
+        and not _val(source, "doi")
+    )
+
+
 def missing_fields(source: dict) -> list[str]:
     """Campos obligatorios que la fuente no trae, en orden estable."""
     missing = []
+    if is_author_supplied(source):
+        return [name for name, keys in AUTHOR_SUPPLIED_FIELDS.items()
+                if not any(_val(source, k) for k in keys)]
     for name, keys in REQUIRED_FIELDS.items():
         present = _has_identifier(source) if name == "identifier" else any(
             _val(source, k) for k in keys

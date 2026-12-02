@@ -203,4 +203,5 @@ def document_view(doc: LibraryDocumentModel) -> Dict[str, Any]:
         "author_provided_at": doc.author_provided_at.isoformat() + "Z"
         if doc.author_provided_at else None,
         "author_provided_by": str(doc.author_provided_by) if doc.author_provided_by else None,
+        "document_type": doc.document_type,
     }

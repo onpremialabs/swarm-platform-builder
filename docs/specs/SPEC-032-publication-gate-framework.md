@@ -201,6 +201,12 @@ final tras el Formateador**, (3) aprobación humana explícita (FW §3, regla de
   solo una persona puede declarar la clase: ni el sistema ni el modelo. *And* un proyecto que no
   declara `author_supplied` se comporta exactamente como antes. El valor se valida al cargar la
   plantilla.
+  *Implementación (T20.16):* la clase la identifica `references.is_author_supplied` (fuente con
+  `source_class: author_provided`, `author_provided_at` y sin DOI); el tipo de documento lo registra
+  quien declara (`library_documents.document_type`, migración `0016`; `other` por defecto). La
+  evidencia de V09 lleva `status: author_supplied`, `severity` y `retraction_checked: false`; el
+  informe expone `author_supplied` y `retraction_unchecked` y Referencias añade la etiqueta. Con
+  `block` (por defecto) el criterio queda `not_verified`, como una referencia sin resolver.
 - [ ] **AC18** — *Autoaprobación por proyecto (ADR-0013)* *Given* un proyecto con
   `approval.allow_self_approval: true` · *When* quien lanzó el pipeline aprueba su artículo *Then*
   se permite, **sin** relajar el resto: el Revisor, la compuerta, `requires_human_review`, el 409
