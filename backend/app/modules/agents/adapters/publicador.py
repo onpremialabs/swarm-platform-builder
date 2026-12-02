@@ -160,6 +160,7 @@ async def _apply_gate(session, article, state: Dict[str, Any], log) -> tuple:
     article.approved_by = None
     article.approved_at = None
     article.approved_text_sha256 = None
+    article.self_approved = False
     article.published_at = None
 
     log("🛂 Evaluando la compuerta de publicación sobre el texto final...")

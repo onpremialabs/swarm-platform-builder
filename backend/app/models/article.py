@@ -3,7 +3,8 @@ from datetime import datetime
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import Column, String, DateTime, UUID as SA_UUID, ForeignKey, Text, Enum as SA_Enum, JSON
+import sqlalchemy as sa
+from sqlalchemy import Boolean, Column, String, DateTime, UUID as SA_UUID, ForeignKey, Text, Enum as SA_Enum, JSON
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
@@ -44,6 +45,8 @@ class ArticleModel(Base):
     approved_by = Column(SA_UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
     approved_at = Column(DateTime)
     approved_text_sha256 = Column(String(64))
+    # La aprobación la dio quien lanzó el pipeline (SPEC-032/AC18, ADR-0013): sin revisión independiente.
+    self_approved = Column(Boolean, default=False, nullable=False, server_default=sa.false())
 
     author = relationship("UserModel", foreign_keys=[author_id], lazy="select")
 
@@ -105,6 +108,7 @@ class ArticleResponse(BaseModel):
     responsible_author_id: UUID | None = None
     approved_by: UUID | None = None
     approved_at: datetime | None = None
+    self_approved: bool = False
 
     @field_validator('authors', mode='before')
     @classmethod
