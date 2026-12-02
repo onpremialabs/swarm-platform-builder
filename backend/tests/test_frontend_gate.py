@@ -147,3 +147,30 @@ def test_lo_nuevo_vive_en_el_proyecto_y_la_plataforma_no_lo_importa():
     for ruta in plataforma.rglob("*.js*"):
         texto = _leer(ruta)
         assert "alejandria-magazine/gate" not in texto and "GateReportPanel" not in texto, ruta
+
+
+# --- T20.17 / #727: aviso de autoaprobación (SPEC-032/AC18) ---
+
+def test_la_logica_del_aviso_de_autoaprobacion_con_node():
+    import shutil
+    import subprocess
+    import pytest
+
+    if shutil.which("node") is None:
+        pytest.skip("node no disponible")
+    r = subprocess.run(["node", "--test", str(SRC / "gate.test.mjs")],
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_el_panel_muestra_el_aviso_de_autoaprobacion_en_ambos_idiomas():
+    import json
+
+    panel = _leer(SRC / "components" / "GateReportPanel.jsx")
+    assert "isSelfApproved(data)" in panel and "t('gate.selfApproved')" in panel
+    for idioma in ("es", "en"):
+        cat = json.loads(_leer(SRC / "i18n" / f"{idioma}.json"))
+        assert cat["gate"]["selfApproved"].strip()
+    # El backend sigue emitiendo el dato que la interfaz consume.
+    api = _leer(BACKEND / "routers" / "articles.py")
+    assert 'payload["self_approved"] = True' in api and 'payload["notice"]' in api

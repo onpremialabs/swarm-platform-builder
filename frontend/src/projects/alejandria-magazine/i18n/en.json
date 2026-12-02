@@ -362,6 +362,7 @@
     "reevaluateAria": "Reevaluar la compuerta sobre el texto actual",
     "reportAria": "Informe de la compuerta de publicación",
     "responsible": "Corresponde a:",
+    "selfApproved": "Approved by the person who launched the pipeline: no independent review",
     "textChanged": "El texto cambió desde esta evaluación: reevalúa antes de aprobar.",
     "title": "Compuerta de publicación",
     "untitled": "sin título",

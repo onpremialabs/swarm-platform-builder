@@ -177,3 +177,13 @@ export function stageStates({ article, runs, gateData, agentIds }) {
   stages.push({ id: 'published', label: 'Publicado', state: published ? 'done' : 'pending' });
   return stages;
 }
+
+/**
+ * AC18 (SPEC-032): ¿se debe avisar de que la aprobación no fue independiente? Solo con
+ * `self_approved === true` y con informe: el backend lo manda únicamente si hay una
+ * aprobación dada por quien lanzó el pipeline. El texto sale del catálogo (es/en), no
+ * del `notice` del backend, que viene en un solo idioma.
+ */
+export function isSelfApproved(data) {
+  return Boolean(data?.report) && data.self_approved === true;
+}
