@@ -3,7 +3,7 @@
 ## 2026-12-08 — Completada ✅
 
 - **Rama:** `fix/733-valla-markdown-redactor` (desde `origin/develop`, independiente de #737)
-- **PR:** pendiente → `develop`
+- **PR:** #738 → `develop`
 - **Spec/ADR:** — (comprobación de truncado: SPEC-036 / T24.9-T24.10)
 - **Dependencias:** ninguna
 
