@@ -73,6 +73,64 @@ _CIERRE = re.compile(r"""[.!?…:;。]["'”’)\]*_»`]*(\s*\[[^\]]*\])*["'”�
 _NO_PROSA = re.compile(r"^\s*([-*+>|#]|\d+[.)]\s|```)")
 
 
+#: Línea de valla: 3 o más ` o ~, con su etiqueta de lenguaje opcional.
+_VALLA = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*([^`]*?)[ \t]*$")
+_ENCABEZADO = re.compile(r"^ {0,3}#{1,6}\s")
+
+
+def strip_wrapping_fence(texto: str) -> str:
+    """Quita la valla ```markdown que envuelve el documento y lo escrito tras cerrarla (#733).
+
+    Solo actúa si la valla es la primera línea (`markdown`/`md`, o sin etiqueta) y lo de dentro
+    empieza como un artículo: un bloque de código del propio texto no se toca. Ante la duda
+    devuelve el texto tal cual:
+
+    * tras la valla de cierre hay encabezados `#`: no envolvía el documento;
+    * no se puede distinguir el cierre de la apertura de un bloque de código interior.
+
+    Sin cierre (salida cortada) solo se quita la apertura.
+    """
+    lineas = (texto or "").strip().split("\n")
+    apertura = _VALLA.match(lineas[0].rstrip("\r"))
+    if not apertura:
+        return texto
+    marca, etiqueta = apertura.group(1), apertura.group(2).lower()
+    cuerpo = [l.rstrip("\r") for l in lineas[1:]]
+    primera = next((l.strip() for l in cuerpo if l.strip()), "")
+    if etiqueta in ("markdown", "md"):
+        if not primera.startswith(("#", "**")):
+            return texto
+    elif etiqueta or not (primera.startswith("# ") and any(l.startswith("## ") for l in cuerpo)):
+        return texto
+
+    # Vallas sin etiqueta que podrían cerrar la envolvente, saltando los bloques con lenguaje.
+    candidatas: List[int] = []
+    interior = ""
+    for i, linea in enumerate(cuerpo):
+        m = _VALLA.match(linea)
+        if not m:
+            continue
+        valla, lenguaje = m.group(1), m.group(2)
+        if interior:
+            if not lenguaje and valla.startswith(interior):
+                interior = ""
+        elif lenguaje or valla[0] != marca[0]:
+            interior = valla
+        elif len(valla) >= len(marca):
+            candidatas.append(i)
+
+    # Los bloques sin etiqueta del artículo van por pares: si no sobra ninguna, no hubo cierre.
+    if len(candidatas) % 2 == 0:
+        return "\n".join(cuerpo).strip()
+    cierre = candidatas[-1]
+    resto = cuerpo[cierre + 1:]
+    # Un cierre va seguido de línea en blanco o del final; si no, puede ser la apertura de un
+    # bloque de código cortado y lo que sigue es del artículo.
+    if (resto and resto[0].strip()) or any(_ENCABEZADO.match(l) for l in resto):
+        return texto
+    return "\n".join(cuerpo[:cierre]).strip()
+
+
 def _titulos(texto: str) -> List[str]:
     """Líneas que funcionan como encabezado: `# …`, o una línea corta en negrita o sola."""
     encontrados = []
