@@ -407,7 +407,22 @@ function LiveTraceabilityPage() {
         article_outline: articleOutline,
       };
       const request = isResume ? agentsApi.resume(articleId, payload) : agentsApi.run(articleId, payload);
-      request.catch(() => toast.error(tr(isResume ? 'traceability.resumeError' : 'traceability.startError')));
+      request.then((res) => {
+        // Avisos que no bloquean (#732), p. ej. el modelo del juez de citas sin descargar.
+        (res?.warnings || []).forEach((w) => { addLog(w, 'warn', null); toast(w, { duration: 10000 }); });
+      }).catch((err) => {
+        // Modelos sin descargar (#732): no se lanzó nada; se dice cuáles faltan.
+        if (err?.response?.data?.detail?.code === 'missing_models') {
+          const { message } = err.response.data.detail;
+          evtSourceRef.current?.close();
+          setDone(true);
+          setPipelineFailed(true);
+          addLog(message, 'error', null);
+          toast.error(message, { duration: 15000 });
+          return;
+        }
+        toast.error(tr(isResume ? 'traceability.resumeError' : 'traceability.startError'));
+      });
     }
   }, [runCount]); // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -57,7 +57,7 @@ from app.platform.project_access import (
 )
 from app.platform.project_context import ProjectContext, bucket_of
 from app.platform.projects.profiles import agents_dir as project_agents_dir
-from app.platform import explainability
+from app.platform import explainability, model_preflight
 from app.platform import library, library_discovery, library_fulltext, library_import, library_upload
 from app.core.rate_limit import literature_search_limiter
 from app.platform.capabilities.literature.models import LiteratureQueryError, UnknownSourceError
@@ -953,6 +953,33 @@ async def delete_rag_document(
     return {"status": "deleted", "doc_id": doc_id}
 
 
+async def _comprobar_modelos(session, project, secuencia, agent_settings, modelos_plan=None):
+    """Modelos Ollama de la ejecución que se va a lanzar (#732), sin tocar `agent_settings`.
+
+    Repite la precedencia del lanzamiento: plan > lo que manda el cliente > perfil en BD.
+    """
+    from app.platform.planner import launch as plan_launch
+
+    ajustes = {k: dict(v) for k, v in (agent_settings or {}).items()}
+    plan_launch.apply_plan_models(ajustes, modelos_plan or {})
+    res = await session.execute(select(AgentProfileModel).where(
+        AgentProfileModel.slug.in_(list(secuencia)),
+        AgentProfileModel.project_id == project.project_id,
+    ))
+    for perfil in res.scalars().all():
+        if perfil.model:
+            ajustes.setdefault(perfil.slug, {}).setdefault("model", perfil.model)
+
+    paquete = alejandria.package(await slug_for_project(session, project.project_id))
+    gate = paquete.gate
+    juez = bool(
+        "publicador" in secuencia and gate is not None and gate.citation_judge
+        and gate.citation_support_min_overlap is not None
+    )
+    return await model_preflight.check_models(
+        secuencia, ajustes, agents=paquete.agents, judge=juez)
+
+
 async def _resolver_plan_a_lanzar(session, article, project, req, token_data, resume, x_project_id):
     """Plan aprobado a ejecutar y avisos del lanzamiento (SPEC-043 / T31.5, AC7).
 
@@ -993,11 +1020,20 @@ async def _resolver_plan_a_lanzar(session, article, project, req, token_data, re
             raise HTTPException(status_code=409, detail={
                 "message": "El plan aprobado ya no se puede lanzar",
                 "plan_id": str(fila.id), "reasons": motivos})
+    previo = await _comprobar_modelos(session, project, secuencia, req.agent_settings, modelos)
+    if previo.missing:
+        motivos = [{"rule": "missing_models", "message": previo.message}]
+        await plan_launch.record_launch(
+            session, fila, by=usuario_id, outcome="denied", resume=resume, sequence=secuencia,
+            models=modelos, ignored=ignorada, reasons=motivos)
+        raise HTTPException(status_code=409, detail={
+            "message": "El plan aprobado no se puede lanzar",
+            "plan_id": str(fila.id), "reasons": motivos})
     await plan_launch.record_launch(
         session, fila, by=usuario_id, outcome="launched", resume=resume, sequence=secuencia,
         models=modelos, ignored=ignorada)
     req.flow_sequence = secuencia
-    return fila, ([nota] if nota else [])
+    return fila, ([nota] if nota else []), previo.warnings
 
 
 @router.post("/{article_id}/run")
@@ -1044,20 +1080,12 @@ async def run_agent_pipeline(
 
     plan_row = None
     launch_notes: list[str] = []
+    model_warnings: list[str] = []
     if req.plan_id is not None:
-        plan_row, launch_notes = await _resolver_plan_a_lanzar(
+        plan_row, launch_notes, model_warnings = await _resolver_plan_a_lanzar(
             session, article, project, req, token_data, resume, x_project_id)
     elif not req.flow_sequence:
         raise HTTPException(status_code=422, detail="Indica flow_sequence o un plan_id")
-
-    # Reejecutar saca el artículo de «requiere revisión humana» (SPEC-032/AC7): es la
-    # decisión de la persona. Los comentarios del revisor se conservan visibles y el
-    # contador de vueltas arranca de cero porque el estado inicial lo reinicia. Una
-    # reanudación (`resume`) continúa desde el checkpoint y **no** lo reinicia.
-    if not resume and article.status == ArticleStatus.REQUIRES_HUMAN_REVIEW:
-        article.status = ArticleStatus.DRAFT
-        session.add(article)
-        await session.commit()
 
     # Una reanudación continúa una ejecución que ya pasó la validación al empezar. Con plan,
     # `_resolver_plan_a_lanzar` ya validó la secuencia contra el catálogo (y el RAG).
@@ -1078,6 +1106,30 @@ async def run_agent_pipeline(
                     "issues": [issue.as_dict() for issue in errors],
                 },
             )
+
+    # Antes de lanzar nada (#732): un modelo sin descargar fallaba a mitad del pipeline.
+    # Con plan ya se comprobó en `_resolver_plan_a_lanzar`.
+    if plan_row is None:
+        previo = await _comprobar_modelos(session, project, req.flow_sequence, req.agent_settings)
+        if previo.missing:
+            raise HTTPException(status_code=409, detail={
+                "code": "missing_models",
+                "message": previo.message,
+                "missing_models": [
+                    {"model": m, "agents": a} for m, a in previo.missing.items()
+                ],
+                "warnings": previo.warnings,
+            })
+        model_warnings = previo.warnings
+
+    # Reejecutar saca el artículo de «requiere revisión humana» (SPEC-032/AC7): es la
+    # decisión de la persona. Los comentarios del revisor se conservan visibles y el
+    # contador de vueltas arranca de cero porque el estado inicial lo reinicia. Una
+    # reanudación (`resume`) continúa desde el checkpoint y **no** lo reinicia.
+    if not resume and article.status == ArticleStatus.REQUIRES_HUMAN_REVIEW:
+        article.status = ArticleStatus.DRAFT
+        session.add(article)
+        await session.commit()
 
     # Use provided keywords if given; otherwise extract from title as fallback
     title = article.title
@@ -1186,6 +1238,8 @@ async def run_agent_pipeline(
     if plan_row is not None:
         resp["plan_id"] = str(plan_row.id)
         resp["flow_sequence"] = list(req.flow_sequence)
+    if model_warnings:
+        resp["warnings"] = model_warnings
     return resp
 
 

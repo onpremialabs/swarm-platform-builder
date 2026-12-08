@@ -135,15 +135,23 @@ activo; `RAG_VECTOR_SIZE` solo manda para modelos que la plataforma no conoce.
 
 ### 3. Descargar modelos Ollama (si usas Ollama)
 
-Estos son los modelos de Ollama que declaran los perfiles de AlejandrIA
-(`backend/projects/alejandria-magazine/agents/*.agent.md`):
+Estos son los modelos de Ollama que declaran los perfiles de **AlejandrIA Magazine** y
+**Paper científico** (`backend/projects/*/agents/*.agent.md`):
 
 ```bash
 ollama pull nomic-embed-text   # embeddings (obligatorio para RAG)
 ollama pull gemma2:2b          # investigador
 ollama pull llama3.2:3b        # redactor · formateador
-ollama pull llama3.2:1b        # revisor · síntesis del investigador sin fuentes
+ollama pull llama3.2:1b        # revisor
+ollama pull llama3.1:8b        # juez de citas (compuerta de publicación)
 ```
+
+El modelo del agente **gana sobre `OLLAMA_MODEL`**. Antes de ejecutar el pipeline se
+comprueba que los modelos resueltos estén descargados: si falta el de algún agente, no
+se lanza y se dice cuál (no se sustituye por otro). Si solo falta el del juez, el
+pipeline se ejecuta con un aviso y las citas quedan sin verificar
+(`judge_unavailable`). El juez debe usar un modelo distinto del Redactor; se cambia en
+`backend/projects/alejandria-magazine/agents/citation_judge.agent.md`.
 
 > El modelo de cada agente se puede cambiar en **Agentes** o en el nodo del Flow
 > Designer; el del nodo manda sobre el perfil. **Modelos que razonan** (`qwen3.5`,

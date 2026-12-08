@@ -251,7 +251,20 @@ export default function ExecutionPage() {
       const request = isResume
         ? agentsApi.resume(articleId, payload)
         : agentsApi.run(articleId, payload);
-      request.catch((err) => {
+      request.then((res) => {
+        // Avisos que no bloquean (#732), p. ej. el modelo del juez de citas sin descargar.
+        (res?.warnings || []).forEach((w) => { addLog(w, 'warn'); toast(w, { duration: 10000 }); });
+      }).catch((err) => {
+        // Modelos sin descargar (#732): no se lanzó nada; se dice cuáles faltan.
+        if (err?.response?.data?.detail?.code === 'missing_models') {
+          const { message } = err.response.data.detail;
+          evtSourceRef.current?.close();
+          setDone(true);
+          setPipelineFailed(true);
+          addLog(message, 'error');
+          toast.error(message, { duration: 15000 });
+          return;
+        }
         // 409 con motivos: el plan aprobado ya no se puede lanzar; la pantalla del plan los explica.
         const detail = err?.response?.data?.detail;
         if (planId && err?.response?.status === 409 && Array.isArray(detail?.reasons)) {
