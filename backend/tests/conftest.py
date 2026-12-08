@@ -77,6 +77,21 @@ def pytest_sessionfinish(session, exitstatus):
 
 
 @pytest.fixture(autouse=True)
+def _sin_consulta_a_ollama(monkeypatch):
+    """La comprobación previa de modelos (#732) no pregunta a un Ollama real.
+
+    Sin esto, lanzar el pipeline en un test dependería de qué haya descargado la
+    máquina. Quien prueba la comprobación sustituye este doble por su inventario.
+    """
+    from app.platform import model_preflight
+
+    async def _sin_respuesta():
+        return None
+
+    monkeypatch.setattr(model_preflight, "installed_ollama_models", _sin_respuesta)
+
+
+@pytest.fixture(autouse=True)
 def _reset_auth_throttling():
     """Keep auth rate-limit / lockout state isolated between tests.
 
