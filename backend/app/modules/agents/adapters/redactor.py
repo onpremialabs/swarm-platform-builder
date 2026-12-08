@@ -420,7 +420,11 @@ async def run_redactor(state: Dict[str, Any]) -> Dict[str, Any]:
         ):
             emit_token(token)
             trozos.append(token)
-        resultado = "".join(trozos)
+        crudo = "".join(trozos)
+        # #733: antes de juzgar el truncado y de que nadie más lea el texto.
+        resultado = draft_integrity.strip_wrapping_fence(crudo)
+        if resultado != crudo:
+            log("🧹 Se quitó la valla Markdown que envolvía el borrador y lo escrito fuera de ella.")
         diagnostico = draft_integrity.detect_truncation(
             resultado, last_stop_reason(), sections=secciones,
         ) if resultado else None
