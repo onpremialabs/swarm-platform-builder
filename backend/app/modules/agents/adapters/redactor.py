@@ -7,6 +7,7 @@ from app.platform.capabilities.binding import provider
 from app.platform.project_context import collection_for_state
 from app.platform.capabilities.rag import semantic_search_results, LIBRARY_AGENT
 from app.platform import citations as citas
+from app.platform.citation_attribution import check_source_attribution
 from app.platform.capabilities import subqueries as citas_cobertura
 from app.platform import draft_integrity, explainability, prompt_trim, review_budget
 from app.platform.llm import (
@@ -561,6 +562,12 @@ async def run_redactor(state: Dict[str, Any]) -> Dict[str, Any]:
                 comprobacion["no_citations"] = True
                 log("⚠️ Sin citas [F#] válidas tras reintentar: se registra `no_citations` en la traza y se "
                     "avisa al Revisor y al autor. El paso no falla.", "warning")
+        # #740: «Fuente: autor, año» es texto del modelo; se contrasta con la fuente del marcador.
+        discrepancias = check_source_attribution(draft_text, citation_map, state.get("sources") or [])
+        comprobacion["attribution_mismatches"] = discrepancias
+        for d in discrepancias:
+            log(f"⚠️ «{d['line']}» no coincide con la fuente de [{d['cite_id']}] "
+                f"({d['source_authors'] or '?'}, {d['source_year'] or '?'}): {', '.join(d['reasons'])}.", "warning")
         if leidas["unresolved"]:
             log(f"⚠️ Marcadores de cita sin fragmento: {', '.join(leidas['unresolved'])}", "warning")
         log(f"🔗 {leidas['valid_citations']} cita(s) vinculada(s) a fragmentos.")
