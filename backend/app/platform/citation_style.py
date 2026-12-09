@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.platform.citations import CITE_ID_RE, MARKER_RE
+from app.platform.manuscript import collapse_repeated_markers
 
 # Valores que una fuente trae como «no hay dato» y no deben tratarse como un autor o un año.
 EMPTY_VALUES = {"", "n/a", "none", "null", "na"}
@@ -217,6 +218,6 @@ def convert_citation_markers(
             return f"{label} [{', '.join(bad_ids)}]"
         return label
 
-    text, dropped = _drop_markers_on_attributed_lines(text or "")
+    text, dropped = _drop_markers_on_attributed_lines(collapse_repeated_markers(text or ""))
     out = MARKER_RE.sub(_replace, text)
     return Conversion(out, converted + dropped, list(dict.fromkeys(unresolved)))
