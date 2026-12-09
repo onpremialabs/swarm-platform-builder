@@ -192,6 +192,30 @@ def summarize_log(text: str) -> str:
     return "; ".join(lines) if lines else "el motor TeX termino con error sin mensaje reconocible"
 
 
+_BIBTEX_NOISE = re.compile(
+    r"^(?:This is BibTeX|Capacity:|The top-level auxiliary|The style file|Database file|Reallocating|"
+    r"Warning--|while executing|\(There (?:was|were)|You've used)", re.I)
+
+
+def summarize_bibtex_log(text: str) -> str:
+    """Motivo del fallo de bibtex a partir del `.blg`. bibtex no usa `!`: sus errores son lineas
+    sueltas («Too many commas in name 1 of ... for entry ref2», «I was expecting a `,' ...»), asi que
+    se descarta el ruido conocido (cabecera, avisos, estadisticas) y se conserva el resto (#759)."""
+    lines = []
+    for raw in (text or "").splitlines():
+        if raw.startswith("You've used"):
+            break                                            # desde aqui solo hay estadisticas
+        line = raw.strip()
+        if not line or _BIBTEX_NOISE.match(line):
+            continue
+        clean = _PATH_LIKE.sub("<ruta>", line)[:SUMMARY_LINE_MAX]
+        if clean not in lines:
+            lines.append(clean)
+        if len(lines) >= SUMMARY_MAX_LINES:
+            break
+    return "; ".join(lines) if lines else summarize_log(text)
+
+
 def _read(path: Path) -> str:
     try:
         return path.read_bytes()[:256 * 1024].decode("utf-8", "replace")
@@ -234,7 +258,8 @@ def _compile_in(workdir: Path, export, timeout: float) -> bytes:
         if code != 0:
             name = step[0]
             log = _read(workdir / f"{JOBNAME}.log") if name == ENGINE else _read(workdir / f"{JOBNAME}.blg")
-            raise PdfCompileError(f"Fallo de {name}: {summarize_log(log)}")
+            motivo = summarize_log(log) if name == ENGINE else summarize_bibtex_log(log)
+            raise PdfCompileError(f"Fallo de {name}: {motivo}")
     pdf = workdir / f"{JOBNAME}.pdf"
     if not pdf.is_file():
         raise PdfCompileError("El motor termino sin producir un PDF")

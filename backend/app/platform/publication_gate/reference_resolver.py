@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, Iterable, Optional
 from urllib.parse import quote
 
+from app.platform.authors import join_authors
 from app.platform.metrics import observe_gate_external_error, observe_gate_reference
 from app.platform.publication_gate.references import is_author_supplied, is_citable
 from app.platform.publication_gate.types import CriterionResult, CriterionStatus
@@ -558,7 +559,7 @@ def _enrich(src: dict, rec: Canonical) -> dict:
     if not str(out.get("journal", "")).strip() and rec.journal:
         out["journal"] = rec.journal
     if not str(out.get("authors", "")).strip() and rec.authors:
-        out["authors"] = ", ".join(rec.authors)
+        out["authors"] = join_authors(rec.authors)
     return out
 
 

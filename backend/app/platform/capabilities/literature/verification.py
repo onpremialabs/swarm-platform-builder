@@ -45,6 +45,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set,
 from app.platform.capabilities.literature.models import (
     ARXIV, LiteratureResult, Candidate, normalize_doi,
 )
+from app.platform.authors import join_authors, split_authors
 from app.platform.egress import QUIEN_LITERATURA
 from app.platform.publication_gate import CriterionStatus
 from app.platform.publication_gate.dates import _tramo
@@ -286,7 +287,7 @@ def _as_reference(c: Candidate, doi: Optional[str]) -> Dict[str, str]:
     if anio is None and c.publication_date and _ISO.match(c.publication_date):
         anio = int(c.publication_date[:4])
     return {
-        "doi": doi or "", "title": c.title, "authors": ", ".join(c.authors),
+        "doi": doi or "", "title": c.title, "authors": join_authors(c.authors),
         "year": str(anio) if anio is not None else "", "journal": "",
     }
 
@@ -322,7 +323,7 @@ def _enrich(c: Candidate, fuente: Dict[str, Any]) -> Candidate:
     if not c.journal and fuente.get("journal"):
         cambios["journal"] = str(fuente["journal"])
     if not c.authors and fuente.get("authors"):
-        cambios["authors"] = tuple(a.strip() for a in str(fuente["authors"]).split(",") if a.strip())
+        cambios["authors"] = tuple(split_authors(fuente["authors"]))
     return replace(c, **cambios)
 
 
