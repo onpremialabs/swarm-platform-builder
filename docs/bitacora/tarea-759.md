@@ -3,7 +3,7 @@
 ## 2026-12-09 15:50 — Completada ✅
 
 - **Rama:** `fix/759-autores-bib` (desde `origin/develop`)
-- **PR:** pendiente de número (se anota en la descripción de la PR)
+- **PR:** #762 → `develop`
 - **Spec/ADR:** — (SPEC-044 / T32.4 para el exportador LaTeX)
 - **Dependencias:** ninguna
 
