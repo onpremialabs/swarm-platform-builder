@@ -9,6 +9,7 @@ from app.platform.capabilities import subqueries as subq
 from app.platform.capabilities.binding import provider
 from app.platform.capabilities.literature import evidence
 from app.modules.agents.adapters.doc_metadata import labeled_metadata
+from app.platform.authors import join_authors
 from app.platform.project_context import collection_for_state
 from app.platform.capabilities.rag import (
     semantic_search_results, get_rag_backend, resolve_score_threshold, LIBRARY_AGENT,
@@ -132,8 +133,8 @@ def _supera_umbral(item: Dict[str, Any], umbral: float, seleccion_explicita: boo
 
 
 def _autores(doc: Any) -> str:
-    nombres = [str(a).strip() for a in (doc.authors or []) if str(a).strip()]
-    return ", ".join(nombres)
+    # Contrato de autores (#759): separados por «;», no por «,» (que ya usa «Apellido, Nombre»).
+    return join_authors(doc.authors or [])
 
 
 def _mensaje_abstencion(*, verificadas: int, minimo: int, solo_contexto: List[str],
