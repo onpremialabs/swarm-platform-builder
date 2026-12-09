@@ -45,7 +45,10 @@ UPLOAD_RESOLVER = ResolverConfig(retries=1, timeout_s=8.0, max_total_s=30.0)
 
 def split_authors(authors: Any) -> list[str]:
     """Autores como lista; acepta la cadena que extrae `extract_doc_metadata` o una lista."""
-    if isinstance(authors, str):
+    if isinstance(authors, str) and ";" in authors:
+        # «;» separa autores y cada uno conserva su «Apellido, Nombre» (#760; contrato de #759).
+        partes = authors.split(";")
+    elif isinstance(authors, str):
         partes = re.split(r"\s*(?:;|,|\band\b|\by\b)\s*", authors)
     else:
         partes = [str(a) for a in (authors or [])]
