@@ -39,6 +39,33 @@ _CITATION_MARKS = (
 )
 
 
+# Un marcador `[F#]` (o grupo `[F1, F3]`) del Redactor. Mismo patrón que la primera marca de arriba.
+_F_MARKER = r"\[\s*F\d+(?:\s*[,;]\s*F\d+)*\s*\]"
+# «[F2] y [F2]», «[F2], [F2]», «[F2] [F2]»: el mismo marcador dos veces seguidas (#766).
+_REPEATED_MARKER = re.compile(
+    rf"({_F_MARKER})(?:[ \t]*(?:,|;|&|\by\b|\band\b|\be\b)[ \t]*|[ \t]+)\1"
+)
+# «**[F1] Título [F1]**»: la misma cita antes y después del título en una línea (lista de estudios).
+_DOUBLE_CITED_TITLE = re.compile(
+    rf"(?m)^([ \t]*(?:[-*+]|\d+[.)])?[ \t]*[*_]{{0,3}}[ \t]*)({_F_MARKER})([ \t]+[^\n\[\]]*?)[ \t]*\2"
+    rf"(?=[ \t]*[*_]{{0,3}}[ \t]*[.;:,]?[ \t]*$)"
+)
+
+
+def collapse_repeated_markers(text: str) -> str:
+    """Colapsa marcadores `[F#]` idénticos contiguos y la doble cita de un título (#766).
+
+    Solo toca marcadores iguales entre sí; el resto del texto queda como está. Los normaliza
+    también `is_lossless`, así que quitar el duplicado (y su «y») no cuenta como pérdida.
+    """
+    out = text or ""
+    prev = None
+    while prev != out:
+        prev = out
+        out = _REPEATED_MARKER.sub(lambda m: m.group(1), out)
+    return _DOUBLE_CITED_TITLE.sub(lambda m: m.group(1) + m.group(2) + m.group(3), out)
+
+
 def strip_citation_marks(text: str) -> str:
     """Retira las marcas de cita (`[F1]`, `[1]`, `(1,3)`, superíndices, `(Autor, 2020)`)."""
     out = text or ""
@@ -48,7 +75,7 @@ def strip_citation_marks(text: str) -> str:
 
 
 def _normalize(block: str) -> str:
-    block = strip_citation_marks(block)
+    block = strip_citation_marks(collapse_repeated_markers(block))
     block = re.sub(r"\s+", " ", block).strip()
     return re.sub(r"\s+([.,;:!?])", r"\1", block)
 
