@@ -69,6 +69,13 @@ aquí como tal, con sus costes, y no como un ajuste de implementación.
    de aprobación guarda `self_approved=true` y el informe de compuerta lo dice («sin revisión
    independiente»). El interruptor global `PUBLICATION_ALLOW_SELF_APPROVAL` (solo con `DEBUG`) se
    mantiene para desarrollo y no cambia.
+   **Excepción por rol (#757):** `approval.admin_self_approval: true` (booleano, por defecto
+   `false`, validado igual) levanta ese mismo 403 **solo si quien aprueba tiene el rol `admin`**
+   (flujo de una sola persona). Redactor y revisor asignado que son autores siguen recibiendo
+   `owner_cannot_approve` aunque esté activa, a diferencia de `allow_self_approval`, que no distingue
+   rol. Es opt-in por proyecto (activa en `paper-cientifico`; `alejandria-magazine` no), deja el mismo
+   rastro (`self_approved=true`, «sin revisión independiente») y no toca la compuerta: un artículo con
+   bloqueantes o con texto cambiado sigue en 409.
 
 ## Alternativas consideradas
 

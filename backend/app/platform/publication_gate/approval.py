@@ -9,7 +9,8 @@ Dos familias de denegación, a propósito en este orden:
 
 * **403 — quién.** Solo el revisor asignado o un administrador, y nunca el
   propietario del artículo (quien lanzó el pipeline): nadie se aprueba a sí mismo.
-  La excepción es un entorno de un solo usuario, y solo con `DEBUG` encendido.
+  Excepciones: un entorno de un solo usuario con `DEBUG` encendido, o un proyecto que
+  declara `approval.admin_self_approval` (solo para el rol admin, #757).
 * **409 — qué.** El artículo debe tener autor responsable declarado (FW V13) y un
   informe de compuerta vigente, de este texto y sin bloqueantes. Con
   `PUBLICATION_GATE_ENFORCE=false` estas comprobaciones se registran pero no
@@ -53,6 +54,7 @@ def approval_denial(
     report: Any,
     enforce: bool,
     allow_self_approval: bool,
+    admin_self_approval: bool = False,
 ) -> tuple[Optional[Denial], Optional[Denial]]:
     """`(denegación, aviso)`.
 
@@ -64,7 +66,9 @@ def approval_denial(
     if not (is_admin or is_assigned):
         return Denial(403, "not_reviewer",
                       "Solo el administrador o el revisor asignado puede aprobar artículos"), None
-    if article.author_id == user_id and not allow_self_approval:
+    # `admin_self_approval` (#757) levanta el 403 del propietario solo si quien aprueba es admin.
+    self_ok = allow_self_approval or (admin_self_approval and is_admin)
+    if article.author_id == user_id and not self_ok:
         return Denial(403, "owner_cannot_approve",
                       "Quien lanzó el pipeline no puede aprobar su propio artículo"), None
 

@@ -144,7 +144,9 @@ final tras el Formateador**, (3) aprobación humana explícita (FW §3, regla de
   del artículo (quien lanzó el pipeline) o no es el revisor asignado ni un administrador. Solo
   con `DEBUG` activo y `PUBLICATION_ALLOW_SELF_APPROVAL=true` se permite la autoaprobación,
   para entornos de un solo usuario; nunca en producción **salvo que el proyecto declare
-  `approval.allow_self_approval: true` en su plantilla (ADR-0013, AC18)**.
+  `approval.allow_self_approval: true` en su plantilla (ADR-0013, AC18)**. Excepción por rol (#757): con
+  `approval.admin_self_approval: true` el 403 del propietario se levanta **solo para el rol `admin`**; para
+  los demás roles (redactor, revisor asignado) sigue vigente.
 - [ ] **AC9** — *Publicador sin LLM* *Given* una ejecución completa · *When* corre el Publicador ·
   *Then* no llama al LLM (0 tokens) y su traza no registra modelo (`model` nulo), a diferencia
   de hoy. Un agente declara que no usa LLM al no pedir las capacidades `llm`/`llm_stream` en
@@ -223,6 +225,10 @@ final tras el Formateador**, (3) aprobación humana explícita (FW §3, regla de
   (`autor == quien aprueba`), se reinicia cuando el Publicador invalida la aprobación por texto nuevo, va en el
   registro de auditoría `article.approved` y `GET /articles/{id}/gate-report` añade `self_approved` y
   `notice` («sin revisión independiente») mientras la aprobación vigente sea de ese tipo.
+  *Excepción por rol (#757):* `approval.admin_self_approval` (booleano, por defecto `false`, mismo validador) hace que
+  `approval_denial` levante el 403 `owner_cannot_approve` solo si `role == "admin"`; con cualquier otro rol rige
+  igual aunque esté en `true`. Se activa en `paper-cientifico`; `alejandria-magazine` no cambia. Compuerta, 409 y
+  registro `self_approved` sin cambios.
 
 ## 4. Diseño propuesto
 
