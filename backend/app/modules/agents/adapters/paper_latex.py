@@ -460,6 +460,46 @@ _DRAFT_WATERMARK = (
 )
 
 
+_ABSTRACT_HEAD = re.compile(
+    r"^(#{1,6})[ \t]*(?:\d+[.)][ \t]*)?(?:resumen|abstract|resumo)[ \t]*:?[ \t]*$", re.IGNORECASE)
+_ANY_HEAD = re.compile(r"^(#{1,6})[ \t]+\S")
+
+
+def _norm_title(text: str) -> str:
+    return re.sub(r"\W+", " ", (text or "").lower()).strip()
+
+
+def split_front_matter(body: str, title: str) -> Tuple[str, str]:
+    """Quita del cuerpo lo que el .tex ya pone en los comandos title y abstract (T742).
+
+    El texto formateado abre con ``# <titulo>`` y una seccion ``## Resumen``; como seccion el
+    titulo salia dos veces y el resumen no era un entorno ``abstract``. Devuelve
+    ``(cuerpo_sin_eso, resumen_extraido)``. Solo se quita un H1 inicial que coincida con el titulo y
+    la primera seccion llamada Resumen/Abstract/Resumo; el resto del texto no se toca.
+    """
+    lines = (body or "").replace("\r\n", "\n").split("\n")
+    first = next((i for i, ln in enumerate(lines) if ln.strip()), None)
+    if first is not None and _norm_title(title):
+        m = re.match(r"^#[ \t]+(.*?)[ \t]*#*[ \t]*$", lines[first].strip())
+        if m and _norm_title(_MANUAL_NUMBER_RE.sub("", m.group(1))) == _norm_title(title):
+            del lines[first]
+    abstract = ""
+    for i, ln in enumerate(lines):
+        m = _ABSTRACT_HEAD.match(ln.strip())
+        if not m:
+            continue
+        level, end = len(m.group(1)), len(lines)
+        for j in range(i + 1, len(lines)):
+            h = _ANY_HEAD.match(lines[j].strip())
+            if h and len(h.group(1)) <= level:
+                end = j
+                break
+        abstract = "\n".join(lines[i + 1:end]).strip()
+        del lines[i:end]
+        break
+    return "\n".join(lines).strip(), abstract
+
+
 @dataclass
 class LatexExport:
     tex: str
@@ -558,6 +598,7 @@ def build_latex_export(
         before, after = split_references_section(body_markdown or "")
     else:
         before, after = (body_markdown or ""), ""
+    before, body_abstract = split_front_matter(before, title)
     body = markdown_to_latex(before, _ctx=ctx)
     tail = markdown_to_latex(after, _ctx=ctx) if after else ""
 
@@ -589,6 +630,8 @@ def build_latex_export(
     doc: List[str] = ["\\begin{document}", "\\maketitle"]
     if (abstract or "").strip():
         doc.append(f"\\begin{{abstract}}\n{_inline(abstract.strip(), ctx)}\n\\end{{abstract}}")
+    elif body_abstract:
+        doc.append(f"\\begin{{abstract}}\n{markdown_to_latex(body_abstract, _ctx=ctx)}\n\\end{{abstract}}")
     doc.append("\\tableofcontents\n\\newpage")
     for chunk in (body, biblio, tail):
         if chunk.strip():

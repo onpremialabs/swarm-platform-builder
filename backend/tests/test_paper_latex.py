@@ -282,3 +282,37 @@ def test_module_has_no_network_or_llm_imports():
     src = open(paper_latex.__file__, encoding="utf-8").read()
     assert not re.search(r"^\s*(import|from)\s+(httpx|requests|urllib|socket|subprocess)", src, re.M)
     assert "call_llm" not in src
+
+
+# ---- T742: el .tex es un paper (titulo, resumen, bibliografia) ---------------
+FORMATTED = (
+    "# Un titulo de prueba\n\n## Resumen\n\nResumen del trabajo con 100% de cobertura.\n\n"
+    "## 1. Introduccion\n\nTexto [1].\n\n## Referencias\n\n[1] x\n"
+)
+
+
+def test_t742_title_is_title_not_section_and_resumen_becomes_abstract():
+    ex = build_latex_export(title="Un titulo de prueba", authors=[{"name": "Ana Autora"}], abstract="",
+                            body_markdown=FORMATTED, scientific_format="ieee", sources=[_src(1)])
+    assert r"\title{Un titulo de prueba}" in ex.tex
+    assert r"\section{Un titulo de prueba}" not in ex.tex
+    assert r"\section{Resumen}" not in ex.tex
+    assert ("\\begin{abstract}\nResumen del trabajo con 100\\% de cobertura.\n\\end{abstract}") in ex.tex
+    assert r"\author{Ana Autora}" in ex.tex
+    assert r"\section{Introduccion}" in ex.tex
+    assert r"\bibliography{references}" in ex.tex and "@article{ref1" in ex.bib
+
+
+def test_t742_explicit_abstract_wins_and_body_resumen_is_not_duplicated():
+    ex = build_latex_export(title="Un titulo de prueba", authors=[], abstract="Resumen propio.",
+                            body_markdown=FORMATTED, scientific_format="ieee", sources=[_src(1)])
+    assert ex.tex.count(r"\begin{abstract}") == 1
+    assert "Resumen propio." in ex.tex and "Resumen del trabajo" not in ex.tex
+
+
+def test_t742_only_matching_h1_and_abstract_section_are_removed():
+    body = "# Otro encabezado\n\n## Resumen ejecutivo\n\nTexto.\n"
+    ex = build_latex_export(title="Un titulo", authors=[], abstract="", body_markdown=body,
+                            scientific_format="apa")
+    assert r"\section{Otro encabezado}" in ex.tex and r"\section{Resumen ejecutivo}" in ex.tex
+    assert r"\begin{abstract}" not in ex.tex

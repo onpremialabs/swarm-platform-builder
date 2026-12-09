@@ -168,3 +168,22 @@ async def test_figures_are_flagged_as_not_delivered(monkeypatch):
     assert (await get_article_exports("a1", ADMIN, s))["figures"] == 1
     bib = await get_article_paper_bib("a1", ADMIN, s)
     assert "x-latex-figures-omitted" not in bib.headers
+
+
+@pytest.mark.asyncio
+async def test_t742_author_falls_back_to_the_article_creator_not_empty():
+    """Sin autores registrados, el autor del .tex lleva a quien creo el articulo (hecho del registro)."""
+    art = _Article()
+    art.authors = []
+
+    class _User:
+        full_name = "Persona Creadora"
+
+    class _S(_Session):
+        async def get(self, _model, ident):
+            assert ident == "owner"
+            return _User()
+
+    tex = await get_article_paper_tex("a1", ADMIN, _S(art))
+    assert rb"\author{Persona Creadora}" in tex.body
+    assert rb"\author{}" not in tex.body
