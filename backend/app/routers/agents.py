@@ -370,7 +370,7 @@ async def upload_to_rag_library(
     ficha = await library_upload.register_uploaded_document(
         session, project.project_id, doc_id=doc_id, filename=file.filename,
         title=metadata.get("title", ""), authors=metadata.get("authors", ""),
-        added_by=UUID(token_data["user_id"]),
+        year=metadata.get("year"), added_by=UUID(token_data["user_id"]),
     )
 
     return {

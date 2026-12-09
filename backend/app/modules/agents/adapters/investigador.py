@@ -8,6 +8,7 @@ from app.platform import library
 from app.platform.capabilities import subqueries as subq
 from app.platform.capabilities.binding import provider
 from app.platform.capabilities.literature import evidence
+from app.modules.agents.adapters.doc_metadata import labeled_metadata
 from app.platform.project_context import collection_for_state
 from app.platform.capabilities.rag import (
     semantic_search_results, get_rag_backend, resolve_score_threshold, LIBRARY_AGENT,
@@ -482,12 +483,22 @@ async def run_investigador(state: Dict[str, Any]) -> Dict[str, Any]:
     for doc_id, fila in citables.items():
         grupo = por_doc[doc_id]
         declarado = getattr(fila, "author_provided_at", None)
+        autores = _autores(fila)
+        anio = str(fila.year or "").strip()
+        if not autores or not anio:
+            # Ficha sin autores/año estructurados: se leen, de forma determinista, de los
+            # campos rotulados del propio documento («Autor: …», «Año: …») (T739).
+            rotulado = labeled_metadata(" ".join(
+                str(i.get("text", "")) for i in (sustantivos.get(doc_id) or grupo["items"])
+            ))
+            autores = autores or rotulado["authors"]
+            anio = anio or rotulado["year"]
         sources.append({
             "doc_id": doc_id,
             "title": fila.title,
-            "authors": _autores(fila),
+            "authors": autores,
             "journal": (fila.journal or "").strip(),
-            "year": str(fila.year or "").strip(),
+            "year": anio,
             "doi": fila.doi,
             "url": (fila.url or "").strip(),
             "filename": grupo["filename"],

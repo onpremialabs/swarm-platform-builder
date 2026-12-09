@@ -52,6 +52,14 @@ def split_authors(authors: Any) -> list[str]:
     return [p.strip() for p in partes if p and p.strip()]
 
 
+def _year_from(year: Any) -> int | None:
+    try:
+        n = int(str(year).strip())
+    except (TypeError, ValueError):
+        return None
+    return n if 1000 <= n <= 2999 else None
+
+
 def _title_from(filename: str, title: str) -> str:
     return (title or "").strip() or Path(filename or "documento").stem or "documento"
 
@@ -64,6 +72,7 @@ async def register_uploaded_document(
     filename: str,
     title: str = "",
     authors: Any = "",
+    year: Any = None,
     added_by: UUID | None = None,
     resolver: ResolverConfig | None = None,
     fetch: Any = None,
@@ -78,7 +87,7 @@ async def register_uploaded_document(
     doc = await library.add_document(
         session, project_id, added_by=added_by,
         doc_id=doc_id, title=_title_from(filename, title), authors=lista,
-        source_db=SourceDB.MANUAL.value, text_status=TextStatus.FULL_TEXT.value,
+        year=_year_from(year), source_db=SourceDB.MANUAL.value, text_status=TextStatus.FULL_TEXT.value,
         curation_status=CurationStatus.ACCEPTED.value,
     )
     if not (title or "").strip() or not lista:

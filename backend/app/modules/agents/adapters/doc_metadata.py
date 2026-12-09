@@ -74,6 +74,32 @@ def _looks_like_title(line: str) -> bool:
     return alpha >= len(line) * 0.6
 
 
+# Campos rotulados en el cuerpo («Autor: Soto. Anio: 2024»): extracción determinista, sin LLM.
+_LABELED_AUTHORS = re.compile(
+    r"(?:autor(?:es|a|as)?|authors?)\s*:\s*(?P<v>[^\n]+?)(?=\s*(?:[.;]\s*)?(?:"
+    r"a(?:ñ|n|ni)o|year|fecha|date|t[ií]tulo|title|revista|journal|doi)\s*:|\n|$)",
+    re.IGNORECASE,
+)
+_LABELED_YEAR = re.compile(
+    r"(?:a(?:ñ|n|ni)o(?:\s+de\s+publicaci[oó]n)?|year|publication\s+year)\s*:\s*"
+    r"(?P<v>(?:19|20)\d{2})\b",
+    re.IGNORECASE,
+)
+
+
+def labeled_metadata(text: str) -> Dict[str, str]:
+    """Autores y año declarados con rótulo en el texto («Autor: …», «Año: 2024»).
+
+    Es el caso de un documento sin metadatos embebidos cuya primera línea no es una ficha
+    de título/autores. Devuelve cadenas vacías si no hay rótulo. Nunca lanza.
+    """
+    head = (text or "")[:4000]
+    a = _LABELED_AUTHORS.search(head)
+    y = _LABELED_YEAR.search(head)
+    authors = _clean_value(a.group("v")).strip(" .;,") if a else ""
+    return {"authors": authors, "year": y.group("v") if y else ""}
+
+
 def _from_text(text: str) -> Dict[str, str]:
     """Infer title/authors from the first lines of the document body.
 
@@ -107,7 +133,7 @@ def _from_text(text: str) -> Dict[str, str]:
 
 
 def extract_doc_metadata(filename: str, raw_bytes: bytes, text: str) -> Dict[str, str]:
-    """Return {'title', 'authors'} for a document, best-effort.
+    """Return {'title', 'authors', 'year'} for a document, best-effort.
 
     Priority: embedded PDF metadata (most reliable) → first-page text heuristic
     → empty (caller falls back to the cleaned filename). Runs at ingestion, so
@@ -136,4 +162,7 @@ def extract_doc_metadata(filename: str, raw_bytes: bytes, text: str) -> Dict[str
     if title and len(title.split()) < 2:
         title = ""
 
-    return {"title": _clean_value(title), "authors": _clean_value(authors)}
+    # Campos rotulados en el cuerpo («Autor: …», «Año: …»): completan lo que falte (T739).
+    labeled = labeled_metadata(text)
+    authors = authors or labeled["authors"]
+    return {"title": _clean_value(title), "authors": _clean_value(authors), "year": labeled["year"]}

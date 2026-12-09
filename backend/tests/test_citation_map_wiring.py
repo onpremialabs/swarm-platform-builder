@@ -38,7 +38,7 @@ Texto.
 ## Referencias
 Lista.
 """
-FUENTE = {"title": "Deep learning", "authors": "LeCun, Bengio, Hinton", "year": "2015",
+FUENTE = {"doc_id": "doc-1", "title": "Deep learning", "authors": "LeCun Y, Bengio Y, Hinton G", "year": "2015",
           "journal": "Nature", "doi": "10.1038/nature14539"}
 
 
@@ -187,7 +187,7 @@ async def test_si_el_mapa_no_se_pudo_guardar_queda_not_verified_y_no_se_omite(db
     logs = []
     estado = _estado_del_redactor(art)
     estado["_log"] = lambda m, lvl="info": logs.append((lvl, m))
-    _, res = await _ejecutar(art, formatear=False, estado=estado)
+    _, res = await _ejecutar(art, formatear=True, estado=estado)
     crit = _criterio(await _informe(art.id))
     assert crit["status"] == "not_verified" and crit["evidence"] == [{"problem": "map_unavailable"}]
     assert res["gate_failed"] is False  # aviso
