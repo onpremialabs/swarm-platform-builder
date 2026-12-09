@@ -26,6 +26,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any, Callable, Collection, Dict, List, Optional, Tuple
 
@@ -466,7 +467,9 @@ _ANY_HEAD = re.compile(r"^(#{1,6})[ \t]+\S")
 
 
 def _norm_title(text: str) -> str:
-    return re.sub(r"\W+", " ", (text or "").lower()).strip()
+    # Sin tildes, mayusculas ni puntuacion (T747): "Programacion" y "PROGRAMACIÓN" son el mismo titulo.
+    plain = "".join(c for c in unicodedata.normalize("NFKD", text or "") if not unicodedata.combining(c))
+    return re.sub(r"\W+", " ", plain.casefold()).strip()
 
 
 def split_front_matter(body: str, title: str) -> Tuple[str, str]:

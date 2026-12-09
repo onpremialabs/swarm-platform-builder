@@ -316,3 +316,19 @@ def test_t742_only_matching_h1_and_abstract_section_are_removed():
                             scientific_format="apa")
     assert r"\section{Otro encabezado}" in ex.tex and r"\section{Resumen ejecutivo}" in ex.tex
     assert r"\begin{abstract}" not in ex.tex
+
+
+def test_t747_h1_equals_title_ignoring_accents_case_and_punctuation():
+    from app.modules.agents.adapters.paper_latex import split_front_matter
+    title = "Aprendizaje activo en cursos universitarios de programacion"
+    body = "# Aprendizaje Activo en Cursos Universitarios de Programación.\n\n## Introducción\n\nTexto."
+    rest, _ = split_front_matter(body, title)
+    assert rest.startswith("## Introducción")
+    assert "Aprendizaje" not in rest
+
+
+def test_t747_different_h1_stays_a_section():
+    from app.modules.agents.adapters.paper_latex import split_front_matter
+    body = "# Otro tema distinto\n\nTexto."
+    rest, _ = split_front_matter(body, "Aprendizaje activo")
+    assert rest.startswith("# Otro tema distinto")
