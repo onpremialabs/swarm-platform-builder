@@ -951,6 +951,22 @@ def _official_templates_info(slug: str | None = None) -> list:
             for t in _output_config(slug).templates if not t.selectable]
 
 
+async def _export_authors(session: AsyncSession, article: ArticleModel) -> list:
+    """Autores a imprimir: los registrados en el articulo; si no hay, la persona que lo creo.
+
+    ``article.author_id`` es un hecho del registro (no lo escribe el modelo), asi que no se inventa
+    nada: solo evita un ``\author{}`` vacio en el recorrido de una sola persona (T742)."""
+    from app.models import UserModel
+    from app.platform.manuscript_metadata import system_authors
+
+    registered = system_authors(article.authors)
+    if registered:
+        return registered
+    user = await session.get(UserModel, article.author_id) if article.author_id else None
+    name = ((user.full_name if user else "") or "").strip()
+    return [{"name": name}] if name else []
+
+
 async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed: str = "latex",
                         draft: bool = False, template=None):
     """Build the ``.tex``/``.bib`` pair from the article's final text. No LLM, no network.
@@ -992,7 +1008,7 @@ async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed
     return build_latex_export(
         draft=mode.draft,
         title=article.title or "",
-        authors=system_authors(article.authors),
+        authors=await _export_authors(session, article),
         abstract=article.abstract or "",
         body_markdown=article.body or "",
         scientific_format=fmt,
@@ -1023,7 +1039,8 @@ def _unverified_indexes(report) -> set:
     return bad
 
 
-def _export_version(article: ArticleModel, template=None, slug: str | None = None) -> tuple:
+def _export_version(article: ArticleModel, template=None, slug: str | None = None,
+                    authors: list | None = None) -> tuple:
     """``(hash de version, plantilla)`` del articulo: una sola identidad para el .zip y el .docx.
 
     ``template`` es la ``TemplateEntry`` elegida (``None`` -> la del proyecto). El hash lleva su
@@ -1036,7 +1053,8 @@ def _export_version(article: ArticleModel, template=None, slug: str | None = Non
     fmt = (article.scientific_format.value if article.scientific_format else None) or "apa"
     entry = template if template is not None else _output_config(slug).default
     return version_hash(title=article.title or "", abstract=article.abstract or "",
-                        body=article.body or "", authors=system_authors(article.authors),
+                        body=article.body or "",
+                        authors=authors if authors is not None else system_authors(article.authors),
                         scientific_format=fmt, template=entry.identity), entry.id
 
 
@@ -1171,7 +1189,8 @@ async def get_article_paper_zip(
     article = await _load_viewable_article(session, article_id, token_data)
     entry = _resolve_template(template, "latex", await slug_for_article(session, article))
     export, mode = await _latex_export(session, article, draft=draft, template=entry)
-    version, template_id = _export_version(article, entry, await slug_for_article(session, article))
+    version, template_id = _export_version(article, entry, await slug_for_article(session, article),
+                                           authors=await _export_authors(session, article))
     # La licencia y la procedencia solo se declaran para plantillas del catalogo: el manifiesto de
     # `generic` no cambia (T27.1, AC3).
     extra = {} if entry.builtin else {"template_license": entry.license, "template_source": entry.source}
@@ -1206,9 +1225,11 @@ async def get_article_paper_docx(
 
     article = await _load_viewable_article(session, article_id, token_data)
     export, mode = await _latex_export(session, article, fmt_needed="docx", draft=draft)
-    version, template = _export_version(article, slug=await slug_for_article(session, article))
+    authors = await _export_authors(session, article)
+    version, template = _export_version(article, slug=await slug_for_article(session, article),
+                                        authors=authors)
     fmt = (article.scientific_format.value if article.scientific_format else None) or "apa"
-    data = build_docx(export, title=article.title or "", authors=system_authors(article.authors),
+    data = build_docx(export, title=article.title or "", authors=authors,
                       abstract=article.abstract or "", body_markdown=article.body or "",
                       scientific_format=fmt, date=system_date(article.created_at), version=version,
                       template=template, draft=mode.draft)
