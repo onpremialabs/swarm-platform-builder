@@ -3,7 +3,7 @@
 ## 2026-12-09 16:50 — Completada ✅
 
 - **Rama:** `fix/767-babel-idioma-paper` (desde `origin/develop`)
-- **PR:** pendiente de número al abrirla → `develop`
+- **PR:** #770 → `develop`
 - **Spec/ADR:** SPEC-044 (exportador LaTeX), sin cambios de contrato
 - **Dependencias:** ninguna
 
