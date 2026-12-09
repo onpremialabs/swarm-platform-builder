@@ -547,6 +547,28 @@ class LatexExport:
     all_refs: Dict[int, Dict[str, Any]] = field(default_factory=dict)
 
 
+def _unverified_section(omitted: List[int], refs: Dict[int, Dict[str, Any]], style: str,
+                        has_verified: bool) -> str:
+    """Seccion visible con las referencias que no entraron en el .bib (T754).
+
+    Cada una va marcada «sin verificar»; nunca se imprime como verificada. Texto plano escapado.
+    """
+    es = style in ("apa", "vancouver")
+    heading = ("Referencias sin verificar" if has_verified else "Referencias") if es else (
+        "Unverified references" if has_verified else "References")
+    note = ("Las siguientes fuentes no se pudieron verificar y no figuran en la bibliografía verificada."
+            if es else "The following sources could not be verified and are not part of the verified bibliography.")
+    mark = "sin verificar" if es else "unverified"
+    items = []
+    for n in omitted:
+        src = refs[n]
+        parts = [_val(src, "authors"), _val(src, "year"), _val(src, "title"), _val(src, "journal")]
+        text = ". ".join(escape_latex(x.rstrip(".")) for x in parts if x) or escape_latex("Documento sin título")
+        items.append(rf"\item[{{[{n}]}}] {text}. \textbf{{[{mark}]}}")
+    return (rf"\section*{{{heading}}}" + "\n" + escape_latex(note) + "\n"
+            + r"\begin{description}" + "\n" + "\n".join(items) + "\n" + r"\end{description}")
+
+
 def _author_block(authors: List[Dict[str, Any]]) -> str:
     cells = []
     for a in authors or []:
@@ -660,7 +682,8 @@ def build_latex_export(
     elif body_abstract:
         doc.append(f"\\begin{{abstract}}\n{markdown_to_latex(body_abstract, _ctx=ctx)}\n\\end{{abstract}}")
     doc.append("\\tableofcontents\n\\newpage")
-    for chunk in (body, biblio, tail):
+    unverified_section = _unverified_section(omitted, refs, style, bool(verified)) if omitted else ""
+    for chunk in (body, biblio, unverified_section, tail):
         if chunk.strip():
             doc.append(chunk)
     if omitted:
