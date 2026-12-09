@@ -4,7 +4,10 @@ Una fuente lleva ``authors`` como **una cadena con los autores separados por «;
 (``"Freeman, Scott; Eddy, Sarah L."``). La coma NO sirve de separador: los nombres
 «Apellido, Nombre» ya la usan y BibTeX falla con «Too many commas in name».
 Quien produce la cadena (Investigador, descubrimiento, compuerta) usa ``join_authors``;
-quien la consume (``.bib``, CSL-JSON, estilos de cita) lee el «;».
+Al subir un documento sin «;», una unica coma («Prince, Michael») es UN autor
+«Apellido, Nombre» (#765); la forma antigua «Smith, Lee» (dos apellidos) se escribe
+«Smith; Lee». Con dos o mas comas y sin «;» se mantiene el reparto antiguo por comas.
+Quien la consume (``.bib``, CSL-JSON, estilos de cita) lee el «;».
 """
 from __future__ import annotations
 

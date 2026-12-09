@@ -43,11 +43,23 @@ DUPLICATE_DOI = "duplicate_doi"
 UPLOAD_RESOLVER = ResolverConfig(retries=1, timeout_s=8.0, max_total_s=30.0)
 
 
+def _es_apellido_nombre(texto: str) -> bool:
+    """Exactamente una coma, sin «;» ni conjuncion (and/y): un unico «Apellido, Nombre»."""
+    if texto.count(",") != 1 or re.search(r"\b(?:and|y)\b", texto):
+        return False
+    apellido, nombre = (p.strip() for p in texto.split(","))
+    return bool(apellido and nombre)
+
+
 def split_authors(authors: Any) -> list[str]:
     """Autores como lista; acepta la cadena que extrae `extract_doc_metadata` o una lista."""
     if isinstance(authors, str) and ";" in authors:
         # «;» separa autores y cada uno conserva su «Apellido, Nombre» (#760; contrato de #759).
         partes = authors.split(";")
+    elif isinstance(authors, str) and _es_apellido_nombre(authors):
+        # Una sola coma y nada mas es «Apellido, Nombre» de UN autor (#765). La forma antigua
+        # «Smith, Lee» (dos apellidos) ya no se parte: se escribe «Smith; Lee» o «Smith and Lee».
+        partes = [authors]
     elif isinstance(authors, str):
         partes = re.split(r"\s*(?:;|,|\band\b|\by\b)\s*", authors)
     else:
