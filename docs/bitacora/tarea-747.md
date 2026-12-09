@@ -3,7 +3,7 @@
 ## 2026-12-09 08:55 — Completada ✅
 
 - **Rama:** `fix/747-h1-titulo-tildes` (desde `origin/develop`)
-- **PR:** ver PR de la rama (`Closes #747`)
+- **PR:** #750 (`Closes #747`)
 - **Spec/ADR:** SPEC-044 parte B (exportador LaTeX); sigue a #742
 - **Dependencias:** ninguna
 
