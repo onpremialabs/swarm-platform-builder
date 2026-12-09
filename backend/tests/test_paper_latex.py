@@ -332,3 +332,49 @@ def test_t747_different_h1_stays_a_section():
     body = "# Otro tema distinto\n\nTexto."
     rest, _ = split_front_matter(body, "Aprendizaje activo")
     assert rest.startswith("# Otro tema distinto")
+
+
+# --- #753: listas numeradas con subvinetas ----------------------------------------------------
+LISTA_ANIDADA = (
+    "1. **Retroalimentacion Automatica**\n"
+    "   - **Fuente:** Soto, 2024\n"
+    "   - **Idea:** corregir al instante\n"
+    "2. **Efecto del Aprendizaje Activo**\n"
+    "   - **Fuente:** Perez, 2023\n"
+    "3. **Tercero**\n"
+)
+
+
+def test_t753_lista_numerada_es_un_solo_enumerate_con_sublistas_anidadas():
+    tex = markdown_to_latex(LISTA_ANIDADA)
+    assert tex.count(r"\begin{enumerate}") == 1 and tex.count(r"\end{enumerate}") == 1
+    assert tex.count(r"\begin{itemize}") == 2 and tex.count(r"\end{itemize}") == 2
+    # Los tres \item de primer nivel, y cada itemize dentro de su item (antes del siguiente).
+    assert tex.startswith(r"\begin{enumerate}") and tex.endswith(r"\end{enumerate}")
+    assert tex.index("Soto") < tex.index("Efecto") < tex.index("Perez") < tex.index("Tercero")
+    first = tex.index(r"\begin{itemize}")
+    assert tex.index("Retroalimentacion") < first < tex.index("Efecto")
+
+
+def test_t753_lineas_en_blanco_entre_items_no_parten_la_lista():
+    tex = markdown_to_latex("1. a\n\n2. b\n\n3. c\n")
+    assert tex.count(r"\begin{enumerate}") == 1 and tex.count(r"\item") == 3
+
+
+def test_t753_cambio_de_tipo_al_mismo_nivel_abre_otro_entorno():
+    tex = markdown_to_latex("1. a\n- b\n")
+    assert tex.count(r"\begin{enumerate}") == 1 and tex.count(r"\begin{itemize}") == 1
+
+
+def test_t753_compila_con_tex_si_hay_motor(tmp_path):
+    import shutil
+    import subprocess
+    if not shutil.which("pdflatex"):
+        pytest.skip("sin pdflatex")
+    body = markdown_to_latex(LISTA_ANIDADA)
+    (tmp_path / "t.tex").write_text(
+        "\\documentclass{article}\\begin{document}\n" + body + "\n\\end{document}\n")
+    r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "t.tex"],
+                       cwd=tmp_path, capture_output=True, timeout=120)
+    assert r.returncode == 0, r.stdout[-800:]
+    assert (tmp_path / "t.pdf").exists()
