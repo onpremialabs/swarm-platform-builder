@@ -160,7 +160,8 @@ def test_una_cita_sin_resolver_se_deja_tal_cual_y_se_informa():
 
 def test_una_fuente_fuera_de_la_bibliografia_no_inventa_referencia():
     r = citation_style.convert_citation_markers("Hecho [F1, F2].", MAPA, {"d1": REFS["d1"]}, "ieee")
-    assert r.text == "Hecho [F1, F2]." and r.unresolved == ["F1", "F2"]
+    # #761: el grupo convierte lo resoluble (F1) y deja el marcador solo de lo que no (F2).
+    assert r.text == "Hecho [1] [F2]." and r.unresolved == ["F2"]
 
 
 def test_un_autor_que_es_un_valor_vacio_no_se_cita():

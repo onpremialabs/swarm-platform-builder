@@ -84,8 +84,17 @@ def surnames(authors: str) -> Optional[List[str]]:
         return None
     if ";" in raw:
         names: List[str] = []
-        for part in (p for p in raw.split(";") if p.strip()):
-            got = _surnames_from_commas(re.sub(r"\s+(?:and|&|y)\s+", ", ", part.strip()))
+        for part in (p.strip() for p in raw.split(";") if p.strip()):
+            if "," in part:
+                # «Apellido, Nombre»: con «;» como separador de autores, lo que va antes de la
+                # primera coma es el apellido. Pasarlo por el análisis de comas lo daba por
+                # ambiguo y dejaba sin convertir toda cita de un autor así (#761).
+                surname = part.split(",", 1)[0].strip(". ")
+                if not surname:
+                    return None
+                names.append(surname)
+                continue
+            got = _surnames_from_commas(re.sub(r"\s+(?:and|&|y)\s+", ", ", part))
             if not got:
                 return None
             names.append(got[0])
@@ -182,19 +191,30 @@ def convert_citation_markers(
     def _replace(match: "re.Match") -> str:
         nonlocal converted
         ids = CITE_ID_RE.findall(match.group(1))
+        # Una cita agrupada convierte los ids que se pueden resolver y deja el marcador de los
+        # que no, señalando solo esos (#761): antes un solo id sin resolver dejaba todo el grupo.
         refs: List[Tuple[int, Dict[str, Any]]] = []
+        ok_ids: List[str] = []
+        bad_ids: List[str] = []
         for cid in ids:
             doc_id = (cite_map.get(cid) or {}).get("doc_id")
             ref = refs_by_doc.get(str(doc_id)) if doc_id is not None else None
-            if ref is None:
-                unresolved.extend(ids)
-                return match.group(0)
-            refs.append(ref)
+            if ref is None or _render_group(style, [ref]) is None:
+                bad_ids.append(cid)       # sin documento en la bibliografía, o sin autor/año legible
+            else:
+                refs.append(ref)
+                ok_ids.append(cid)
+        if not refs:
+            unresolved.extend(ids)
+            return match.group(0)
         label = _render_group(style, refs)
-        if label is None:
+        if label is None:   # defensivo: cada ref se renderizó por separado
             unresolved.extend(ids)
             return match.group(0)
         converted += 1
+        if bad_ids:
+            unresolved.extend(bad_ids)
+            return f"{label} [{', '.join(bad_ids)}]"
         return label
 
     text, dropped = _drop_markers_on_attributed_lines(text or "")
