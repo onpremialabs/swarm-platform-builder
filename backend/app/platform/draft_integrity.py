@@ -131,6 +131,35 @@ def strip_wrapping_fence(texto: str) -> str:
     return "\n".join(cuerpo[:cierre]).strip()
 
 
+#: Rótulos del aviso de cobertura (`subqueries.render_gaps`) que el modelo copia como sección.
+_ROTULOS_COBERTURA = ("evidencia sin cobertura", "evidence without coverage")
+
+
+def strip_coverage_scaffold(texto: str) -> str:
+    """Quita la sección «EVIDENCIA SIN COBERTURA» que el modelo copia del aviso del Redactor (#741).
+
+    Es andamiaje interno de la abstención del Investigador, no contenido del artículo. Se
+    elimina el encabezado (`#…`, en negrita o línea sola) cuyo texto es exactamente ese rótulo y
+    su cuerpo, hasta el siguiente encabezado `#` o rótulo. La falta de evidencia se informa por
+    la traza, no en el paper. Un encabezado que solo contiene la frase entre otras palabras no se toca.
+    """
+    lineas = (texto or "").split("\n")
+    salida: List[str] = []
+    omitiendo = False
+    for linea in lineas:
+        limpia = linea.strip().strip("#*_ ").rstrip(":").strip().lower()
+        if limpia in _ROTULOS_COBERTURA:
+            omitiendo = True
+            continue
+        if omitiendo and _ENCABEZADO.match(linea):
+            omitiendo = False
+        if not omitiendo:
+            salida.append(linea)
+    if len(salida) == len(lineas):
+        return texto
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(salida)).strip()
+
+
 def _titulos(texto: str) -> List[str]:
     """Líneas que funcionan como encabezado: `# …`, o una línea corta en negrita o sola."""
     encontrados = []

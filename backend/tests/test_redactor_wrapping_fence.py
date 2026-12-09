@@ -77,3 +77,47 @@ async def test_el_redactor_entrega_el_borrador_limpio(monkeypatch):
     })
     assert res["draft_text"] == ARTICULO
     assert len(llamadas) == 1
+
+
+# --- #741: la sección «EVIDENCIA SIN COBERTURA» no llega al paper -----------------------------
+from app.platform.draft_integrity import strip_coverage_scaffold  # noqa: E402
+
+ANDAMIAJE = "EVIDENCIA SIN COBERTURA\n\nNo se proporciona evidencia para esta sección."
+
+
+@pytest.mark.parametrize("rotulo", [
+    "EVIDENCIA SIN COBERTURA", "## EVIDENCIA SIN COBERTURA", "**EVIDENCIA SIN COBERTURA**",
+    "## Evidence without coverage",
+])
+def test_se_quita_la_seccion_de_cobertura(rotulo):
+    texto = f"{ARTICULO}\n\n{rotulo}\n\nNo se proporciona evidencia para esta sección."
+    assert strip_coverage_scaffold(texto) == ARTICULO
+
+
+def test_la_seccion_de_cobertura_en_medio_conserva_lo_siguiente():
+    texto = ARTICULO.replace("## Resultados", f"{ANDAMIAJE}\n\n## Resultados")
+    limpio = strip_coverage_scaffold(texto)
+    assert limpio == ARTICULO
+
+
+def test_sin_rotulo_no_se_toca():
+    assert strip_coverage_scaffold(ARTICULO) == ARTICULO
+    prosa = ARTICULO + "\n\nHay evidencia sin cobertura en algunas subpoblaciones."
+    assert strip_coverage_scaffold(prosa) == prosa
+
+
+@pytest.mark.asyncio
+async def test_el_redactor_no_entrega_la_seccion_de_cobertura(monkeypatch):
+    monkeypatch.setattr(config.settings, "LLM_PROVIDER", "ollama", raising=False)
+
+    async def falso(prompt, **kwargs):
+        llm._anotar_motivo_parada("stop")
+        yield f"{ARTICULO}\n\n{ANDAMIAJE}"
+
+    monkeypatch.setattr(redactor, "call_llm_stream", falso)
+    res = await redactor.run_redactor({
+        "title": "T", "keywords": [], "research_data": "datos", "feedback": [],
+        "agent_settings": {},
+    })
+    assert res["draft_text"] == ARTICULO
+    assert "SIN COBERTURA" not in res["draft_text"]

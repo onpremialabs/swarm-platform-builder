@@ -425,6 +425,11 @@ async def run_redactor(state: Dict[str, Any]) -> Dict[str, Any]:
         resultado = draft_integrity.strip_wrapping_fence(crudo)
         if resultado != crudo:
             log("🧹 Se quitó la valla Markdown que envolvía el borrador y lo escrito fuera de ella.")
+        # #741: el andamiaje de «EVIDENCIA SIN COBERTURA» no es contenido del paper.
+        sin_andamiaje = draft_integrity.strip_coverage_scaffold(resultado)
+        if sin_andamiaje != resultado:
+            log("🧹 Se quitó la sección «EVIDENCIA SIN COBERTURA»: es un aviso interno, no contenido del artículo.")
+            resultado = sin_andamiaje
         diagnostico = draft_integrity.detect_truncation(
             resultado, last_stop_reason(), sections=secciones,
         ) if resultado else None
