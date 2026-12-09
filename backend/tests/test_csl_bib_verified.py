@@ -208,3 +208,25 @@ def test_export_completo_con_fuente_hostil_no_filtra_comandos():
                            scientific_format="ieee", sources=[HOSTILE], unverified_indexes=set())
     assert "\\input{/etc" not in e.bib and "\\input{/etc" not in e.tex
     assert [n for n, _ in e.references] == [1]
+
+
+# ------------------------- T754: seccion visible de referencias sin verificar -------------------
+def test_sin_verificadas_el_tex_lleva_seccion_de_referencias_marcadas():
+    e = _export(unverified={1, 2, 3}, draft=True)
+    doc = e.tex.split("begin{document}")[1]
+    assert r"\section*{References}" in doc and doc.count(r"\textbf{[unverified]}") == 3
+    assert "Titulo 2" in doc and r"\bibliography{" not in doc      # nada impreso como verificado
+    assert _keys(e.bib) == []
+
+
+def test_con_verificadas_la_seccion_solo_lista_las_no_verificadas():
+    e = _export(unverified={2})
+    doc = e.tex.split("begin{document}")[1]
+    assert r"\bibliography{" in doc and r"\section*{Unverified references}" in doc
+    assert doc.count(r"\textbf{[unverified]}") == 1 and "Titulo 2" in doc
+    assert "Titulo 1" not in doc.split(r"\section*{Unverified references}")[1]
+    assert "ref2" not in e.bib.split("\n\n", 1)[-1]
+
+
+def test_todo_verificado_no_añade_seccion():
+    assert r"\section*{" not in _export(unverified=set()).tex.split("begin{document}")[1].split(r"\bibliography")[-1]
