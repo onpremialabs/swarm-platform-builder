@@ -969,6 +969,23 @@ async def _export_authors(session: AsyncSession, article: ArticleModel) -> list:
     return [{"name": name}] if name else []
 
 
+async def _article_language(session: AsyncSession, article: ArticleModel):
+    """Idioma del texto del articulo (T767), o ``None`` si no se puede saber.
+
+    El articulo no guarda idioma: el que manda es el ``output_language`` del perfil del Redactor del
+    proyecto, que es en lo que se escribio el borrador. Sin proyecto o sin perfil, ``None`` y el
+    exportador aplica su valor por defecto documentado (``es``)."""
+    from app.models.agent_profile import AgentProfileModel
+
+    if not article.project_id:
+        return None
+    row = await session.execute(
+        select(AgentProfileModel.output_language)
+        .where(AgentProfileModel.project_id == article.project_id, AgentProfileModel.slug == "redactor"))
+    lang = row.scalars().first()
+    return lang if isinstance(lang, str) else None
+
+
 async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed: str = "latex",
                         draft: bool = False, template=None):
     """Build the ``.tex``/``.bib`` pair from the article's final text. No LLM, no network.
@@ -1008,6 +1025,7 @@ async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed
     report = await latest_report(session, article.id)
     fmt = (article.scientific_format.value if article.scientific_format else None) or "apa"
     return build_latex_export(
+        language=await _article_language(session, article),
         draft=mode.draft,
         title=article.title or "",
         authors=await _export_authors(session, article),

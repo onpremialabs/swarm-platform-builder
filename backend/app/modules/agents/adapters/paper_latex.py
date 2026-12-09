@@ -459,7 +459,8 @@ _PREAMBLE_HEAD = r"""\documentclass[11pt,a4paper]{article}
 # Lo que toda plantilla recibe de la plataforma tras su preambulo: caracteres Unicode que el cuerpo
 # puede emitir y las macros de cita que el renderizador usa. Una plantilla del catalogo (T27.4)
 # aporta lo anterior; esto no es suyo y no puede omitirlo ni cambiarlo.
-_PREAMBLE_TAIL = r"""\DeclareUnicodeCharacter{2074}{\textsuperscript{4}}
+_PREAMBLE_TAIL = r"""\usepackage[__BABEL__]{babel}
+\DeclareUnicodeCharacter{2074}{\textsuperscript{4}}
 \DeclareUnicodeCharacter{2075}{\textsuperscript{5}}
 \DeclareUnicodeCharacter{2076}{\textsuperscript{6}}
 \DeclareUnicodeCharacter{2077}{\textsuperscript{7}}
@@ -471,6 +472,20 @@ _PREAMBLE_TAIL = r"""\DeclareUnicodeCharacter{2074}{\textsuperscript{4}}
 \newcommand{\citeunv}[2]{#2\ifx\relax#1\relax\else\nocite{#1}\fi\textsuperscript{\textbf{[sin verificar]}}}
 """
 _PREAMBLE = _PREAMBLE_HEAD + _PREAMBLE_TAIL
+
+# Idioma del documento (T767). Sin ``babel`` LaTeX imprime en ingles los textos que pone solo
+# («Abstract», «Contents», «References»). El idioma lo da el articulo/proyecto (en la API, el
+# ``output_language`` del perfil del Redactor del proyecto: es el idioma en que se escribio el texto);
+# si no hay ninguno se usa ``DEFAULT_LANGUAGE``, el mismo que el perfil del Redactor usa por defecto.
+DEFAULT_LANGUAGE = "es"
+_BABEL = {"es": "spanish", "en": "english", "pt": "portuguese", "fr": "french", "de": "ngerman",
+          "it": "italian", "ca": "catalan"}
+
+
+def normalize_language(language: Optional[str]) -> str:
+    """Codigo ISO 639-1 del idioma soportado (``es-MX`` -> ``es``); cualquier otro -> el por defecto."""
+    code = re.split(r"[-_]", (language or "").strip().lower(), maxsplit=1)[0]
+    return code if code in _BABEL else DEFAULT_LANGUAGE
 
 
 # Marca de borrador (SPEC-039 / AC4). Texto fijo: nada del articulo entra aqui, asi que no hay
@@ -596,6 +611,7 @@ def build_latex_export(
     date: str = "",
     template: Any = DEFAULT_TEMPLATE,
     unverified_indexes: Optional[Collection[int]] = None,
+    language: Optional[str] = None,
 ) -> LatexExport:
     """Ensambla el ``.tex`` (plantilla ``generic`` o del catalogo del proyecto) y el ``.bib`` de un articulo, sin LLM.
 
@@ -608,6 +624,9 @@ def build_latex_export(
     ``None`` es solo renderizado (sin filtro, para llamadores sin compuerta); el router lo pasa
     siempre. Una fuente no verificada, o que comparte URL con una no verificada, no entra en el
     ``.bib`` ni en el CSL JSON, pero conserva su numero: las claves ``ref<n>`` no se mueven.
+
+    ``language`` (T767) elige el paquete ``babel`` (``es`` -> ``spanish``); ``None`` o un idioma no
+    soportado -> ``DEFAULT_LANGUAGE`` (``es``).
 
     ``draft=True`` (SPEC-039 / AC4) produce un **borrador**: marca de agua «BORRADOR» en cada
     pagina del ``.tex`` (paquete ``draftwatermark``, de ``texlive-latex-extra``, que el Dockerfile ya
@@ -625,6 +644,7 @@ def build_latex_export(
     from app.platform.manuscript import split_references_section
 
     style = (scientific_format or "apa").lower()
+    lang = normalize_language(language)
     srcs: List[Dict[str, Any]] = []
     bad_urls = set()
     citable = 0
@@ -660,7 +680,7 @@ def build_latex_export(
         bib = DRAFT_BIB_HEADER + bib
     biblio = ""
     if verified:
-        heading = "Referencias" if style in ("apa", "vancouver") else "References"
+        heading = "Referencias" if lang == "es" else "References"
         keys = ",".join(cite_key(n) for n, _s in verified)
         bst = "plainnat" if style in AUTHOR_YEAR_STYLES else "unsrtnat"
         biblio = (
@@ -670,7 +690,7 @@ def build_latex_export(
 
     natbib_opt = "authoryear" if style in AUTHOR_YEAR_STYLES else "numbers"
     preamble = _PREAMBLE if entry is None or entry.builtin else entry.preamble + _PREAMBLE_TAIL
-    head = preamble.replace("__NATBIB__", natbib_opt)
+    head = preamble.replace("__NATBIB__", natbib_opt).replace("__BABEL__", _BABEL[lang])
     if draft:
         head = DRAFT_TEX_HEADER + head + _DRAFT_WATERMARK
     head += f"\\title{{{escape_latex((title or 'Untitled').strip())}}}\n"
