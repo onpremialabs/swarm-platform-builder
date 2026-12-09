@@ -310,3 +310,29 @@ async def test_el_llm_recibe_la_temperatura_del_agente(monkeypatch):
     monkeypatch.setattr(formateador, "call_llm", _eco)
     await formateador.run_formateador(_estado(draft=SIN_MARCADORES))
     assert "temperature" in visto and visto["num_ctx"] == formateador._NUM_CTX
+
+
+# ── #748: citas y referencias duplicadas ─────────────────────────────────────
+
+def test_linea_fuente_con_autor_y_anio_no_recibe_cita_convertida():
+    texto = "# T\n\nLa HbA1c bajó [F1].\n\n- **Fuente:** Smith, 2020 [F1]\n- Fuente: Ruiz, 2021 [F2]\n"
+    r = citation_style.convert_citation_markers(texto, MAPA, {"d1": (1, FUENTES[0]), "d2": (2, FUENTES[1])}, "apa")
+    assert "- **Fuente:** Smith, 2020\n" in r.text
+    assert "- Fuente: Ruiz, 2021\n" in r.text
+    assert "(Smith" not in r.text.split("La HbA1c")[1].split("\n\n")[1]
+    assert "La HbA1c bajó (Smith & Lee, 2020)." in r.text
+
+
+def test_linea_fuente_sin_autor_y_anio_si_se_convierte():
+    r = citation_style.convert_citation_markers("Fuente: [F1]", MAPA, {"d1": (1, FUENTES[0])}, "apa")
+    assert r.text == "Fuente: (Smith & Lee, 2020)"
+
+
+def test_referencias_en_negrita_escritas_por_el_modelo_se_retiran(sin_llm):
+    import asyncio
+    draft = ("# Intro\n\nTexto [F1].\n\n- **Fuente:** Smith, 2020 [F1]\n\n"
+             "**Referencias:**\n\n- (Smith, 2020) (fuente_A.md)\n- (Ruiz, 2021) (fuente_B.md)\n")
+    out = asyncio.run(formateador.run_formateador(_estado(draft)))["formatted_text"]
+    assert "fuente_A.md" not in out and "**Referencias:**" not in out
+    assert out.count("Referencias") == 1 and "## Referencias" in out
+    assert "Smith, 2020 (Smith" not in out

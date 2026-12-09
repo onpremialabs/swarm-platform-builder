@@ -16,7 +16,9 @@ _HEADING = re.compile(r"(?m)^[ \t]{0,3}#{1,6}[ \t]+\S")
 _HEADING_LEVEL = re.compile(r"(?m)^[ \t]{0,3}(#{1,6})[ \t]+\S")
 _BLANK = re.compile(r"\n[ \t]*\n")
 _REF_HEADING = re.compile(
-    r"(?im)^[ \t]*(#{0,6})[ \t]*(referencias|references|bibliograf[ií]a|bibliography)[ \t:]*$"
+    # También «**Referencias:**»: los modelos pequeños escriben su lista en negrita (#748).
+    r"(?im)^[ \t]*(#{0,6})[ \t]*[*_]{0,3}[ \t]*(referencias|references|bibliograf[ií]a|bibliography)"
+    r"[ \t]*:?[*_]{0,3}[ \t:]*$"
 )
 
 _SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹"

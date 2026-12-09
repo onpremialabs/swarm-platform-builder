@@ -134,6 +134,34 @@ def _render_group(style: str, refs: List[Tuple[int, Dict[str, Any]]]) -> Optiona
     return "[" + ", ".join(str(n) for n in numbers) + "]"       # ieee y por defecto
 
 
+# «- **Fuente:** Soto, 2024 [F1]»: la línea ya nombra autor y año; convertir el marcador la dejaría
+# «Soto, 2024 (Soto, 2024)» (#748).
+_SOURCE_LINE = re.compile(
+    r"^[ \t]*(?:[-*+][ \t]+|\d+[.)][ \t]+)?[*_]{0,3}(?:Fuentes?|Sources?)[ \t]*:?[*_]{0,3}[ \t]*:?[ \t]*[*_]{0,3}"
+    r"[ \t]*(?P<rest>.+?)[ \t]*$",
+    re.IGNORECASE | re.MULTILINE,
+)
+_YEAR = re.compile(r"\b(?:19|20)\d{2}[a-z]?\b")
+
+
+def _drop_markers_on_attributed_lines(text: str) -> Tuple[str, int]:
+    """Quita los `[F#]` de las líneas «Fuente: autor, año» que ya traen autor y año."""
+    removed = 0
+
+    def _line(m: "re.Match") -> str:
+        nonlocal removed
+        rest = m.group("rest")
+        if not MARKER_RE.search(rest):
+            return m.group(0)
+        written = MARKER_RE.sub("", rest)
+        if not (_YEAR.search(written) and re.search(r"[^\W\d_]{2,}", _YEAR.sub("", written))):
+            return m.group(0)
+        removed += len(MARKER_RE.findall(rest))
+        return re.sub(r"[ \t]*" + MARKER_RE.pattern, "", m.group(0))
+
+    return _SOURCE_LINE.sub(_line, text), removed
+
+
 @dataclass
 class Conversion:
     text: str
@@ -169,5 +197,6 @@ def convert_citation_markers(
         converted += 1
         return label
 
-    out = MARKER_RE.sub(_replace, text or "")
-    return Conversion(out, converted, list(dict.fromkeys(unresolved)))
+    text, dropped = _drop_markers_on_attributed_lines(text or "")
+    out = MARKER_RE.sub(_replace, text)
+    return Conversion(out, converted + dropped, list(dict.fromkeys(unresolved)))
