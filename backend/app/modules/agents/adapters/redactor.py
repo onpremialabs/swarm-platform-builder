@@ -8,6 +8,7 @@ from app.platform.project_context import collection_for_state
 from app.platform.capabilities.rag import semantic_search_results, LIBRARY_AGENT
 from app.platform import citations as citas
 from app.platform.citation_attribution import check_source_attribution
+from app.platform.statistical_support import check_statistical_support
 from app.platform.capabilities import subqueries as citas_cobertura
 from app.platform import draft_integrity, explainability, prompt_trim, review_budget
 from app.platform.llm import (
@@ -38,6 +39,9 @@ _DEFAULT_TEMPLATE_ES = (
     "citable que la respalda, entre corchetes, p. ej. «La HbA1c bajó un 1,1 % [F1].» o «... [F1, F3].». "
     "NO uses citas autor-año como (Autor, 2024) ni pongas el título de una obra como autor: no son "
     "válidas. Si no hay fragmento que respalde una frase, no la cites.\n\n"
+    "ESTADÍSTICA: no afirmes significación estadística («estadísticamente significativo», «p < 0.05», "
+    "intervalos de confianza, tamaños de efecto) ni cifras que no aparezcan en los fragmentos citables. "
+    "Si la fuente solo da porcentajes o medias, repórtalos tal cual, sin añadir pruebas ni valores p.\n\n"
     "Redacta el borrador en español, con lenguaje académico y profesional."
     "{word_count_footer}"
 )
@@ -61,6 +65,9 @@ _DEFAULT_TEMPLATE_EN = (
     "that supports it, in square brackets, e.g. \"HbA1c fell by 1.1% [F1].\" or \"... [F1, F3].\". "
     "Do NOT use author-year citations like (Author, 2024) or put a work's title as author: they are "
     "not valid. If no fragment supports a sentence, do not cite it.\n\n"
+    "STATISTICS: do not claim statistical significance (\"statistically significant\", \"p < 0.05\", "
+    "confidence intervals, effect sizes) or figures that do not appear in the citable fragments. If a "
+    "source only gives percentages or means, report them as given, without adding tests or p-values.\n\n"
     "Write the draft in English, in professional, academic language."
     "{word_count_footer}"
 )
@@ -573,6 +580,12 @@ async def run_redactor(state: Dict[str, Any]) -> Dict[str, Any]:
         for d in discrepancias:
             log(f"⚠️ «{d['line']}» no coincide con la fuente de [{d['cite_id']}] "
                 f"({d['source_authors'] or '?'}, {d['source_year'] or '?'}): {', '.join(d['reasons'])}.", "warning")
+        # #749: cifras y significación estadística que ninguna fuente citada contiene.
+        sin_respaldo = check_statistical_support(draft_text, citation_map, activos)
+        comprobacion["unsupported_statistics"] = sin_respaldo
+        for h in sin_respaldo:
+            log(f"⚠️ Sin respaldo en las fuentes ({h['kind']}{': ' + str(h['value']) if h['value'] else ''}): "
+                f"«{h['sentence'][:120]}».", "warning")
         if leidas["unresolved"]:
             log(f"⚠️ Marcadores de cita sin fragmento: {', '.join(leidas['unresolved'])}", "warning")
         log(f"🔗 {leidas['valid_citations']} cita(s) vinculada(s) a fragmentos.")
