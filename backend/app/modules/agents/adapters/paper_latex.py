@@ -268,6 +268,35 @@ def _table(header: List[str], aligns: List[str], rows: List[List[str]], ctx: _Ct
     ])
 
 
+_LIST_ITEM_RE = re.compile(r"^([-*+]|\d+[.)])\s+(.*)$")
+
+
+def _render_list(items: List[Tuple[int, str, str]], ctx: "_Ctx") -> str:
+    """Emite una lista markdown como UN entorno por nivel, con las sublistas anidadas.
+
+    Cada item de mayor sangria que el anterior abre una sublista dentro de ese item; uno de menor
+    sangria cierra los niveles que haga falta. Un cambio de tipo al mismo nivel abre otro entorno.
+    """
+    out: List[str] = []
+    stack: List[Tuple[int, str]] = []  # (sangria, entorno) de los entornos abiertos
+
+    def env_of(kind: str) -> str:
+        return "itemize" if kind == "ul" else "enumerate"
+
+    for indent, kind, text in items:
+        while stack and indent < stack[-1][0]:
+            out.append(f"\\end{{{stack.pop()[1]}}}")
+        if stack and indent == stack[-1][0] and stack[-1][1] != env_of(kind):
+            out.append(f"\\end{{{stack.pop()[1]}}}")
+        if not stack or indent > stack[-1][0]:
+            stack.append((indent, env_of(kind)))
+            out.append(f"\\begin{{{env_of(kind)}}}")
+        out.append(f"\\item {_inline(text, ctx)}")
+    while stack:
+        out.append(f"\\end{{{stack.pop()[1]}}}")
+    return "\n".join(out)
+
+
 def markdown_to_latex(
     md: str,
     *,
@@ -293,8 +322,8 @@ def markdown_to_latex(
     lines = md.replace("\r\n", "\n").split("\n")
     parts: List[str] = []
     paragraph: List[str] = []
-    items: List[str] = []
-    list_type: Optional[str] = None
+    # (sangria, tipo, texto) de cada item de la lista en curso; ver _render_list.
+    items: List[Tuple[int, str, str]] = []
 
     def flush_paragraph() -> None:
         if paragraph:
@@ -302,13 +331,9 @@ def markdown_to_latex(
             paragraph.clear()
 
     def flush_list() -> None:
-        nonlocal list_type
         if items:
-            env = "itemize" if list_type == "ul" else "enumerate"
-            body = "\n".join(f"\\item {_inline(it, ctx)}" for it in items)
-            parts.append(f"\\begin{{{env}}}\n{body}\n\\end{{{env}}}")
+            parts.append(_render_list(items, ctx))
             items.clear()
-            list_type = None
 
     i = 0
     while i < len(lines):
@@ -316,7 +341,10 @@ def markdown_to_latex(
         i += 1
         if not stripped:
             flush_paragraph()
-            flush_list()
+            # Una linea en blanco entre items no parte la lista: seguiria numerando desde 1.
+            nxt = next((ln for ln in lines[i:] if ln.strip()), "")
+            if not (items and _LIST_ITEM_RE.match(nxt.strip())):
+                flush_list()
             continue
 
         if "|" in stripped and i < len(lines) and "-" in lines[i] \
@@ -347,15 +375,11 @@ def markdown_to_latex(
             parts.append(f"\\{_SECTION_CMDS[level]}{{{_inline(title, ctx, rich=False)}}}")
             continue
 
-        ul = re.match(r"^[-*+]\s+(.*)$", stripped)
-        ol = re.match(r"^\d+[.)]\s+(.*)$", stripped)
-        if ul or ol:
+        li = _LIST_ITEM_RE.match(stripped)
+        if li:
             flush_paragraph()
-            new_type = "ul" if ul else "ol"
-            if list_type and list_type != new_type:
-                flush_list()
-            list_type = new_type
-            items.append((ul or ol).group(1))
+            indent = len(lines[i - 1].expandtabs(4)) - len(lines[i - 1].expandtabs(4).lstrip())
+            items.append((indent, "ul" if li.group(1) in "-*+" else "ol", li.group(2)))
             continue
 
         flush_list()
