@@ -162,8 +162,12 @@ planner:
 # Revisor, la compuerta, el autor responsable y el 409 por texto cambiado se aplican igual. El
 # registro guarda `self_approved=true` y el informe dice «sin revisión independiente». Se valida
 # al cargar la plantilla; el autor no lo cambia por artículo.
+# `admin_self_approval: true` (#757) es lo mismo pero SOLO para el rol admin: el administrador
+# puede aprobar y publicar el artículo que lanzó (flujo de una sola persona); redactor y revisor
+# asignado siguen con el 403 `owner_cannot_approve`. Compuerta y 409 intactos. Por defecto `false`.
 approval:
   allow_self_approval: false
+  admin_self_approval: true
 
 # ── Compuerta de publicación (SPEC-032, ADR-0011) ───────────────────────────
 # Comprobaciones deterministas, sin LLM, sobre el texto final tras el Formateador.

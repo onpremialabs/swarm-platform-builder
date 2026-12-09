@@ -265,6 +265,7 @@ async def _publish_through_the_gate(
         article=article, user_id=user_id, role=role, report=report,
         enforce=settings.PUBLICATION_GATE_ENFORCE,
         allow_self_approval=allow_self,
+        admin_self_approval=paquete.approval.admin_self_approval,
     )
     # Quién puede va antes que en qué estado está: no se revela nada a quien no puede.
     if denial is not None and denial.status == 403:
@@ -296,6 +297,7 @@ async def _publish_through_the_gate(
                 article=article, user_id=user_id, role=role, report=report,
                 enforce=settings.PUBLICATION_GATE_ENFORCE,
                 allow_self_approval=allow_self,
+                admin_self_approval=paquete.approval.admin_self_approval,
             )
         if denial is not None:
             raise HTTPException(status_code=denial.status,
