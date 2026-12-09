@@ -40,6 +40,8 @@ WORKDIR /app
 #   texlive-latex-recommended  paquetes de uso común (geometry, booktabs, natbib, ...)
 #   texlive-latex-extra        adjustbox (el más pesado; hace falta para las tablas anchas)
 #   texlive-fonts-recommended  Latin Modern y fuentes T1
+#   texlive-lang-spanish/-european/-portuguese  definiciones de `babel` (T767): el .tex carga
+#                              `babel` en el idioma del artículo (es por defecto)
 # Suma del orden de 300 MB a la imagen. Sin esto el backend funciona igual y el PDF se desactiva
 # con aviso. Los nombres de paquete y el tamaño no se han comprobado construyendo la imagen.
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -47,6 +49,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     texlive-latex-recommended \
     texlive-latex-extra \
     texlive-fonts-recommended \
+    texlive-lang-spanish \
+    texlive-lang-european \
+    texlive-lang-portuguese \
     && rm -rf /var/lib/apt/lists/*
 
 # Solo el árbol de paquetes ya instalado; el compilador se queda en la etapa 1.

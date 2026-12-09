@@ -378,3 +378,56 @@ def test_t753_compila_con_tex_si_hay_motor(tmp_path):
                        cwd=tmp_path, capture_output=True, timeout=120)
     assert r.returncode == 0, r.stdout[-800:]
     assert (tmp_path / "t.pdf").exists()
+
+
+# ---------------------------------------------------------------- idioma del documento (T767)
+def _tex(language=None, template="generic", style="apa"):
+    from app.modules.agents.adapters.paper_latex import build_latex_export
+    return build_latex_export(title="T", authors=[{"name": "Ana"}], abstract="Resumen.",
+                              body_markdown="## 1. Intro\n\nTexto.\n", scientific_format=style,
+                              template=template, language=language).tex
+
+
+@pytest.mark.parametrize("language,paquete", [
+    ("es", "spanish"), ("es-MX", "spanish"), ("ES", "spanish"), ("en", "english"), ("pt", "portuguese"),
+    (None, "spanish"), ("", "spanish"), ("xx", "spanish"),   # sin idioma o no soportado: el defecto (es)
+])
+def test_el_idioma_elige_el_paquete_babel(language, paquete):
+    tex = _tex(language)
+    assert rf"\usepackage[{paquete}]{{babel}}" in tex
+    assert "__BABEL__" not in tex
+
+
+def test_babel_se_carga_tambien_con_plantilla_de_catalogo():
+    from app.modules.agents.adapters.paper_latex import _PREAMBLE_TAIL
+    assert "{babel}" in _PREAMBLE_TAIL   # lo aporta la plataforma, no la plantilla
+
+
+def test_la_bibliografia_sigue_el_idioma():
+    from app.modules.agents.adapters.paper_latex import build_latex_export
+    src = [{"title": "Un titulo", "authors": ["Autor, A."], "year": 2020, "journal": "Rev",
+            "url": "https://doi.org/10.1/x", "doi": "10.1/x"}]
+    kw = dict(title="T", authors=[], abstract="", body_markdown="## 1. A\n\nTexto [1].\n\n## Referencias\n\n[1] x\n",
+              scientific_format="ieee", sources=src, unverified_indexes=set())
+    assert r"\renewcommand{\refname}{Referencias}" in build_latex_export(language="es", **kw).tex
+    assert r"\renewcommand{\refname}{References}" in build_latex_export(language="en", **kw).tex
+
+
+@pytest.mark.asyncio
+async def test_idioma_del_articulo_sale_del_perfil_del_redactor_del_proyecto():
+    import uuid
+    from types import SimpleNamespace
+    from app.routers.articles import _article_language
+
+    class _S:
+        def __init__(self, valor):
+            self.valor = valor
+
+        async def execute(self, _stmt):
+            valor = self.valor
+            return SimpleNamespace(scalars=lambda: SimpleNamespace(first=lambda: valor))
+
+    con_proyecto = SimpleNamespace(project_id=uuid.uuid4())
+    assert await _article_language(_S("en"), con_proyecto) == "en"
+    assert await _article_language(_S(None), con_proyecto) is None          # sin perfil: defecto del exportador
+    assert await _article_language(_S("en"), SimpleNamespace(project_id=None)) is None
