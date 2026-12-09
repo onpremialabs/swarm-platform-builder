@@ -28,6 +28,12 @@ DEFAULT_PLACEHOLDERS: tuple[str, ...] = (
     "XXX",
 )
 
+# Marcador de cita del Redactor (`[F1]`, `[F1, F3]`) que el Formateador no llegó a convertir
+# (T739): el lector vería «[F1]» en vez de una referencia. Se exige siempre, sin depender de la
+# lista del proyecto, porque ninguna plantilla puede querer publicarlo.
+UNRESOLVED_CITATION = "[F#]"
+_UNRESOLVED_CITATION_RE = re.compile(r"\[\s*F\d+(?:\s*,\s*F\d+)*\s*\]")
+
 #: Prefijo que distingue una expresión regular de un literal (SPEC-037 AC2).
 REGEX_PREFIX = "regex:"
 MAX_REGEX_LEN = 200
@@ -146,6 +152,13 @@ def check_placeholders(
             evidence.append(
                 {"pattern": marker, "offset": m.start(), "line": line, "column": col}
             )
+    for m in _UNRESOLVED_CITATION_RE.finditer(visible):
+        line = visible.count("\n", 0, m.start()) + 1
+        col = m.start() - (visible.rfind("\n", 0, m.start()) + 1) + 1
+        evidence.append({
+            "pattern": UNRESOLVED_CITATION, "offset": m.start(), "line": line, "column": col,
+            "found": m.group(0),
+        })
     evidence.sort(key=lambda e: e["offset"])
     status = CriterionStatus.FAILED if evidence else CriterionStatus.PASSED
     return CriterionResult(CRITERION, status, evidence)
