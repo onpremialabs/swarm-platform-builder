@@ -3,6 +3,7 @@
 - **Fecha:** 2026-12-10
 - **Issue:** [#803](https://github.com/onpremialabs/swarm-platform-builder/issues/803)
 - **Rama:** `fix/803-textos-segun-idioma` → `develop`
+- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/804
 
 ## Qué pasaba
 
