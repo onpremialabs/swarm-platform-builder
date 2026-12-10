@@ -3,6 +3,7 @@
 - **Fecha:** 2026-12-10
 - **Issue:** [#793](https://github.com/onpremialabs/swarm-platform-builder/issues/793) · épica E33 · [SPEC-045](../specs/SPEC-045-project-agent-harness-generator.md)
 - **Rama:** `feat/793-arquetipos-entregan-trabajo` → `develop`
+- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/805
 
 ## Qué se hizo
 
