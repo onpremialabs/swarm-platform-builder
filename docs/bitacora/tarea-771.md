@@ -3,7 +3,7 @@
 ## 2026-12-10 — Completada ✅
 
 - **Rama:** `fix/771-system-prompt-ollama` (desde `origin/develop`)
-- **PR:** `Closes #771` → `develop`
+- **PR:** #772 → `develop` (`Closes #771`)
 - **Spec/ADR:** SPEC-023 (dispatcher LLM), SPEC-035 (juez de citas); sin cambios de contrato
 - **Dependencias:** ninguna
 
