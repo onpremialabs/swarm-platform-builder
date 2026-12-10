@@ -3,6 +3,7 @@
 - **Fecha:** 2026-12-10
 - **Issue:** [#807](https://github.com/onpremialabs/swarm-platform-builder/issues/807)
 - **Rama:** `fix/acciones-del-articulo` → `develop`
+- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/808
 
 ## Qué se hizo
 
