@@ -4,10 +4,10 @@ name: citation_judge
 # compuerta de publicación. Su modelo debe ser DISTINTO del del Redactor (AC3): si
 # coinciden, la compuerta no juzga y deja las citas sin verificar. Hay un test que
 # comprueba, para cada proveedor, que este perfil y `redactor.agent.md` difieren.
-model: llama3.1:8b
+model: qwen2.5:7b-instruct
 models:
   anthropic: claude-opus-5
-  ollama: llama3.1:8b
+  ollama: qwen2.5:7b-instruct
   openai: gpt-4o
 # El juez no debe cambiar de opinión entre ejecuciones.
 temperature: 0

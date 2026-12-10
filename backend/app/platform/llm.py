@@ -657,6 +657,7 @@ async def call_llm(
             prompt=prompt,
             model=resolved_model,
             timeout=timeout,
+            system_prompt=system_prompt,
             keep_alive=keep_alive,
             num_ctx=num_ctx,
             temperature=temperature,
@@ -719,6 +720,7 @@ async def call_llm_stream(
             prompt=prompt,
             model=resolved_model,
             timeout=timeout,
+            system_prompt=system_prompt,
             keep_alive=keep_alive,
             num_ctx=num_ctx,
             temperature=temperature,
@@ -768,11 +770,14 @@ async def _call_ollama(
     num_ctx: Optional[int] = None,
     temperature: Optional[float] = None,
     max_tokens: Optional[int] = None,
+    system_prompt: Optional[str] = None,
 ) -> str:
     """Send a generation request to the local Ollama /api/generate endpoint."""
     from app.core.config import settings
 
     payload: dict = {"model": model, "prompt": prompt, "stream": False, "think": OLLAMA_THINK}
+    if system_prompt:
+        payload["system"] = system_prompt
     options: dict = {}
     if num_ctx is not None:
         options["num_ctx"] = num_ctx
@@ -953,12 +958,15 @@ async def _call_ollama_stream(
     num_ctx: Optional[int] = None,
     temperature: Optional[float] = None,
     num_predict: Optional[int] = None,
+    system_prompt: Optional[str] = None,
 ) -> AsyncGenerator[str, None]:
     """Send a generation request with streaming enabled to local Ollama /api/generate."""
     from app.core.config import settings
     import json
 
     payload: dict = {"model": model, "prompt": prompt, "stream": True, "think": OLLAMA_THINK}
+    if system_prompt:
+        payload["system"] = system_prompt
     options: dict = {}
     if num_ctx is not None:
         options["num_ctx"] = num_ctx

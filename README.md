@@ -143,7 +143,7 @@ ollama pull nomic-embed-text   # embeddings (obligatorio para RAG)
 ollama pull gemma2:2b          # investigador
 ollama pull llama3.2:3b        # redactor · formateador
 ollama pull llama3.2:1b        # revisor
-ollama pull llama3.1:8b        # juez de citas (compuerta de publicación)
+ollama pull qwen2.5:7b-instruct  # juez de citas (compuerta de publicación)
 ```
 
 El modelo del agente **gana sobre `OLLAMA_MODEL`**. Antes de ejecutar el pipeline se
