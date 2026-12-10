@@ -3,6 +3,7 @@
 - **Fecha:** 2026-12-10
 - **Issue:** [#784](https://github.com/onpremialabs/swarm-platform-builder/issues/784) (requisito previo de SPEC-045)
 - **Rama:** `fix/784-agentes-genericos` → `develop`
+- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/785
 
 ## Qué se hizo
 
