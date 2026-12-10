@@ -15,7 +15,7 @@ from app.platform.llm import (
     call_llm, resolve_agent_model, resolve_agent_temperature,
 )
 from app.platform.engine.agents import get_agent
-from app.platform.projects.profiles import find as find_profile
+from app.platform.projects.profiles import declared_by_project, find as find_profile
 
 logger = logging.getLogger(__name__)
 
@@ -108,7 +108,7 @@ def load_agent_profile(agent_name: str) -> Optional[Dict[str, Any]]:
         # viajaba tal cual a la API de Claude.
         archetype = str(frontmatter.get("archetype") or "").strip().lower()
         role = str(frontmatter.get("role") or "").strip().lower()
-        return {
+        profile = {
             "name": agent_name,
             "archetype": archetype,
             "role": REVIEWER_ROLE if archetype == REVIEWER_ARCHETYPE else role,
@@ -124,6 +124,11 @@ def load_agent_profile(agent_name: str) -> Optional[Dict[str, Any]]:
             "tools": frontmatter.get("tools") or [],
             "body": body.strip(),
         }
+        # En un proyecto generado, el cuerpo del perfil son las instrucciones del agente,
+        # igual que la descripción de uno creado desde la interfaz.
+        if declared_by_project(agent_name):
+            profile["instructions"] = body.strip()
+        return profile
     except Exception as e:
         logger.warning(f"Could not load profile for agent '{agent_name}': {e}")
         return None

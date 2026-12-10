@@ -1,4 +1,6 @@
 import asyncio
+import functools
+import inspect
 import logging
 import datetime
 import re
@@ -23,6 +25,7 @@ from app.models import (
 )
 from app.modules.agents.domain.entities import AgentState
 from app.modules.agents.domain import alejandria
+from app.platform.projects import generated, profiles as project_profiles
 from app.platform.projects.resolution import slug_for_project_id, slug_from_state
 from app.platform.engine.agents import (
     MODO_CAPACIDADES, bundle_for, get_agent, resolve_runner, uses_llm,
@@ -532,8 +535,12 @@ async def _load_project_agents(
     """Perfiles de los agentes del flujo creados desde la interfaz en **este** proyecto (#786).
 
     Los agentes registrados por una plantilla quedan fuera: tienen su propio runner.
+    En un proyecto generado, los agentes de su plantilla usan el perfil de la plantilla.
     """
-    names = [name for name in flow if get_agent(name) is None]
+    names = [
+        name for name in flow
+        if get_agent(name) is None and not project_profiles.declared_by_project(name)
+    ]
     if project_id is None or not names:
         return {}
     async with AsyncSessionLocal() as session:
@@ -701,6 +708,24 @@ async def _halt_for_human_review(
     return True
 
 
+def _in_project_scope(run):
+    """Ejecuta `run` viendo solo los agentes y perfiles de su proyecto (SPEC-045/AC15).
+
+    Con un proyecto empaquetado no cambia nada. Con uno generado sin plantilla utilizable,
+    falla aquí, antes de ejecutar nada.
+    """
+    signature = inspect.signature(run)
+
+    @functools.wraps(run)
+    async def wrapper(*args, **kwargs):
+        project = signature.bind(*args, **kwargs).arguments.get("project")
+        slug = await slug_for_project_id(project.project_id if project else None)
+        with generated.scope(slug):
+            return await run(*args, **kwargs)
+
+    return wrapper
+
+
 class Orchestrator:
     """Dynamically compiles and executes a LangGraph flow for article generation."""
 
@@ -728,6 +753,15 @@ class Orchestrator:
         if not flow_sequence:
             raise ValueError("flow_sequence cannot be empty")
 
+        with generated.scope(project_slug):
+            return Orchestrator._compile(flow_sequence, project_slug, project_agents)
+
+    @staticmethod
+    def _compile(
+        flow_sequence: List[str],
+        project_slug: Optional[str],
+        project_agents: Optional[Dict[str, Dict[str, Any]]],
+    ) -> Any:
         alejandria.register_project(project_slug)
         project_agents = project_agents or {}
         # La secuencia la pide quien lanza el pipeline (puede ser un subconjunto:
@@ -755,6 +789,7 @@ class Orchestrator:
         )
 
     @classmethod
+    @_in_project_scope
     async def run(
         cls,
         article_id: uuid.UUID,

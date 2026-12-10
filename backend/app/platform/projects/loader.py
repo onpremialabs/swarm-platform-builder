@@ -87,12 +87,20 @@ class ProjectPackage:
     reporting_guides: Tuple[ReportingGuide, ...] = ()
     #: aprobación (`approval:`, SPEC-032/AC18): si quien lanzó el pipeline puede aprobar lo suyo; por defecto no.
     approval: ApprovalConfig = ApprovalConfig()
+    #: plantilla guardada en la base (`platform/projects/generated.py`), no en `backend/projects/`.
+    generated: bool = False
 
     def profile_path(self, agent: str) -> Optional[Path]:
         return self.profiles.get(agent)
 
     def register(self) -> None:
-        """Da de alta los agentes del proyecto en el motor. Idempotente."""
+        """Da de alta los agentes del proyecto en el motor. Idempotente.
+
+        Los de un proyecto generado no: el registro es global y por nombre, así que se ven
+        solo dentro de su ámbito (`generated.scope`).
+        """
+        if self.generated:
+            return
         for agente in self.agents:
             register_agent(agente)
 

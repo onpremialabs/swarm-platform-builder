@@ -36,6 +36,8 @@ class ProjectUseCaseType(str, Enum):
     TIQUETING = "tiqueting"
     DISENO = "diseno"
     CUSTOM = "custom"
+    #: Creado por el generador (SPEC-045): su plantilla está en `project_templates`.
+    GENERATED = "generated"
 
 
 class ScientificFormat(str, Enum):

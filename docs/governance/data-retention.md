@@ -19,7 +19,7 @@ Qué guarda la plataforma, cuánto tiempo y cómo se purga. Las ventanas viven e
 | Conjunto | Contiene | PII |
 |---|---|---|
 | `users` | correo, nombre, hash de contraseña, rol | **Sí** |
-| `projects`, `agent_profiles`, `saved_flows` | configuración de la plataforma | No |
+| `projects`, `agent_profiles`, `saved_flows`, `project_templates` | configuración de la plataforma | No |
 | `articles` | título, cuerpo, resumen, autores, HTML maquetado | Nombres de autor |
 | `library_documents` | biblioteca de investigación: DOI, título, autores, año, revista, estado de curación y de verificación (SPEC-034) | Nombres de autor; referencia a quien lo añadió |
 | `user_project_access` | qué usuario accede a qué proyecto | Referencia |

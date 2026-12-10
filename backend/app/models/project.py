@@ -2,7 +2,7 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import Column, String, DateTime, Boolean, UUID as SA_UUID, ForeignKey, Text, Enum as SA_Enum, UniqueConstraint, JSON
 
 from app.core.database import Base
@@ -42,6 +42,14 @@ class ProjectCreateDTO(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
     description: str = Field(default="", max_length=1000)
     use_case_type: ProjectUseCaseType = ProjectUseCaseType.CUSTOM
+
+    @field_validator("use_case_type")
+    @classmethod
+    def not_generated(cls, value):
+        """Un proyecto generado solo lo crea el generador: a mano quedaría sin plantilla."""
+        if value == ProjectUseCaseType.GENERATED:
+            raise ValueError("Un proyecto generado no se puede crear a mano")
+        return value
 
 
 class ProjectResponse(BaseModel):
