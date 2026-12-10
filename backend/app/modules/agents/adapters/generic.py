@@ -21,8 +21,6 @@ logger = logging.getLogger(__name__)
 
 #: `role: reviewer` en el frontmatter convierte al agente en revisor: puntúa y gobierna un bucle.
 REVIEWER_ROLE = "reviewer"
-REVIEW_THRESHOLD = 80
-REVIEW_MAX_LOOPS = 3
 #: `archetype: <id>` en el frontmatter: el agente es uno del catálogo cerrado (SPEC-045).
 REVIEWER_ARCHETYPE = "revisor"
 #: Claves del estado en las que un arquetipo entrega un documento (catálogo, `writes`).
@@ -53,6 +51,28 @@ _DEFAULT_TEMPLATE = (
 )
 #: La de un arquetipo no pide concisión: lo que entrega es el documento, no un comentario.
 _ARCHETYPE_TEMPLATE = _DEFAULT_TEMPLATE.replace("Respond concisely and in", "Respond in")
+
+
+def review_settings(profile: Dict[str, Any]) -> Tuple[int, int]:
+    """Umbral y vueltas de un revisor: lo que declare su perfil o el valor por defecto.
+
+    Los límites son los del control `review_loop` del catálogo. Fuera de ellos falla: un
+    umbral 0 aprobaría cualquier cosa.
+    """
+    limits = get_catalog().controls["review_loop"].params
+    values = []
+    for key, name in (("review_threshold", "threshold"), ("review_max_loops", "max_loops")):
+        param = limits[name]
+        value = profile.get(key)
+        if value is None:
+            value = param.default
+        if isinstance(value, bool) or not isinstance(value, int) \
+                or not param.minimum <= value <= param.maximum:
+            raise ValueError(
+                f"'{key}' debe ser un entero entre {param.minimum} y {param.maximum} (recibido {value!r})"
+            )
+        values.append(value)
+    return values[0], values[1]
 
 
 def load_agent_profile(agent_name: str) -> Optional[Dict[str, Any]]:
@@ -92,6 +112,8 @@ def load_agent_profile(agent_name: str) -> Optional[Dict[str, Any]]:
             "name": agent_name,
             "archetype": archetype,
             "role": REVIEWER_ROLE if archetype == REVIEWER_ARCHETYPE else role,
+            "review_threshold": frontmatter.get("review_threshold"),
+            "review_max_loops": frontmatter.get("review_max_loops"),
             "temperature": frontmatter.get("temperature", 0.7),
             "prompt_template": frontmatter.get("prompt_template", "").strip(),
             "rag_enabled": frontmatter.get("rag_enabled", False),
@@ -113,9 +135,13 @@ def profile_from_db(row: Any) -> Dict[str, Any]:
     Sin `prompt_template`, su `content` —la descripción que escribió la persona— son las
     instrucciones del agente.
     """
+    archetype = row.archetype or ""
     return {
         "name": row.slug,
-        "role": "",
+        "archetype": archetype,
+        "role": REVIEWER_ROLE if archetype == REVIEWER_ARCHETYPE else "",
+        "review_threshold": row.review_threshold,
+        "review_max_loops": row.review_max_loops,
         "temperature": row.temperature,
         "prompt_template": (row.prompt_template or "").strip(),
         "instructions": (row.content or "").strip(),
@@ -200,7 +226,9 @@ def _with_inputs(
     return "\n\n".join([prompt, *sections])
 
 
-def _review_result(agent_name: str, response: str, state: Dict[str, Any]) -> Dict[str, Any]:
+def _review_result(
+    agent_name: str, response: str, state: Dict[str, Any], threshold: int,
+) -> Dict[str, Any]:
     """Estado que deja un revisor. Sin una puntuación legible falla: nunca se da por aprobado."""
     match = re.search(r"\{.*\}", response, re.DOTALL)
     try:
@@ -215,7 +243,7 @@ def _review_result(agent_name: str, response: str, state: Dict[str, Any]) -> Dic
     feedback = data.get("feedback") or []
     if not isinstance(feedback, list):
         feedback = [feedback]
-    approved = score >= REVIEW_THRESHOLD
+    approved = score >= threshold
     loop_count = state.get("loop_count") or 0
     return {
         "approval_score": int(score),
@@ -403,8 +431,9 @@ async def run_generic_agent(
         raise RuntimeError(f"El LLM devolvió una respuesta vacía para el agente '{agent_name}'")
 
     if reviewer:
-        result = _review_result(agent_name, output_text, state)
-        log(f"👁️ Puntuación: {result['approval_score']}/100")
+        threshold, _max_loops = review_settings(profile)
+        result = _review_result(agent_name, output_text, state, threshold)
+        log(f"👁️ Puntuación: {result['approval_score']}/100 (mínimo {threshold})")
         return result
 
     log(f"✅ Respuesta generada ({len(output_text.split())} palabras).")
