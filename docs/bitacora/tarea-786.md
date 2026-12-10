@@ -3,6 +3,7 @@
 - **Fecha:** 2026-12-10
 - **Issue:** [#786](https://github.com/onpremialabs/swarm-platform-builder/issues/786)
 - **Rama:** `fix/786-agentes-de-la-interfaz` → `develop`
+- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/787
 
 ## Qué se hizo
 
