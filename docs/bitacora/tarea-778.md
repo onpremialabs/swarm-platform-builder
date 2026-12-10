@@ -3,7 +3,7 @@
 ## 2026-12-10 — Completada ✅
 
 - **Rama:** `fix/778-extracto-completo-juez` (desde `origin/develop`)
-- **PR:** `Closes #778` → `develop`
+- **PR:** #780 (`Closes #778`) → `develop`
 - **Spec/ADR:** SPEC-035 (AC3), sin cambios de texto
 - **Dependencias:** ninguna
 
