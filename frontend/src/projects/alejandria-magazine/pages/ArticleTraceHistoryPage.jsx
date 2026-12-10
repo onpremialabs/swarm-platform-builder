@@ -6,6 +6,8 @@ import {
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { agentsApi } from '../../../platform/api/agents';
+import { projectsApi } from '../../../platform/api/projects';
+import { articlesApi } from '../api/articles';
 import { agentMeta } from '../../../platform/agentCatalog';
 import { useProjectStore } from '../../../platform/store/projectStore';
 import ArticleCitations from '../components/ArticleCitations';
@@ -40,11 +42,25 @@ function AgentIcon({agent}) {
 function Card({title,children}) { return <section className="ath-card"><h2>{title}</h2>{children}</section>; }
 function Json({value}) { return <pre className="ath-json">{JSON.stringify(value,null,2)}</pre>; }
 
+// El historial responde 404 si el artículo es de otro proyecto que el activo (aislamiento).
+// Devuelve ese proyecto, o null si no es el caso o la persona no tiene acceso a él.
+async function findOwnerProject(articleId, activeProjectId) {
+  try {
+    const { project_id: owner } = await articlesApi.get(articleId);
+    if (!owner || owner === activeProjectId) return null;
+    return (await projectsApi.list()).find(p => p.id === owner) || null;
+  } catch {
+    return null;
+  }
+}
+
 export default function ArticleTraceHistoryPage() {
   const { t } = useT();
   const statusLabel = value => (STATUS_KEYS.includes(value) ? t(`history.status.${value}`) : value);
   const {id} = useParams();
   const projectId = useProjectStore(s => s.activeProject?.id);
+  const selectProject = useProjectStore(s => s.selectProject);
+  const [otherProject,setOtherProject] = useState(null);
   const [params,setParams] = useSearchParams();
   const requested = params.get('execution');
   const [history,setHistory] = useState(null);
@@ -60,9 +76,14 @@ export default function ArticleTraceHistoryPage() {
   const [selected,setSelected] = useState(null);
   useEffect(() => {
     const control = new AbortController();
-    setHistory(null); setDetail(null); setError('');
+    setHistory(null); setDetail(null); setError(''); setOtherProject(null);
     agentsApi.getTraceHistory(id,control.signal).then(result => { if (!control.signal.aborted) setHistory({...result,projectId}); })
-      .catch(e => { if (!control.signal.aborted) setError(e.response?.status === 403 ? 'history.errorForbidden' : 'history.errorLoad'); });
+      .catch(async e => {
+        const owner = e.response?.status === 404 ? await findOwnerProject(id,projectId) : null;
+        if (control.signal.aborted) return;
+        if (owner) setOtherProject(owner);
+        else setError(e.response?.status === 403 ? 'history.errorForbidden' : 'history.errorLoad');
+      });
     return () => control.abort();
   },[id,projectId,refresh]);
   const currentHistory = history?.article_id === id && history?.projectId === projectId ? history : null;
@@ -103,7 +124,14 @@ export default function ArticleTraceHistoryPage() {
         <button className="btn btn-secondary btn-sm" onClick={() => setRefresh(n => n + 1)}>{t('common.retry')}</button>
       </div>
     )}
-    {!currentHistory && !error && <p role="status">{t('history.loading')}</p>}
+    {otherProject && (
+      <div role="alert" className="ath-alert">
+        <CircleAlert size={16} aria-hidden="true" />
+        <span>{t('history.otherProject', { name: otherProject.name })}</span>
+        <button className="btn btn-secondary btn-sm" onClick={() => selectProject(otherProject)}>{t('history.switchProject')}</button>
+      </div>
+    )}
+    {!currentHistory && !error && !otherProject && <p role="status">{t('history.loading')}</p>}
     {currentHistory && <><div className="ath-toolbar"><label>{t('history.execution')} <select className="input" aria-label={t('history.selectExecution')} value={executionId||''} onChange={e=>setParams({execution:e.target.value})}>{currentHistory.executions.map(e=><option key={e.id} value={e.id}>{t('history.executionOption', { n: e.run_number, date: date(e.started_at), status: statusLabel(e.status) })}</option>)}</select></label><button className="btn btn-secondary btn-sm" disabled={!data} onClick={exportTrace}><Download size={14}/>{t('history.exportJsonl')}</button></div>
     {!currentHistory.executions.length && <Card title={t('history.noTracesTitle')}><p>{t('history.noTraces')}</p></Card>}
     {busy && <p role="status">{t('history.loadingExecution')}</p>}
