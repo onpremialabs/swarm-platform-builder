@@ -1,6 +1,6 @@
 # SPEC-045: Generador de proyectos — de una necesidad descrita a un proyecto con sus agentes y su harness, desde un catálogo cerrado
 
-- **Estado:** Draft
+- **Estado:** Ready
 - **Autor:** Equipo de plataforma (borrador asistido)
 - **Fecha:** 2026-12-10
 - **Épica:** E33 (GitHub Project)
@@ -30,18 +30,19 @@ Crear un proyecto para un caso de uso nuevo exige hoy escribirlo a mano en el re
   (`backend/app/platform/projects/resolution.py:30-39`).
 - **El planificador no crea nada.** SPEC-043 elige agentes de un catálogo cerrado, pero ese
   catálogo son los que el proyecto **ya declara**.
-- **El agente genérico no sirve todavía para componer un pipeline.**
-  - Devuelve su resultado en `agent_output`
-    (`backend/app/modules/agents/adapters/generic.py:216`), una clave que `AgentState` no
-    declara: el agente siguiente no la recibe.
-  - Si el LLM falla, el texto del error se devuelve como si fuera el resultado
-    (`generic.py:211-214`).
-  - No emite puntuación, y `approval_score` arranca en `100.0`
-    (`modules/agents/application/use_cases.py:665`): un revisor genérico **aprueba
-    siempre** (`platform/engine/routing.py:89`).
-- **Los perfiles se buscan por nombre en todos los proyectos a la vez**
+- **Los agentes genéricos no tienen papeles definidos.** Ya se pasan la salida, fallan
+  cerrado y pueden revisar (#784), los creados desde la interfaz se ejecutan (#786) y el
+  resultado queda en el artículo (#788). Falta lo que un proyecto generado necesita:
+  - Todos escriben en `agent_output`: no pueden entregar su trabajo como investigación
+    (`research_data`) o borrador (`draft_text`) a un agente de plantilla.
+  - El umbral y las vueltas de un revisor genérico son constantes del código
+    (`REVIEW_THRESHOLD`, `REVIEW_MAX_LOOPS` en `modules/agents/adapters/generic.py`).
+  - Solo un fichero `.agent.md` puede declarar `role: reviewer`; un perfil guardado en base
+    de datos, no.
+- **Los perfiles `.agent.md` se buscan por nombre en todos los proyectos a la vez**
   (`platform/projects/profiles.py`, `_indice`): dos proyectos con un agente `revisor`
-  compartirían el primer perfil encontrado.
+  comparten el primer perfil encontrado. Y la plantilla (grafo, compuerta, investigación)
+  solo puede salir del repositorio.
 - **Una plantilla puede nombrar cualquier función Python.** El cargador solo exige que
   `entrypoint` tenga forma `modulo:atributo` (`platform/projects/loader.py:167-168`) y el
   motor lo importa (`platform/engine/agents.py:60`). Es aceptable en ficheros revisados
@@ -231,7 +232,7 @@ empaquetada, que sigue siendo su única definición.
 | Pieza | Dónde | Qué hace |
 |---|---|---|
 | Catálogo y carga | `platform/generator/catalog.py` | Lee y valida el catálogo (AC1, AC2) |
-| Runners de arquetipo | `modules/agents/adapters/generic.py` | Leen y escriben claves de `AgentState`; fallan cerrado (AC3–AC5) |
+| Runners de arquetipo | `modules/agents/adapters/generic.py` | Amplían el runner de #784: cada arquetipo escribe su clave de `AgentState` y el revisor toma umbral y vueltas del diseño (AC3–AC5) |
 | Diseñador | `platform/generator/designer.py` | Diálogo y propuesta; reutiliza el patrón de `platform/planner/context_agent.py` y `propose.py` |
 | Validador y riesgo | `platform/generator/validate.py`, `risk.py` | Sin LLM (AC8, AC11) |
 | Compilador | `platform/generator/compile.py` | Diseño → plantilla v1 + perfiles, validados por `platform/projects/loader.py` |
@@ -302,7 +303,8 @@ escribe en `backend/projects/`.
 ## 8. Backlog (sincronización SDD)
 
 El orden importa: primero los agentes del catálogo tienen que funcionar (T33.2–T33.3) y la
-resolución por proyecto (T33.4); la generación va después.
+resolución por proyecto (T33.4); la generación va después. T33.2–T33.4 parten de lo ya hecho
+en #784, #786 y #788.
 
 ```yaml
 # sdd-sync v1
@@ -317,12 +319,12 @@ tasks:
     depends_on: []
     acceptance: [AC1, AC2, AC19]
   - id: T33.2
-    title: "Arquetipos genéricos que pasan su salida al agente siguiente y fallan cerrado"
+    title: "Arquetipos que entregan su trabajo como investigación o borrador"
     sev: high
     depends_on: [T33.1]
     acceptance: [AC3, AC5]
   - id: T33.3
-    title: "Arquetipo revisor: puntuación estructurada que gobierna el bucle de revisión"
+    title: "Arquetipo revisor con umbral y vueltas configurables, también en perfiles de base de datos"
     sev: high
     depends_on: [T33.2]
     acceptance: [AC4]
