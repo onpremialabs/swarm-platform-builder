@@ -3,6 +3,7 @@
 - **Fecha:** 2026-12-10
 - **Issue:** #816
 - **Rama:** chore/816-quitar-plan-redaccion
+- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/818
 
 ## Qué se hizo
 
