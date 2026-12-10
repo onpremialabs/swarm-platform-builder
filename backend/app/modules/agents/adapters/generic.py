@@ -3,11 +3,13 @@ import json
 import logging
 import re
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, Tuple
 
 import yaml
 
-from app.platform.capabilities.rag import fetch_agent_context
+from app.platform.capabilities.binding import provider
+from app.platform.capabilities.rag import LIBRARY_AGENT, fetch_agent_context, semantic_search_results
+from app.platform.generator import get_catalog
 from app.platform.project_context import collection_for_state
 from app.platform.llm import (
     call_llm, resolve_agent_model, resolve_agent_temperature,
@@ -21,6 +23,20 @@ logger = logging.getLogger(__name__)
 REVIEWER_ROLE = "reviewer"
 REVIEW_THRESHOLD = 80
 REVIEW_MAX_LOOPS = 3
+#: `archetype: <id>` en el frontmatter: el agente es uno del catálogo cerrado (SPEC-045).
+REVIEWER_ARCHETYPE = "revisor"
+#: Claves del estado en las que un arquetipo entrega un documento (catálogo, `writes`).
+_DOCUMENT_KEYS = ("research_data", "draft_text")
+_LIBRARY_FRAGMENTS = 8
+
+#: Qué se le pide a cada arquetipo cuando su perfil no trae plantilla propia.
+_ARCHETYPE_TASKS = {
+    "recuperador": "Gather and organise the material from the knowledge base context that is relevant "
+                   "to the title. Do not add facts that are not in that context; if there is none, say so.",
+    "redactor": "Write the document using only the research material. Address the reviewer comments if "
+                "there are any.",
+    "revisor": "Evaluate the work and justify your score.",
+}
 
 _REVIEW_FORMAT = (
     "Return ONLY a JSON object with this schema:\n"
@@ -32,9 +48,11 @@ _DEFAULT_TEMPLATE = (
     "Article title: {title}\n"
     "Keywords: {keywords}\n\n"
     "{context_section}"
-    "Task: Process the article content and produce a useful output.\n\n"
+    "Task: {task}\n\n"
     "Respond concisely and in the same language as the title."
 )
+#: La de un arquetipo no pide concisión: lo que entrega es el documento, no un comentario.
+_ARCHETYPE_TEMPLATE = _DEFAULT_TEMPLATE.replace("Respond concisely and in", "Respond in")
 
 
 def load_agent_profile(agent_name: str) -> Optional[Dict[str, Any]]:
@@ -68,9 +86,12 @@ def load_agent_profile(agent_name: str) -> Optional[Dict[str, Any]]:
         # bloque `models:` de este mismo fichero. Antes había aquí un
         # `or "llama3.2:1b"` —un id de Ollama— que con `LLM_PROVIDER=anthropic`
         # viajaba tal cual a la API de Claude.
+        archetype = str(frontmatter.get("archetype") or "").strip().lower()
+        role = str(frontmatter.get("role") or "").strip().lower()
         return {
             "name": agent_name,
-            "role": str(frontmatter.get("role") or "").strip().lower(),
+            "archetype": archetype,
+            "role": REVIEWER_ROLE if archetype == REVIEWER_ARCHETYPE else role,
             "temperature": frontmatter.get("temperature", 0.7),
             "prompt_template": frontmatter.get("prompt_template", "").strip(),
             "rag_enabled": frontmatter.get("rag_enabled", False),
@@ -107,12 +128,15 @@ def profile_from_db(row: Any) -> Dict[str, Any]:
     }
 
 
-def _render_template(template: str, agent_name: str, state: Dict[str, Any], rag_context: str) -> str:
+def _render_template(
+    template: str, agent_name: str, state: Dict[str, Any], rag_context: str, task: str = "",
+) -> str:
     """Substitute template variables with values from AgentState."""
     context_section = f"### Context from knowledge base:\n{rag_context}\n\n" if rag_context else ""
 
     variables = {
         "agent_name": agent_name,
+        "task": task or "Process the article content and produce a useful output.",
         "title": state.get("title", ""),
         "keywords": ", ".join(state.get("keywords") or []),
         "research_data": state.get("research_data", ""),
@@ -145,7 +169,10 @@ def _work_under_review(agent_name: str, state: Dict[str, Any]) -> str:
     return state.get("agent_output") or state.get("draft_text") or ""
 
 
-def _with_inputs(prompt: str, template: str, agent_name: str, state: Dict[str, Any], reviewer: bool) -> str:
+def _with_inputs(
+    prompt: str, template: str, agent_name: str, state: Dict[str, Any], reviewer: bool,
+    reads: Tuple[str, ...] = (),
+) -> str:
     """Añade al prompt lo que viene de otros agentes y la plantilla no pide por su nombre (#784)."""
     sections = []
     if reviewer:
@@ -157,6 +184,12 @@ def _with_inputs(prompt: str, template: str, agent_name: str, state: Dict[str, A
         sections.append(_REVIEW_FORMAT)
     else:
         previous = state.get("agent_output") or ""
+        research = (state.get("research_data") or "") if "research_data" in reads else ""
+        if research:
+            if "{research_data}" not in template:
+                sections.append(f"### Research material:\n{research}")
+            if previous == research:
+                previous = ""  # es lo mismo: no se manda dos veces
         if previous and "{agent_output}" not in template:
             sections.append(f"### Output of the previous step:\n{previous}")
         # Los comentarios solo se piden atender si la última revisión no aprobó.
@@ -195,6 +228,31 @@ def _review_result(agent_name: str, response: str, state: Dict[str, Any]) -> Dic
     }
 
 
+async def _search_library(
+    agent_name: str, state: Dict[str, Any], collection: str, doc_ids: Optional[list],
+) -> str:
+    """Fragmentos de la biblioteca del proyecto sobre el título y las palabras clave."""
+    from app.core.config import settings
+
+    query = " ".join([state.get("title") or "", *(state.get("keywords") or [])]).strip()
+    search = provider(state, "rag_results", semantic_search_results)
+    results = await search(
+        query=query or "research",
+        qdrant_url=settings.QDRANT_URL,
+        collection=collection,
+        agent_name=[agent_name, LIBRARY_AGENT],
+        ollama_base_url=settings.OLLAMA_BASE_URL,
+        embedding_model=settings.OLLAMA_EMBED_MODEL,
+        limit=_LIBRARY_FRAGMENTS,
+        api_key=settings.QDRANT_API_KEY,
+        doc_ids=doc_ids,
+    ) or []
+    return "\n\n---\n\n".join(
+        f"[{r.get('doc_title') or r.get('filename') or 'documento'}]\n{r['text']}"
+        for r in results if r.get("text")
+    )
+
+
 async def run_generic_agent(
     agent_name: str, state: Dict[str, Any], profile: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
@@ -204,6 +262,11 @@ async def run_generic_agent(
     prompt_template with the current state, calling the LLM, and returning
     the result under the 'agent_output' key, which the next agent receives.
     A profile with `role: reviewer` returns a score and feedback instead.
+
+    A profile with `archetype:` is an agent from the closed catalog (SPEC-045): it
+    also delivers its work under the key the catalog declares (`research_data`,
+    `draft_text`) and receives what it declares it reads. The retriever searches
+    the project library.
 
     Also injects RAG context if rag_enabled is set in the profile.
 
@@ -226,6 +289,16 @@ async def run_generic_agent(
             "body": "",
         }
 
+    archetype = None
+    if profile.get("archetype"):
+        archetype = get_catalog().archetypes.get(profile["archetype"])
+        if archetype is None:
+            raise RuntimeError(
+                f"El agente '{agent_name}' declara un arquetipo que no está en el catálogo: "
+                f"'{profile['archetype']}'"
+            )
+    searches_library = archetype is not None and "rag_results" in archetype.capabilities
+
     # Fetch RAG context if enabled
     agent_cfg = state.get("agent_settings", {}).get(agent_name, {})
     rag_enabled = agent_cfg.get("rag_enabled") if agent_cfg.get("rag_enabled") is not None else profile.get("rag_enabled", False)
@@ -236,7 +309,14 @@ async def run_generic_agent(
     rag_doc_ids = agent_cfg.get("rag_doc_ids") or profile.get("rag_doc_ids") or None
 
     rag_context = ""
-    if rag_enabled:
+    if searches_library:
+        log(f"🔎 Buscando en la biblioteca del proyecto (colección '{rag_collection}')...")
+        rag_context = await _search_library(agent_name, state, rag_collection, rag_doc_ids)
+        if rag_context:
+            log(f"✅ Biblioteca: {len(rag_context.split())} palabras de material encontradas.")
+        else:
+            log("⚠️ La biblioteca del proyecto no devolvió material.", "warning")
+    elif rag_enabled:
         if graph_rag_enabled:
             log(f"🕸️ Buscando contexto mediante Graph RAG en colección '{rag_collection}'...")
             from app.platform.capabilities.rag import graph_rag_search_context
@@ -295,12 +375,14 @@ async def run_generic_agent(
 
     # Build the prompt
     own_template = agent_cfg.get("prompt_template") or profile["prompt_template"]
-    template = own_template or _DEFAULT_TEMPLATE
-    prompt = _render_template(template, agent_name, state, rag_context)
+    template = own_template or (_ARCHETYPE_TEMPLATE if archetype else _DEFAULT_TEMPLATE)
+    task = _ARCHETYPE_TASKS.get(archetype.id, "") if archetype else ""
+    prompt = _render_template(template, agent_name, state, rag_context, task)
     if not own_template and profile.get("instructions"):
         prompt = f"{profile['instructions']}\n\n{prompt}"
     reviewer = profile.get("role") == REVIEWER_ROLE
-    prompt = _with_inputs(prompt, template, agent_name, state, reviewer)
+    prompt = _with_inputs(prompt, template, agent_name, state, reviewer,
+                          archetype.reads if archetype else ())
 
     # Misma cascada que los agentes del núcleo (SPEC-023/AC3):
     # `agent_settings.model` → `models[<proveedor>]` del `.agent.md` → `model`
@@ -326,4 +408,7 @@ async def run_generic_agent(
         return result
 
     log(f"✅ Respuesta generada ({len(output_text.split())} palabras).")
-    return {"agent_output": output_text}
+    result = {"agent_output": output_text}
+    if archetype:
+        result.update({key: output_text for key in archetype.writes if key in _DOCUMENT_KEYS})
+    return result
