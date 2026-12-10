@@ -169,12 +169,12 @@ export function stageStates({ article, runs, gateData, agentIds }) {
     : report.criteria?.passed ? 'done' : 'failed';
   const published = article?.status === 'published';
   const approved = published || article?.status === 'approved';
-  stages.push({ id: 'gate', label: 'Compuerta', state: gateState });
+  stages.push({ id: 'gate', label: 'Compuerta', labelKey: 'stages.gate', state: gateState });
   stages.push({
-    id: 'approval', label: 'Aprobación humana',
+    id: 'approval', label: 'Aprobación humana', labelKey: 'stages.approval',
     state: approved ? 'done' : gateState === 'done' ? 'current' : 'pending',
   });
-  stages.push({ id: 'published', label: 'Publicado', state: published ? 'done' : 'pending' });
+  stages.push({ id: 'published', label: 'Publicado', labelKey: 'stages.published', state: published ? 'done' : 'pending' });
   return stages;
 }
 

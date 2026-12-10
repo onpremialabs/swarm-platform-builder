@@ -16,6 +16,8 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 REPO_DIR = Path(__file__).resolve().parents[2]
 PROYECTO = REPO_DIR / "frontend" / "src" / "projects" / "alejandria-magazine"
 I18N = PROYECTO / "i18n"
@@ -137,9 +139,33 @@ def test_los_plurales_traen_la_forma_other():
             assert f"{m.group(1)}_other" in es, f"{clave} sin {m.group(1)}_other"
 
 
-def test_el_catalogo_en_provisional_tiene_las_mismas_claves():
-    """Hasta T29.9, `en.json` copia `es.json` para que la paridad de T29.13 siga activa."""
+def test_el_catalogo_en_tiene_las_mismas_claves():
     assert set(_catalogo("en")) == set(_catalogo("es"))
+
+
+@pytest.mark.parametrize("carpeta", [
+    PROYECTO / "i18n",
+    PROYECTO.parents[1] / "platform" / "i18n",
+])
+def test_el_catalogo_en_esta_traducido(carpeta):
+    """T29.9: `en.json` fue durante un tiempo una copia de `es.json`.
+
+    La paridad de claves no lo detecta. Se busca ortografía española en los valores
+    ingleses; la única excepción es el nombre del idioma en su propio idioma.
+    """
+    def hojas(nodo, ruta=""):
+        if isinstance(nodo, dict):
+            for k, v in nodo.items():
+                yield from hojas(v, f"{ruta}.{k}" if ruta else k)
+        else:
+            yield ruta, nodo
+
+    en = json.loads((carpeta / "en.json").read_text(encoding="utf-8"))
+    en_espanol = {
+        k: v for k, v in hojas(en)
+        if re.search(r"[áéíóúñ¿¡]", v, re.IGNORECASE) and v != "Español"
+    }
+    assert not en_espanol
 
 
 def test_la_revista_publica_monta_el_proveedor_y_registra_los_mensajes():

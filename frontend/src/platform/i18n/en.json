@@ -1,481 +1,481 @@
 {
   "edge": {
-    "deleteNamed": "Eliminar {name}",
-    "delete": "Eliminar conexión"
+    "deleteNamed": "Delete {name}",
+    "delete": "Delete connection"
   },
   "node": {
     "agentBadge": "agent",
-    "condition": "Condición"
+    "condition": "Condition"
   },
   "states": {
-    "loading": "Cargando…",
-    "loadError": "No se pudieron cargar los datos",
-    "retry": "Reintentar"
+    "loading": "Loading…",
+    "loadError": "The data could not be loaded",
+    "retry": "Retry"
   },
   "modal": {
-    "close": "Cerrar"
+    "close": "Close"
   },
   "flows": {
-    "labelWithPublisher": "Pasa por compuerta y aprobación humana",
-    "labelWithoutPublisher": "No publica: queda en borrador",
-    "confirmDelete": "¿Eliminar este flujo?",
-    "deleted": "Flujo eliminado",
-    "deleteError": "Error al eliminar",
-    "title": "Flujos",
-    "subtitle": "Pipelines guardados",
-    "new": "Nuevo flujo",
-    "loadingList": "Cargando flujos…",
-    "emptyTitle": "Sin flujos guardados",
-    "emptyDescription": "Crea tu primer pipeline en el Flow Designer.",
-    "create": "Crear flujo",
-    "edit": "Editar",
-    "delete": "Eliminar"
+    "labelWithPublisher": "Goes through the publication gate and human approval",
+    "labelWithoutPublisher": "Does not publish: stays as a draft",
+    "confirmDelete": "Delete this flow?",
+    "deleted": "Flow deleted",
+    "deleteError": "Error while deleting",
+    "title": "Flows",
+    "subtitle": "Saved pipelines",
+    "new": "New flow",
+    "loadingList": "Loading flows…",
+    "emptyTitle": "No saved flows",
+    "emptyDescription": "Create your first pipeline in the Flow Designer.",
+    "create": "Create flow",
+    "edit": "Edit",
+    "delete": "Delete"
   },
   "auth": {
-    "nameRequired": "El nombre es requerido",
-    "welcomeBack": "¡Bienvenido de vuelta!",
-    "accountCreated": "¡Cuenta creada!",
-    "brandLine1": "Plataforma",
-    "brandLine2": "IA Agentes",
-    "taglineProject": "Inicia sesión para volver a {project}.",
-    "taglineDefault": "Automatiza flujos de trabajo con agentes de inteligencia artificial.",
+    "nameRequired": "Name is required",
+    "welcomeBack": "Welcome back!",
+    "accountCreated": "Account created!",
+    "brandLine1": "Platform",
+    "brandLine2": "AI Agents",
+    "taglineProject": "Sign in to return to {project}.",
+    "taglineDefault": "Automate workflows with artificial intelligence agents.",
     "features": {
-      "designer": "Flow Designer visual con LangGraph",
-      "agents": "Agentes IA configurables por proyecto",
-      "realtime": "Ejecución en tiempo real con SSE",
-      "rag": "RAG integrado con base de conocimiento"
+      "designer": "Visual Flow Designer with LangGraph",
+      "agents": "AI agents configurable per project",
+      "realtime": "Real-time execution with SSE",
+      "rag": "Built-in RAG with a knowledge base"
     },
-    "login": "Iniciar sesión",
-    "createAccount": "Crear cuenta",
-    "subtitleProject": "Accede a {project}",
-    "subtitleLogin": "Accede a tu espacio de trabajo",
-    "subtitleRegister": "Crea tu cuenta para empezar",
-    "register": "Registrarse",
-    "fullName": "Nombre completo",
-    "fullNamePlaceholder": "Tu nombre",
+    "login": "Sign in",
+    "createAccount": "Create account",
+    "subtitleProject": "Access {project}",
+    "subtitleLogin": "Access your workspace",
+    "subtitleRegister": "Create your account to get started",
+    "register": "Sign up",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "Your name",
     "email": "Email",
-    "emailPlaceholder": "tu@email.com",
-    "password": "Contraseña",
-    "passwordHint": "Mínimo 6 caracteres",
-    "loading": "Cargando...",
-    "enter": "Entrar",
-    "noAccount": "¿No tienes cuenta? ",
-    "haveAccount": "¿Ya tienes cuenta? ",
-    "signUpLink": "Regístrate",
-    "signInLink": "Inicia sesión"
+    "emailPlaceholder": "you@email.com",
+    "password": "Password",
+    "passwordHint": "At least 6 characters",
+    "loading": "Loading...",
+    "enter": "Enter",
+    "noAccount": "Don't have an account? ",
+    "haveAccount": "Already have an account? ",
+    "signUpLink": "Sign up",
+    "signInLink": "Sign in"
   },
   "users": {
     "roles": {
       "admin": {
         "label": "Admin",
-        "desc": "Acceso total a la plataforma y gestión de usuarios"
+        "desc": "Full access to the platform and user management"
       },
       "redactor": {
-        "label": "Redactor",
-        "desc": "Puede crear y editar artículos, ejecutar pipelines"
+        "label": "Writer",
+        "desc": "Can create and edit articles and run pipelines"
       },
       "lector": {
-        "label": "Lector",
-        "desc": "Solo lectura de artículos publicados"
+        "label": "Reader",
+        "desc": "Read-only access to published articles"
       },
       "publico": {
-        "label": "Público",
-        "desc": "Acceso únicamente a la revista pública"
+        "label": "Public",
+        "desc": "Access to the public magazine only"
       }
     },
-    "loadError": "No se pudieron cargar los usuarios",
-    "roleUpdated": "Rol actualizado a \"{role}\"",
-    "roleError": "Error al actualizar rol",
-    "projectsLoadError": "Error al cargar proyectos del usuario",
-    "grantOk": "Acceso al proyecto concedido",
-    "grantError": "Error al conceder acceso",
-    "revokeOk": "Acceso al proyecto revocado",
-    "revokeError": "Error al revocar acceso",
-    "title": "Gestión de usuarios",
-    "subtitle": "Asigna roles y acceso a proyectos para los usuarios de la plataforma.",
-    "permissionsByRole": "Permisos por rol",
-    "loadingList": "Cargando usuarios…",
-    "empty": "No hay usuarios registrados",
+    "loadError": "The users could not be loaded",
+    "roleUpdated": "Role updated to \"{role}\"",
+    "roleError": "Error while updating the role",
+    "projectsLoadError": "Error while loading the user's projects",
+    "grantOk": "Project access granted",
+    "grantError": "Error while granting access",
+    "revokeOk": "Project access revoked",
+    "revokeError": "Error while revoking access",
+    "title": "User management",
+    "subtitle": "Assign roles and project access to platform users.",
+    "permissionsByRole": "Permissions by role",
+    "loadingList": "Loading users…",
+    "empty": "There are no registered users",
     "cols": {
-      "user": "Usuario",
+      "user": "User",
       "email": "Email",
-      "role": "Rol",
-      "projects": "Proyectos"
+      "role": "Role",
+      "projects": "Projects"
     },
-    "you": "(tú)",
-    "manageProjectsOf": "Gestionar proyectos de {name}",
-    "projects": "Proyectos",
-    "cannotChangeOwnRole": "No puedes cambiar tu propio rol",
-    "roleOf": "Rol de {name}",
-    "projectAccess": "Acceso a proyectos",
-    "noProjects": "Sin proyectos asignados",
-    "revokeAccessTo": "Revocar acceso a {name}",
-    "addProjectTo": "Añadir proyecto a {name}",
-    "addProject": "Añadir proyecto…"
+    "you": "(you)",
+    "manageProjectsOf": "Manage projects of {name}",
+    "projects": "Projects",
+    "cannotChangeOwnRole": "You cannot change your own role",
+    "roleOf": "Role of {name}",
+    "projectAccess": "Project access",
+    "noProjects": "No assigned projects",
+    "revokeAccessTo": "Revoke access to {name}",
+    "addProjectTo": "Add a project to {name}",
+    "addProject": "Add project…"
   },
   "projects": {
     "useCases": {
       "alejandria_magazine": {
         "label": "AlejandrIA Magazine",
-        "description": "Flujo editorial completo para revista científica."
+        "description": "Complete editorial flow for a scientific magazine."
       },
       "paper_cientifico": {
         "label": "Scientific paper",
         "description": "Manuscript for a journal or conference: agents, reporting guidelines (CONSORT, PRISMA, STROBE) and a preloaded flow."
       },
       "desarrollo": {
-        "label": "Desarrollo",
-        "description": "Agentes orientados a ciclos de desarrollo de software."
+        "label": "Development",
+        "description": "Agents for software development cycles."
       },
       "marketing": {
         "label": "Marketing",
-        "description": "Generación de contenido y campañas de marketing."
+        "description": "Content generation and marketing campaigns."
       },
       "tiqueting": {
-        "label": "Tiqueting",
-        "description": "Gestión y resolución automática de tickets de soporte."
+        "label": "Ticketing",
+        "description": "Automatic handling and resolution of support tickets."
       },
       "diseno": {
-        "label": "Diseño",
-        "description": "Flujos de revisión y producción de assets visuales."
+        "label": "Design",
+        "description": "Review and production flows for visual assets."
       },
       "custom": {
         "label": "Custom",
-        "description": "Crea tus propios agentes completamente desde cero."
+        "description": "Create your own agents entirely from scratch."
       }
     },
     "defaultName": "{type} Project",
-    "created": "Proyecto creado",
-    "chooseType": "Elige el tipo de proyecto",
-    "details": "Detalles del proyecto",
-    "change": "Cambiar",
-    "nameLabel": "Nombre del proyecto *",
-    "descriptionLabel": "Descripción (opcional)",
-    "back": "Atrás",
-    "createProject": "Crear proyecto",
-    "open": "Abrir proyecto {name}",
-    "system": "Sistema",
-    "deleteNamed": "Eliminar proyecto {name}",
-    "confirmDelete": "¿Eliminar \"{name}\"? Esta acción no se puede deshacer.",
-    "deleted": "Proyecto eliminado",
-    "loggedOut": "Sesión cerrada",
-    "logout": "Salir",
-    "title": "Tus proyectos",
-    "subtitle": "Selecciona un proyecto para continuar o crea uno nuevo.",
-    "newAria": "Crear nuevo proyecto",
-    "new": "Nuevo proyecto",
-    "loadingList": "Cargando proyectos…",
-    "emptyTitle": "No hay proyectos aún",
-    "emptyDescription": "Crea el primero con el botón de arriba."
+    "created": "Project created",
+    "chooseType": "Choose the project type",
+    "details": "Project details",
+    "change": "Change",
+    "nameLabel": "Project name *",
+    "descriptionLabel": "Description (optional)",
+    "back": "Back",
+    "createProject": "Create project",
+    "open": "Open project {name}",
+    "system": "System",
+    "deleteNamed": "Delete project {name}",
+    "confirmDelete": "Delete \"{name}\"? This cannot be undone.",
+    "deleted": "Project deleted",
+    "loggedOut": "Signed out",
+    "logout": "Sign out",
+    "title": "Your projects",
+    "subtitle": "Select a project to continue or create a new one.",
+    "newAria": "Create new project",
+    "new": "New project",
+    "loadingList": "Loading projects…",
+    "emptyTitle": "No projects yet",
+    "emptyDescription": "Create the first one with the button above."
   },
   "documents": {
-    "backfillDone_one": "Metadatos reprocesados en {count} documento(s)",
-    "backfillDone_other": "Metadatos reprocesados en {count} documento(s)",
-    "backfillNone": "No había documentos sin metadatos",
-    "backfillError": "No se pudieron reprocesar los metadatos",
-    "loadError": "No se pudo cargar la biblioteca vectorial",
-    "indexed": "{filename} indexado · {chunks} chunks en \"{collection}\"",
-    "uploadError": "Error al subir {name}",
-    "confirmDelete": "¿Eliminar \"{filename}\" de la colección \"{collection}\"?",
-    "deleted": "Documento eliminado",
-    "deleteError": "No se pudo eliminar el documento",
-    "title": "Biblioteca vectorial",
+    "backfillDone_one": "Metadata reprocessed for {count} document",
+    "backfillDone_other": "Metadata reprocessed for {count} documents",
+    "backfillNone": "There were no documents without metadata",
+    "backfillError": "The metadata could not be reprocessed",
+    "loadError": "The vector library could not be loaded",
+    "indexed": "{filename} indexed · {chunks} chunks in \"{collection}\"",
+    "uploadError": "Error while uploading {name}",
+    "confirmDelete": "Delete \"{filename}\" from the collection \"{collection}\"?",
+    "deleted": "Document deleted",
+    "deleteError": "The document could not be deleted",
+    "title": "Vector library",
     "docCount_one": "{count} doc",
     "docCount_other": "{count} docs",
-    "collectionCount_one": "{count} colección",
-    "collectionCount_other": "{count} colecciones",
+    "collectionCount_one": "{count} collection",
+    "collectionCount_other": "{count} collections",
     "chunkCount_one": "{count} chunk",
     "chunkCount_other": "{count} chunks",
-    "summary": "{docs} en {collections} · vectores en {backend}",
-    "intro": "Documentos vectorizados disponibles para que cualquier agente los consuma como RAG.",
-    "reload": "Recargar",
-    "backfillHint": "Re-extraer título y autores de documentos ya cargados",
-    "backfilling": "Reprocesando…",
-    "backfill": "Reprocesar metadatos",
-    "upload": "Subir documento",
-    "uploadToLibrary": "Subir a la biblioteca",
-    "close": "Cerrar",
-    "collectionLabel": "Colección:",
-    "dropzoneAria": "Zona de arrastre para subir archivos",
-    "onlyAccepted": "Solo .txt, .md y .pdf son aceptados",
-    "indexing": "Indexando…",
-    "dropOrClick": "Arrastra archivos o haz clic",
-    "limits": ".txt · .md · .pdf — máx. 10 MB",
-    "selectFilesAria": "Seleccionar archivos para la biblioteca RAG",
-    "loadingLibrary": "Cargando la biblioteca vectorial…",
-    "emptyTitle": "Biblioteca vacía",
-    "emptyDescription": "Sube documentos con el botón de arriba para vectorizarlos y ponerlos a disposición de los agentes.",
-    "collectionEmpty": "Colección vacía.",
-    "uploadedBy": "· subido por {name}",
-    "deleteNamed": "Eliminar {name}",
-    "citedTarget": "Documento citado: {filename}. Página citada: {page}. La biblioteca no muestra el contenido por páginas; abre el archivo en esa página.",
-    "citedTargetNoPage": "Documento citado: {filename}.",
-    "citedNotFound": "El documento citado ({doc}) no está en esta biblioteca o proyecto. Puede haberse eliminado."
+    "summary": "{docs} in {collections} · vectors in {backend}",
+    "intro": "Vectorised documents that any agent can use as RAG.",
+    "reload": "Reload",
+    "backfillHint": "Re-extract title and authors from documents already uploaded",
+    "backfilling": "Reprocessing…",
+    "backfill": "Reprocess metadata",
+    "upload": "Upload document",
+    "uploadToLibrary": "Upload to the library",
+    "close": "Close",
+    "collectionLabel": "Collection:",
+    "dropzoneAria": "Drag and drop area for uploading files",
+    "onlyAccepted": "Only .txt, .md and .pdf are accepted",
+    "indexing": "Indexing…",
+    "dropOrClick": "Drag files here or click",
+    "limits": ".txt · .md · .pdf — max. 10 MB",
+    "selectFilesAria": "Select files for the RAG library",
+    "loadingLibrary": "Loading the vector library…",
+    "emptyTitle": "Empty library",
+    "emptyDescription": "Upload documents with the button above to vectorise them and make them available to the agents.",
+    "collectionEmpty": "Empty collection.",
+    "uploadedBy": "· uploaded by {name}",
+    "deleteNamed": "Delete {name}",
+    "citedTarget": "Cited document: {filename}. Cited page: {page}. The library does not show content by page; open the file at that page.",
+    "citedTargetNoPage": "Cited document: {filename}.",
+    "citedNotFound": "The cited document ({doc}) is not in this library or project. It may have been deleted."
   },
   "dashboard": {
     "useCase": {
-      "alejandria_magazine": "Revista científica",
+      "alejandria_magazine": "Scientific magazine",
       "paper_cientifico": "Scientific paper",
-      "desarrollo": "Desarrollo de software",
+      "desarrollo": "Software development",
       "marketing": "Marketing",
-      "tiqueting": "Tiqueting",
-      "diseno": "Diseño",
-      "custom": "Proyecto custom"
+      "tiqueting": "Ticketing",
+      "diseno": "Design",
+      "custom": "Custom project"
     },
     "nav": {
       "flowDesigner": "Flow Designer",
-      "agents": "Agentes",
-      "flows": "Flujos",
-      "documents": "Documentos",
-      "users": "Usuarios",
-      "settings": "Configuración",
-      "logout": "Cerrar sesión",
+      "agents": "Agents",
+      "flows": "Flows",
+      "documents": "Documents",
+      "users": "Users",
+      "settings": "Settings",
+      "logout": "Sign out",
       "workspace": "Workspace"
     },
-    "loggedOut": "Sesión cerrada",
-    "changeProject": "Cambiar proyecto",
-    "notificationsAria": "Notificaciones",
-    "notificationsAriaUnread": "Notificaciones ({count} sin leer)",
-    "notifications": "Notificaciones",
-    "newCount_one": "({count} nueva)",
-    "newCount_other": "({count} nuevas)",
-    "markAllAria": "Marcar todas como leídas",
-    "markAll": "Marcar todas",
-    "noNotifications": "Sin notificaciones"
+    "loggedOut": "Signed out",
+    "changeProject": "Change project",
+    "notificationsAria": "Notifications",
+    "notificationsAriaUnread": "Notifications ({count} unread)",
+    "notifications": "Notifications",
+    "newCount_one": "({count} new)",
+    "newCount_other": "({count} new)",
+    "markAllAria": "Mark all as read",
+    "markAll": "Mark all",
+    "noNotifications": "No notifications"
   },
   "agentsPage": {
-    "selectModel": "Selecciona modelo",
-    "otherModel": "Otro modelo…",
-    "customModelName": "Nombre de modelo personalizado",
-    "kindSystem": "sistema",
-    "kindCustom": "personalizado",
-    "model": "Modelo:",
-    "editNamed": "Editar agente {name}",
-    "edit": "Editar",
-    "deleteNamed": "Eliminar agente {name}",
-    "delete": "Eliminar",
-    "loadError": "No se pudieron cargar los perfiles de agente",
-    "confirmDelete": "¿Eliminar el agente \"{name}\"? Esta acción no se puede deshacer.",
-    "deleted": "Agente \"{name}\" eliminado",
-    "deleteError": "Error al eliminar el agente",
-    "title": "Agentes",
-    "subtitle": "Gestiona perfiles, modelos y bases de conocimiento de cada agente.",
-    "newAria": "Crear nuevo agente personalizado",
-    "new": "Nuevo agente",
-    "sectionSystem": "Agentes del sistema",
-    "sectionCustom": "Agentes personalizados",
-    "loadingProfiles": "Cargando perfiles de agente…",
-    "emptyTitle": "Sin perfiles de agente",
-    "emptyCreate": "Crea un agente personalizado para empezar a componer pipelines.",
-    "emptySelectProject": "Selecciona un proyecto para ver sus agentes.",
-    "created": "Agente \"{name}\" creado"
+    "selectModel": "Select a model",
+    "otherModel": "Other model…",
+    "customModelName": "Custom model name",
+    "kindSystem": "system",
+    "kindCustom": "custom",
+    "model": "Model:",
+    "editNamed": "Edit agent {name}",
+    "edit": "Edit",
+    "deleteNamed": "Delete agent {name}",
+    "delete": "Delete",
+    "loadError": "The agent profiles could not be loaded",
+    "confirmDelete": "Delete the agent \"{name}\"? This cannot be undone.",
+    "deleted": "Agent \"{name}\" deleted",
+    "deleteError": "Error while deleting the agent",
+    "title": "Agents",
+    "subtitle": "Manage the profile, model and knowledge base of each agent.",
+    "newAria": "Create new custom agent",
+    "new": "New agent",
+    "sectionSystem": "System agents",
+    "sectionCustom": "Custom agents",
+    "loadingProfiles": "Loading agent profiles…",
+    "emptyTitle": "No agent profiles",
+    "emptyCreate": "Create a custom agent to start building pipelines.",
+    "emptySelectProject": "Select a project to see its agents.",
+    "created": "Agent \"{name}\" created"
   },
   "configPage": {
     "sections": {
-      "app": "Aplicación",
-      "llm": "Motor LLM",
+      "app": "Application",
+      "llm": "LLM engine",
       "anthropic": "Claude (Anthropic)",
       "ollama": "Ollama",
       "openai": "OpenAI",
       "qdrant": "Qdrant (RAG)",
-      "rag": "RAG global",
-      "agent_investigador": "Investigador",
-      "agent_redactor": "Redactor",
-      "agent_revisor": "Revisor",
-      "agent_formateador": "Formateador",
-      "agent_publicador": "Publicador",
-      "database": "Base de datos",
-      "security": "Seguridad JWT",
-      "access_control": "Control de acceso"
+      "rag": "Global RAG",
+      "agent_investigador": "Researcher",
+      "agent_redactor": "Writer",
+      "agent_revisor": "Reviewer",
+      "agent_formateador": "Formatter",
+      "agent_publicador": "Publisher",
+      "database": "Database",
+      "security": "JWT security",
+      "access_control": "Access control"
     },
     "fields": {
       "app_name": {
-        "label": "Nombre",
-        "desc": "Nombre de la plataforma (cosmético, aparece en logs y UI)"
+        "label": "Name",
+        "desc": "Platform name (cosmetic, shown in logs and UI)"
       },
       "app_version": {
-        "label": "Versión",
-        "desc": "Versión actual de la aplicación (ej: 0.2.0)"
+        "label": "Version",
+        "desc": "Current application version (e.g. 0.2.0)"
       },
       "app_debug": {
-        "label": "Modo debug",
-        "desc": "Activa logs detallados, endpoints /dev y stack traces completos en errores HTTP"
+        "label": "Debug mode",
+        "desc": "Enables detailed logs, /dev endpoints and full stack traces in HTTP errors"
       },
       "llm_provider": {
-        "label": "Proveedor",
-        "desc": "Motor LLM activo: anthropic (Claude, por defecto), ollama (local) u openai (API o servidor compatible)"
+        "label": "Provider",
+        "desc": "Active LLM engine: anthropic (Claude, default), ollama (local) or openai (API or compatible server)"
       },
       "anthropic_api_key": {
         "label": "API Key",
-        "desc": "Solo por variable de entorno: ANTHROPIC_API_KEY=sk-ant-… (nunca se guarda en config.yaml, que está versionado)"
+        "desc": "Environment variable only: ANTHROPIC_API_KEY=sk-ant-… (never stored in config.yaml, which is versioned)"
       },
       "anthropic_model": {
-        "label": "Modelo por defecto",
-        "desc": "Default global del proveedor (ej: claude-opus-5). El modelo por agente se define en su .agent.md"
+        "label": "Default model",
+        "desc": "Provider-wide default (e.g. claude-opus-5). The model for each agent is set in its .agent.md"
       },
       "anthropic_max_tokens": {
         "label": "Max tokens",
-        "desc": "Anthropic exige max_tokens en cada llamada (por defecto 4096)"
+        "desc": "Anthropic requires max_tokens on every call (default 4096)"
       },
       "anthropic_base_url": {
-        "label": "Base URL (opcional)",
-        "desc": "Dejar vacío para usar el endpoint oficial de Anthropic"
+        "label": "Base URL (optional)",
+        "desc": "Leave empty to use Anthropic's official endpoint"
       },
       "ollama_base_url": {
-        "label": "URL base",
+        "label": "Base URL",
         "desc": "http://localhost:11434"
       },
       "ollama_default_model": {
-        "label": "Modelo generación",
-        "desc": "Modelo por defecto para todos los agentes"
+        "label": "Generation model",
+        "desc": "Default model for all agents"
       },
       "ollama_embed_model": {
-        "label": "Modelo embeddings",
-        "desc": "Modelo para vectorización RAG (ej: nomic-embed-text)"
+        "label": "Embedding model",
+        "desc": "Model used for RAG vectorisation (e.g. nomic-embed-text)"
       },
       "openai_api_key": {
         "label": "API Key",
         "desc": "sk-..."
       },
       "openai_model": {
-        "label": "Modelo generación",
-        "desc": "ej: gpt-4o-mini"
+        "label": "Generation model",
+        "desc": "e.g. gpt-4o-mini"
       },
       "openai_embed_model": {
-        "label": "Modelo embeddings",
-        "desc": "ej: text-embedding-3-small"
+        "label": "Embedding model",
+        "desc": "e.g. text-embedding-3-small"
       },
       "openai_base_url": {
-        "label": "Base URL (opcional)",
-        "desc": "Dejar vacío para usar la URL oficial de OpenAI"
+        "label": "Base URL (optional)",
+        "desc": "Leave empty to use OpenAI's official URL"
       },
       "qdrant_url": {
         "label": "URL",
         "desc": "http://localhost:6333"
       },
       "qdrant_collection": {
-        "label": "Colección",
-        "desc": "Nombre de la colección vectorial"
+        "label": "Collection",
+        "desc": "Name of the vector collection"
       },
       "qdrant_vector_size": {
-        "label": "Dimensiones vector",
-        "desc": "768 para nomic-embed-text, 1536 para text-embedding-3-small"
+        "label": "Vector dimensions",
+        "desc": "768 for nomic-embed-text, 1536 for text-embedding-3-small"
       },
       "qdrant_api_key": {
         "label": "API Key",
-        "desc": "Dejar vacío si Qdrant es local sin autenticación"
+        "desc": "Leave empty if Qdrant is local with no authentication"
       },
       "rag_chunk_size": {
         "label": "Chunk size",
-        "desc": "Tamaño de fragmento al indexar documentos (tokens aprox.)"
+        "desc": "Fragment size when indexing documents (approx. tokens)"
       },
       "rag_chunk_overlap": {
         "label": "Chunk overlap",
-        "desc": "Solapamiento entre fragmentos consecutivos"
+        "desc": "Overlap between consecutive fragments"
       },
       "rag_top_k": {
-        "label": "Top-K resultados",
-        "desc": "Número de fragmentos relevantes a recuperar por consulta"
+        "label": "Top-K results",
+        "desc": "Number of relevant fragments to retrieve per query"
       },
       "rag_score_threshold": {
-        "label": "Score mínimo",
-        "desc": "Umbral de similitud para descartar resultados (0 = sin filtro)"
+        "label": "Minimum score",
+        "desc": "Similarity threshold for discarding results (0 = no filter)"
       },
       "agents_investigador_model": {
-        "label": "Modelo",
-        "desc": "Dejar vacío para usar el modelo global"
+        "label": "Model",
+        "desc": "Leave empty to use the global model"
       },
       "agents_investigador_temperature": {
         "label": "Temperature",
-        "desc": "Creatividad del modelo (0.0 – 1.0)"
+        "desc": "Model creativity (0.0 – 1.0)"
       },
       "agents_investigador_rag_enabled": {
-        "label": "RAG activado",
-        "desc": "Consultar base vectorial en la fase de investigación"
+        "label": "RAG enabled",
+        "desc": "Query the vector store during the research phase"
       },
       "agents_investigador_rag_collection": {
-        "label": "Colección RAG",
-        "desc": "Colección Qdrant específica (vacío = colección global)"
+        "label": "RAG collection",
+        "desc": "Specific Qdrant collection (empty = global collection)"
       },
       "agents_investigador_rag_top_k": {
         "label": "Top-K RAG",
-        "desc": "Fragmentos a recuperar (sobreescribe el global)"
+        "desc": "Fragments to retrieve (overrides the global value)"
       },
       "agents_investigador_rag_chunk_size": {
         "label": "Chunk size",
-        "desc": "Tamaño de chunk al indexar páginas scrapeadas"
+        "desc": "Chunk size when indexing scraped pages"
       },
       "agents_investigador_semantic_rerank": {
         "label": "Semantic re-rank",
-        "desc": "Re-ordenar páginas scrapeadas por similitud semántica (coseno)"
+        "desc": "Re-rank scraped pages by semantic (cosine) similarity"
       },
       "agents_redactor_model": {
-        "label": "Modelo",
-        "desc": "Dejar vacío para usar el modelo global"
+        "label": "Model",
+        "desc": "Leave empty to use the global model"
       },
       "agents_redactor_temperature": {
         "label": "Temperature",
-        "desc": "Creatividad del modelo (0.0 – 1.0)"
+        "desc": "Model creativity (0.0 – 1.0)"
       },
       "agents_redactor_rag_enabled": {
-        "label": "RAG activado",
-        "desc": "Usar contexto RAG al redactar"
+        "label": "RAG enabled",
+        "desc": "Use RAG context when writing"
       },
       "agents_revisor_model": {
-        "label": "Modelo",
-        "desc": "Dejar vacío para usar el modelo global"
+        "label": "Model",
+        "desc": "Leave empty to use the global model"
       },
       "agents_revisor_temperature": {
         "label": "Temperature",
-        "desc": "Creatividad del modelo (0.0 – 1.0)"
+        "desc": "Model creativity (0.0 – 1.0)"
       },
       "agents_revisor_rag_enabled": {
-        "label": "RAG activado",
-        "desc": "Usar contexto RAG al revisar"
+        "label": "RAG enabled",
+        "desc": "Use RAG context when reviewing"
       },
       "agents_formateador_model": {
-        "label": "Modelo",
-        "desc": "Dejar vacío para usar el modelo global"
+        "label": "Model",
+        "desc": "Leave empty to use the global model"
       },
       "agents_formateador_temperature": {
         "label": "Temperature",
-        "desc": "Creatividad del modelo (0.0 – 1.0)"
+        "desc": "Model creativity (0.0 – 1.0)"
       },
       "agents_formateador_rag_enabled": {
-        "label": "RAG activado",
-        "desc": "Usar contexto RAG al formatear"
+        "label": "RAG enabled",
+        "desc": "Use RAG context when formatting"
       },
       "agents_publicador_model": {
-        "label": "Modelo",
-        "desc": "Dejar vacío para usar el modelo global"
+        "label": "Model",
+        "desc": "Leave empty to use the global model"
       },
       "agents_publicador_rag_enabled": {
-        "label": "RAG activado",
-        "desc": "Usar contexto RAG al publicar"
+        "label": "RAG enabled",
+        "desc": "Use RAG context when publishing"
       },
       "database_url": {
         "label": "Database URL",
-        "desc": "Cadena de conexión SQLAlchemy"
+        "desc": "SQLAlchemy connection string"
       },
       "security_secret_key": {
         "label": "Secret Key",
-        "desc": "Clave secreta para firmar tokens JWT — usa openssl rand -hex 32 para generar una segura"
+        "desc": "Secret key used to sign JWT tokens — use openssl rand -hex 32 to generate a secure one"
       },
       "security_algorithm": {
-        "label": "Algoritmo",
-        "desc": "Algoritmo de firma JWT (ej: HS256). Cambiar requiere revocar todos los tokens activos."
+        "label": "Algorithm",
+        "desc": "JWT signing algorithm (e.g. HS256). Changing it requires revoking all active tokens."
       },
       "security_access_token_expire_minutes": {
-        "label": "Expiración access token (min)",
-        "desc": "Tiempo de vida del token de acceso en minutos (por defecto: 30)"
+        "label": "Access token expiry (min)",
+        "desc": "Lifetime of the access token in minutes (default: 30)"
       },
       "security_refresh_token_expire_days": {
-        "label": "Expiración refresh token (días)",
-        "desc": "Tiempo de vida del token de refresco en días (por defecto: 7)"
+        "label": "Refresh token expiry (days)",
+        "desc": "Lifetime of the refresh token in days (default: 7)"
       },
       "access_control_enable_dev_role_promotion": {
         "label": "Dev Role Promotion",
-        "desc": "Permite auto-promoción a reviewer via POST /api/v1/auth/dev/promote-reviewer. Solo activar en entornos de desarrollo."
+        "desc": "Allows self-promotion to reviewer via POST /api/v1/auth/dev/promote-reviewer. Enable only in development environments."
       }
     },
     "options": {
@@ -485,96 +485,96 @@
         "openai": "OpenAI API"
       }
     },
-    "envSet": "Configurada por entorno",
-    "envUnset": "No configurada",
-    "inheritsModel": "(hereda modelo global)",
-    "modelPlaceholder": "ej: mistral:7b",
-    "currentModel": "{model} (actual)",
-    "reloadModels": "Recargar modelos instalados",
-    "reloadModelsAria": "Recargar modelos Ollama",
-    "detected_one": "{count} detectado",
-    "detected_other": "{count} detectados",
-    "loadError": "No se pudo cargar la configuración",
-    "saved": "Configuración guardada",
-    "saveError": "Error al guardar configuración",
-    "loggedOut": "Sesión cerrada",
-    "loading": "Cargando la configuración…",
-    "title": "Configuración",
-    "subtitle": "Parámetros del sistema (config.yaml)",
-    "reloaded": "Recargado",
-    "reload": "Recargar",
-    "saving": "Guardando…",
-    "save": "Guardar",
-    "agentDefaults": "Agentes — defaults globales (sobrescritos por agent_profile en BD)",
-    "priorityLabel": "Prioridad en runtime:",
-    "priorityBefore": "los perfiles de agente guardados en BD (editables en cada proyecto)",
-    "priorityAlways": "siempre",
-    "priorityAfter": "tienen prioridad sobre estos defaults. Estos valores solo aplican cuando el campo en BD está vacío o el agente no tiene perfil guardado.",
-    "session": "Sesión",
-    "logout": "Cerrar sesión",
-    "logoutDesc": "Elimina el token de sesión actual"
+    "envSet": "Set by environment",
+    "envUnset": "Not set",
+    "inheritsModel": "(inherits the global model)",
+    "modelPlaceholder": "e.g. mistral:7b",
+    "currentModel": "{model} (current)",
+    "reloadModels": "Reload installed models",
+    "reloadModelsAria": "Reload Ollama models",
+    "detected_one": "{count} detected",
+    "detected_other": "{count} detected",
+    "loadError": "The configuration could not be loaded",
+    "saved": "Configuration saved",
+    "saveError": "Error while saving the configuration",
+    "loggedOut": "Signed out",
+    "loading": "Loading the configuration…",
+    "title": "Settings",
+    "subtitle": "System parameters (config.yaml)",
+    "reloaded": "Reloaded",
+    "reload": "Reload",
+    "saving": "Saving…",
+    "save": "Save",
+    "agentDefaults": "Agents — global defaults (overridden by agent_profile in the database)",
+    "priorityLabel": "Runtime priority:",
+    "priorityBefore": "the agent profiles saved in the database (editable in each project)",
+    "priorityAlways": "always",
+    "priorityAfter": "take priority over these defaults. These values only apply when the database field is empty or the agent has no saved profile.",
+    "session": "Session",
+    "logout": "Sign out",
+    "logoutDesc": "Removes the current session token"
   },
   "flowDesigner": {
-    "draftNotice": "Tienes un borrador sin guardar",
-    "restore": "Restaurar",
-    "discard": "Descartar",
-    "edgeAria": "conexión de {from} a {to}",
-    "profileDesc": "Perfil {slug}",
-    "saved": "Flujo guardado",
-    "saveError": "Error al guardar",
-    "docAdded": "Añadido: \"{title}\"",
-    "docAddedWithAuthors": "Añadido: \"{title}\" — {authors}",
-    "docAddedFile": "Documento añadido: {name}",
-    "docUploadError": "No se pudo subir el documento",
-    "titleRequired": "Escribe un título para el artículo",
-    "runError": "Error al iniciar pipeline",
+    "draftNotice": "You have an unsaved draft",
+    "restore": "Restore",
+    "discard": "Discard",
+    "edgeAria": "connection from {from} to {to}",
+    "profileDesc": "Profile {slug}",
+    "saved": "Flow saved",
+    "saveError": "Error while saving",
+    "docAdded": "Added: \"{title}\"",
+    "docAddedWithAuthors": "Added: \"{title}\" — {authors}",
+    "docAddedFile": "Document added: {name}",
+    "docUploadError": "The document could not be uploaded",
+    "titleRequired": "Enter a title for the article",
+    "runError": "Error while starting the pipeline",
     "palette": {
-      "title": "Agentes",
-      "new": "Nuevo",
-      "edit": "Editar"
+      "title": "Agents",
+      "new": "New",
+      "edit": "Edit"
     },
-    "issuesAria": "Problemas del flujo",
+    "issuesAria": "Flow problems",
     "issueError": "Error: ",
-    "issueWarning": "Aviso: ",
-    "flowNamePlaceholder": "Nombre del flujo",
-    "clearCanvas": "Limpiar canvas",
-    "saving": "Guardando…",
-    "save": "Guardar",
-    "run": "Ejecutar",
-    "emptyTitle": "Diseña tu pipeline",
-    "emptyDescription": "Arrastra agentes desde el panel izquierdo al canvas para crear tu flujo de trabajo.",
+    "issueWarning": "Warning: ",
+    "flowNamePlaceholder": "Flow name",
+    "clearCanvas": "Clear canvas",
+    "saving": "Saving…",
+    "save": "Save",
+    "run": "Run",
+    "emptyTitle": "Design your pipeline",
+    "emptyDescription": "Drag agents from the left panel onto the canvas to create your workflow.",
     "runModal": {
-      "title": "Ejecutar pipeline",
-      "rerun": "Re-ejecutando pipeline <strong>{name}</strong> sobre el artículo existente. Puedes cambiar el título a continuación.",
-      "new": "Se creará un nuevo artículo y se ejecutará el pipeline <strong>{name}</strong> sobre él.",
-      "titleLabel": "Título del artículo",
-      "titleKeep": "— opcional, deja igual para mantener el actual",
-      "titlePlaceholder": "Ej: El impacto del cambio climático en ecosistemas marinos",
-      "descriptionLabel": "Descripción / enfoque",
-      "optional": "— opcional",
-      "descriptionPlaceholder": "Ej: Enfocado en arrecifes de coral del Caribe, con énfasis en acidificación oceánica y pérdida de biodiversidad post-2010.",
-      "descriptionHelp": "El <strong>Investigador</strong> la usa para afinar la búsqueda semántica. El <strong>Redactor</strong> la recibe como instrucción de enfoque en el prompt.",
-      "advanced": "Opciones avanzadas (palabras clave, estructura)",
-      "keywordsLabel": "Palabras clave",
-      "keywordsHint": "— orientan la búsqueda del Investigador",
-      "removeKeyword": "Eliminar keyword {keyword}",
-      "keywordPlaceholder": "Escribe y pulsa Enter o coma…",
-      "addKeyword": "Añadir palabra clave",
-      "keywordsHelp": "Si no se proporcionan, se extraen automáticamente del título.",
-      "outlineLabel": "Estructura / Esquema del artículo",
-      "outlinePlaceholder": "Ej:\n- Introducción: Contexto del cambio climático\n- Sección 1: Acidificación oceánica\n- Sección 2: Consecuencias ecológicas\n- Conclusiones generales",
-      "outlineHelp": "Define las secciones, subsecciones o títulos creativos que el <strong>Redactor</strong> debe seguir obligatoriamente.",
-      "sourcesLabel": "Fuentes de información (RAG)",
-      "uploading": "Subiendo…",
-      "upload": "Subir documento",
-      "loadingDocs": "Cargando documentos…",
-      "noDocs": "No hay documentos. Sube uno o continúa sin fuentes.",
-      "sourcesHelp": "Selecciona los documentos que el <strong>Investigador</strong> usará como fuentes. Si no seleccionas ninguno, buscará en toda la colección.",
-      "sequence": "Secuencia:",
-      "cancel": "Cancelar",
-      "runPipeline": "Ejecutar pipeline"
+      "title": "Run pipeline",
+      "rerun": "Re-running pipeline <strong>{name}</strong> on the existing article. You can change the title below.",
+      "new": "A new article will be created and the pipeline <strong>{name}</strong> will run on it.",
+      "titleLabel": "Article title",
+      "titleKeep": "— optional, leave it unchanged to keep the current one",
+      "titlePlaceholder": "E.g. The impact of climate change on marine ecosystems",
+      "descriptionLabel": "Description / focus",
+      "optional": "— optional",
+      "descriptionPlaceholder": "E.g. Focused on Caribbean coral reefs, with emphasis on ocean acidification and biodiversity loss after 2010.",
+      "descriptionHelp": "The <strong>Researcher</strong> uses it to refine the semantic search. The <strong>Writer</strong> receives it as a focus instruction in the prompt.",
+      "advanced": "Advanced options (keywords, structure)",
+      "keywordsLabel": "Keywords",
+      "keywordsHint": "— they guide the Researcher's search",
+      "removeKeyword": "Remove keyword {keyword}",
+      "keywordPlaceholder": "Type and press Enter or comma…",
+      "addKeyword": "Add keyword",
+      "keywordsHelp": "If none are provided, they are extracted automatically from the title.",
+      "outlineLabel": "Article structure / outline",
+      "outlinePlaceholder": "E.g.\n- Introduction: Context of climate change\n- Section 1: Ocean acidification\n- Section 2: Ecological consequences\n- General conclusions",
+      "outlineHelp": "Define the sections, subsections or creative headings that the <strong>Writer</strong> must follow.",
+      "sourcesLabel": "Information sources (RAG)",
+      "uploading": "Uploading…",
+      "upload": "Upload document",
+      "loadingDocs": "Loading documents…",
+      "noDocs": "There are no documents. Upload one or continue without sources.",
+      "sourcesHelp": "Select the documents the <strong>Researcher</strong> will use as sources. If you select none, it will search the whole collection.",
+      "sequence": "Sequence:",
+      "cancel": "Cancel",
+      "runPipeline": "Run pipeline"
     },
-    "agentCreated": "Agente \"{name}\" creado"
+    "agentCreated": "Agent \"{name}\" created"
   },
   "explain": {
     "duration": {
@@ -583,191 +583,191 @@
       "minutes": "{minutes} min {seconds} s"
     },
     "status": {
-      "completed": "Completado",
-      "failed": "Falló"
+      "completed": "Completed",
+      "failed": "Failed"
     },
     "source": {
-      "similarity": "{percent} de similitud",
-      "fragments_one": "{count} fragmento",
-      "fragments_other": "{count} fragmentos",
-      "retrievedBy": "Recuperada por {agents}"
+      "similarity": "{percent} similarity",
+      "fragments_one": "{count} fragment",
+      "fragments_other": "{count} fragments",
+      "retrievedBy": "Retrieved by {agents}"
     },
     "step": {
-      "round": "· vuelta {round}",
+      "round": "· round {round}",
       "score": "score {score}/100"
     },
     "metric": {
-      "model": "Modelo",
+      "model": "Model",
       "tokens": "Tokens",
-      "duration": "Duración",
-      "steps": "Pasos",
-      "loops": "Vueltas de revisión",
-      "failedSteps": "Pasos fallidos"
+      "duration": "Duration",
+      "steps": "Steps",
+      "loops": "Review rounds",
+      "failedSteps": "Failed steps"
     },
-    "tokensInOut": "{in} ent. / {out} sal.",
-    "params": "Parámetros: {params}",
-    "input": "Con qué entró",
+    "tokensInOut": "{in} in / {out} out",
+    "params": "Parameters: {params}",
+    "input": "What it received",
     "decision": {
-      "title": "Qué decidió",
-      "score": "Score de aprobación: <strong>{score}/100</strong>",
-      "coherent": "Coherencia: <strong>{value}</strong>",
-      "yes": "sí",
+      "title": "What it decided",
+      "score": "Approval score: <strong>{score}/100</strong>",
+      "coherent": "Coherence: <strong>{value}</strong>",
+      "yes": "yes",
       "no": "no",
-      "human": "Decisión humana: <strong>{outcome}</strong>",
-      "abstained": "Se abstuvo: <strong>{verified} de {min}</strong> fuentes verificadas necesarias",
-      "abstainedContent": "Se abstuvo: <strong>{found} de {min}</strong> fragmentos con contenido recuperable necesarios",
+      "human": "Human decision: <strong>{outcome}</strong>",
+      "abstained": "It abstained: <strong>{verified} of {min}</strong> required verified sources",
+      "abstainedContent": "It abstained: <strong>{found} of {min}</strong> required fragments with retrievable content",
       "subqueries": "Section sub-questions: <strong>{count}</strong>",
       "subquery": "{section}: {fragments} fragment(s) — {question}",
       "uncovered": "No coverage (no substantive evidence): <strong>{sections}</strong>",
       "fullCoverage": "Every section has substantive evidence"
     },
-    "retrieved": "Qué recuperó ({count})",
-    "title": "Por qué este resultado",
-    "viewAll": "Ver las {count} ejecuciones",
-    "viewLastOnly": "Ver solo la última ejecución",
-    "viewLast": "Ver solo la última",
-    "multipleRuns": "Este artículo se ha ejecutado {count} veces. Se explica la última, que es la que produjo el texto actual.",
-    "loadError": "No se pudo cargar la traza de la ejecución",
-    "loading": "Cargando la traza de la ejecución…",
-    "emptyTitle": "Sin traza que explicar",
-    "emptyDescription": "Este artículo no tiene una ejecución registrada. La traza se guarda al ejecutar el pipeline, y se conserva 90 días.",
-    "supports": "En qué se apoya ({count})"
+    "retrieved": "What it retrieved ({count})",
+    "title": "Why this result",
+    "viewAll": "View all {count} runs",
+    "viewLastOnly": "View only the latest run",
+    "viewLast": "View only the latest",
+    "multipleRuns": "This article has been run {count} times. The latest run is explained, which is the one that produced the current text.",
+    "loadError": "The run trace could not be loaded",
+    "loading": "Loading the run trace…",
+    "emptyTitle": "No trace to explain",
+    "emptyDescription": "This article has no recorded run. The trace is saved when the pipeline runs and is kept for 90 days.",
+    "supports": "What it relies on ({count})"
   },
   "library": {
     "tabs": {
-      "candidate": "Candidatos",
-      "accepted": "Biblioteca",
-      "discarded": "Descartados"
+      "candidate": "Candidates",
+      "accepted": "Library",
+      "discarded": "Discarded"
     },
     "empty": {
       "candidate": {
-        "title": "Sin candidatos por revisar",
-        "description": "Los candidatos verificados que proponga la búsqueda bibliográfica aparecerán aquí para que los aceptes o descartes."
+        "title": "No candidates to review",
+        "description": "The verified candidates proposed by the literature search will appear here for you to accept or discard."
       },
       "accepted": {
-        "title": "La biblioteca no tiene fichas",
-        "description": "Acepta un candidato o importa referencias en BibTeX o una lista de DOI."
+        "title": "The library has no records",
+        "description": "Accept a candidate or import references as BibTeX or a list of DOIs."
       },
       "discarded": {
-        "title": "Nada descartado",
-        "description": "Los candidatos que descartes se quedan aquí por si cambias de idea."
+        "title": "Nothing discarded",
+        "description": "The candidates you discard stay here in case you change your mind."
       }
     },
     "method": {
-      "doi_resolved": "DOI resuelto",
-      "author_supplied": "DOI aportado por la autora"
+      "doi_resolved": "DOI resolved",
+      "author_supplied": "DOI supplied by the author"
     },
-    "unverifiedTitle": "Sin DOI verificado: solo sirve como contexto, no entra en Referencias",
-    "unverified": "Sin verificar",
-    "verifiedAt": "Verificado {date}",
-    "verified": "Verificado",
-    "authorProvided": "Aportado por el autor",
-    "authorProvidedTitle": "Sin identificador: declarado por una persona como aportado por el autor. Se cita etiquetado y no se puede comprobar su retractación",
-    "authorProvidedAt": "Declarado {date}",
+    "unverifiedTitle": "No verified DOI: usable only as context, it does not go into References",
+    "unverified": "Unverified",
+    "verifiedAt": "Verified {date}",
+    "verified": "Verified",
+    "authorProvided": "Supplied by the author",
+    "authorProvidedTitle": "No identifier: declared by a person as supplied by the author. It is cited with a label and retraction cannot be checked",
+    "authorProvidedAt": "Declared {date}",
     "edit": {
-      "saved": "Ficha actualizada",
-      "saveError": "No se pudo guardar la ficha",
-      "title": "Editar metadatos",
-      "titleField": "Título",
-      "authors": "Autores (separados por punto y coma)",
-      "year": "Año",
-      "journal": "Revista",
+      "saved": "Record updated",
+      "saveError": "The record could not be saved",
+      "title": "Edit metadata",
+      "titleField": "Title",
+      "authors": "Authors (separated by semicolons)",
+      "year": "Year",
+      "journal": "Journal",
       "doi": "DOI",
       "doiPlaceholder": "10.xxxx/xxxxx",
-      "doiHelp": "Un DOI nuevo queda verificado como aportado por ti, con tu usuario y la fecha. Vaciarlo retira la verificación."
+      "doiHelp": "A new DOI is marked as verified as supplied by you, with your user and the date. Clearing it removes the verification."
     },
-    "cancel": "Cancelar",
-    "saving": "Guardando…",
-    "save": "Guardar",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "save": "Save",
     "import": {
-      "error": "No se pudo importar",
-      "title": "Importar referencias",
-      "summary": "{imported} de {total} importadas.",
-      "importedVerified": "importada y verificada",
-      "importedUnverified": "importada sin verificar",
-      "duplicate": "ya existía",
-      "notImported": "no importada",
-      "formatAria": "Formato de importación",
+      "error": "Import failed",
+      "title": "Import references",
+      "summary": "{imported} of {total} imported.",
+      "importedVerified": "imported and verified",
+      "importedUnverified": "imported unverified",
+      "duplicate": "already existed",
+      "notImported": "not imported",
+      "formatAria": "Import format",
       "modeBibtex": "BibTeX",
-      "modeDois": "Lista de DOI",
-      "contentBibtex": "Contenido BibTeX",
-      "contentDois": "DOI (uno por línea)",
-      "placeholderBibtex": "@article{clave,\n  title = {…},\n  doi = {10.xxxx/xxxxx}\n}",
+      "modeDois": "DOI list",
+      "contentBibtex": "BibTeX content",
+      "contentDois": "DOIs (one per line)",
+      "placeholderBibtex": "@article{key,\n  title = {…},\n  doi = {10.xxxx/xxxxx}\n}",
       "placeholderDois": "10.1000/xyz123\nhttps://doi.org/10.1000/abc456",
-      "help": "Cada DOI se comprueba contra Crossref/OpenAlex. Lo que no se pueda verificar se importa «sin verificar» y no podrá citarse hasta que aportes el DOI.",
-      "importing": "Importando…",
-      "import": "Importar"
+      "help": "Each DOI is checked against Crossref/OpenAlex. Anything that cannot be verified is imported as “unverified” and cannot be cited until you supply the DOI.",
+      "importing": "Importing…",
+      "import": "Import"
     },
-    "close": "Cerrar",
+    "close": "Close",
     "dbStatus": {
-      "ok": "respondió",
-      "failed": "falló",
-      "skipped": "omitida"
+      "ok": "responded",
+      "failed": "failed",
+      "skipped": "skipped"
     },
     "search": {
-      "configError": "No se pudo comprobar si la búsqueda está disponible",
-      "retry": "Reintentar",
-      "checking": "Comprobando la búsqueda bibliográfica…",
-      "disabled": "La búsqueda bibliográfica está desactivada ({reason}). Puedes seguir usando las referencias ya importadas.",
-      "disabledDefault": "descubrimiento desactivado",
-      "error": "No se pudo completar la búsqueda",
-      "title": "Buscar referencias",
-      "query": "Consulta",
-      "placeholder": "p. ej. deep learning image recognition",
-      "help": "La consulta se envía a las bases marcadas. No pegues texto de tu manuscrito. Solo se guardan como candidatos las referencias cuyo DOI se verifica.",
-      "databases": "Bases",
-      "searching": "Buscando…",
-      "search": "Buscar",
-      "searchingVerifying": "Buscando y verificando referencias…",
-      "noNew": "No hay candidatos verificados nuevos.",
-      "newCandidates_one": "{count} candidato nuevo verificado en «Candidatos».",
-      "newCandidates_other": "{count} candidatos nuevos verificados en «Candidatos».",
-      "alreadyIn_one": "{count} ya estaba en la biblioteca.",
-      "alreadyIn_other": "{count} ya estaban en la biblioteca.",
-      "sourceCounts": " — {returned} devueltos, {verified} verificados"
+      "configError": "Could not check whether search is available",
+      "retry": "Retry",
+      "checking": "Checking the literature search…",
+      "disabled": "Literature search is disabled ({reason}). You can keep using the references already imported.",
+      "disabledDefault": "discovery disabled",
+      "error": "The search could not be completed",
+      "title": "Search for references",
+      "query": "Query",
+      "placeholder": "e.g. deep learning image recognition",
+      "help": "The query is sent to the selected databases. Do not paste text from your manuscript. Only references whose DOI is verified are saved as candidates.",
+      "databases": "Databases",
+      "searching": "Searching…",
+      "search": "Search",
+      "searchingVerifying": "Searching and verifying references…",
+      "noNew": "There are no new verified candidates.",
+      "newCandidates_one": "{count} new verified candidate in “Candidates”.",
+      "newCandidates_other": "{count} new verified candidates in “Candidates”.",
+      "alreadyIn_one": "{count} was already in the library.",
+      "alreadyIn_other": "{count} were already in the library.",
+      "sourceCounts": " — {returned} returned, {verified} verified"
     },
     "record": {
       "etAl": "et al.",
-      "mustCite": "Imprescindible",
+      "mustCite": "Must cite",
       "doiLabel": "DOI:",
-      "noDoi": "sin DOI",
-      "baseLabel": "Base:",
-      "abstractOnlyTitle": "Solo hay el resumen de la base: sube el PDF para tener el texto completo",
-      "abstractOnly": "solo resumen",
-      "acceptAria": "Aceptar {title}",
-      "accept": "Aceptar",
-      "unmarkAria": "Quitar la marca imprescindible de {title}",
-      "markAria": "Marcar como imprescindible {title}",
-      "unmark": "Quitar marca",
-      "mark": "Imprescindible",
-      "discardAria": "Descartar {title}",
-      "discard": "Descartar",
-      "uploadPdfAria": "Subir el PDF de {title}",
-      "uploadPdf": "Subir PDF",
-      "editAria": "Editar metadatos de {title}",
-      "declareAuthorProvided": "Declarar aportado por el autor",
-      "declareAuthorProvidedAria": "Declarar {title} como aportado por el autor",
-      "revokeAuthorProvided": "Quitar declaración",
-      "revokeAuthorProvidedAria": "Quitar la declaración «aportado por el autor» de {title}",
-      "authorProvidedDone": "Declarado como aportado por el autor",
-      "authorProvidedRevoked": "Declaración retirada",
-      "authorProvidedError": "No se pudo cambiar la declaración",
-      "edit": "Editar"
+      "noDoi": "no DOI",
+      "baseLabel": "Database:",
+      "abstractOnlyTitle": "Only the abstract from the database is available: upload the PDF to get the full text",
+      "abstractOnly": "abstract only",
+      "acceptAria": "Accept {title}",
+      "accept": "Accept",
+      "unmarkAria": "Remove the must-cite mark from {title}",
+      "markAria": "Mark {title} as must cite",
+      "unmark": "Remove mark",
+      "mark": "Must cite",
+      "discardAria": "Discard {title}",
+      "discard": "Discard",
+      "uploadPdfAria": "Upload the PDF of {title}",
+      "uploadPdf": "Upload PDF",
+      "editAria": "Edit metadata of {title}",
+      "declareAuthorProvided": "Declare as supplied by the author",
+      "declareAuthorProvidedAria": "Declare {title} as supplied by the author",
+      "revokeAuthorProvided": "Remove declaration",
+      "revokeAuthorProvidedAria": "Remove the “supplied by the author” declaration from {title}",
+      "authorProvidedDone": "Declared as supplied by the author",
+      "authorProvidedRevoked": "Declaration removed",
+      "authorProvidedError": "The declaration could not be changed",
+      "edit": "Edit"
     },
     "panel": {
-      "loadError": "No se pudieron cargar las fichas bibliográficas",
-      "discarded": "Descartada",
-      "markedMustCite": "Marcada como imprescindible",
-      "addedFullText": "Añadida a la biblioteca con el texto completo",
-      "addedAbstract": "Añadida a la biblioteca: solo resumen. Puedes subir el PDF.",
-      "added": "Añadida a la biblioteca",
-      "updateError": "No se pudo actualizar la ficha",
-      "pdfIndexed": "PDF indexado: la ficha tiene el texto completo",
-      "pdfError": "No se pudo subir el PDF",
-      "title": "Referencias bibliográficas",
-      "importButton": "Importar BibTeX / DOI",
-      "statusAria": "Estado de las referencias",
-      "loading": "Cargando las referencias…"
+      "loadError": "The reference records could not be loaded",
+      "discarded": "Discarded",
+      "markedMustCite": "Marked as must cite",
+      "addedFullText": "Added to the library with the full text",
+      "addedAbstract": "Added to the library: abstract only. You can upload the PDF.",
+      "added": "Added to the library",
+      "updateError": "The record could not be updated",
+      "pdfIndexed": "PDF indexed: the record has the full text",
+      "pdfError": "The PDF could not be uploaded",
+      "title": "References",
+      "importButton": "Import BibTeX / DOI",
+      "statusAria": "Reference status",
+      "loading": "Loading references…"
     },
     "authorProvidedModal": {
       "title": "Declare as author-provided",
@@ -785,120 +785,120 @@
   "agentEditor": {
     "tabs": {
       "md": "Markdown",
-      "params": "Parámetros",
+      "params": "Parameters",
       "rag": "RAG"
     },
     "model": {
-      "select": "Selecciona modelo",
-      "other": "Otro modelo...",
-      "customAria": "Nombre de modelo personalizado"
+      "select": "Select a model",
+      "other": "Other model...",
+      "customAria": "Custom model name"
     },
     "rag": {
-      "loadError": "No se pudo consultar Qdrant",
-      "indexed": "{name} indexado ({chunks} chunks)",
-      "uploadError": "Error al subir {name}",
-      "confirmDelete": "¿Eliminar \"{filename}\" del índice RAG?",
-      "deleted": "Documento eliminado",
-      "deleteError": "Error al eliminar",
-      "noOwnDocs": "Sin documentos indexados para este agente aún.",
-      "deleteAria": "Eliminar {filename} del RAG",
-      "activeCollection": "Colección activa:",
+      "loadError": "Qdrant could not be queried",
+      "indexed": "{name} indexed ({chunks} chunks)",
+      "uploadError": "Error while uploading {name}",
+      "confirmDelete": "Delete \"{filename}\" from the RAG index?",
+      "deleted": "Document deleted",
+      "deleteError": "Error while deleting",
+      "noOwnDocs": "No documents indexed for this agent yet.",
+      "deleteAria": "Delete {filename} from RAG",
+      "activeCollection": "Active collection:",
       "chunkSizeLabel": "Chunk size:",
       "overlapLabel": "Overlap:",
-      "useLibraryCollection": "Usar colección de la biblioteca",
-      "useCollectionAria": "Usar colección {name} ({docs})",
-      "pickDocs": "Elige documentos específicos (vacío = toda la colección):",
-      "includeDoc": "Incluir documento {name}",
-      "clearSelection": "Limpiar selección (usar toda la colección)",
-      "searchOnly_one": "El agente buscará solo en {count} documento seleccionado.",
-      "searchOnly_other": "El agente buscará solo en {count} documentos seleccionados.",
-      "searchAll": "Al seleccionar una colección, el agente consultará todos sus vectores como contexto RAG.",
-      "uploadNew": "Subir nuevo documento",
-      "lastIndexed": "Indexado: {filename} · {chunks} chunks en \"{collection}\"",
-      "dropzoneAria": "Zona de carga de archivos RAG",
-      "onlyAccepted": "Solo .txt, .md y .pdf son aceptados",
-      "indexing": "Indexando...",
-      "dropOrClick": "Arrastra archivos o haz clic",
-      "limits": ".txt · .md · .pdf — máx. 10 MB",
-      "fileAria": "Seleccionar archivo RAG",
-      "ownDocs": "Documentos propios del agente",
-      "active": "✓ Activo:",
-      "activeSelection_one": "El agente usará el documento seleccionado de la colección <strong>{collection}</strong>. Los documentos propios no se usarán mientras haya una selección de biblioteca activa.",
-      "activeSelection_other": "El agente usará {count} documentos seleccionados de la colección <strong>{collection}</strong>. Los documentos propios no se usarán mientras haya una selección de biblioteca activa."
+      "useLibraryCollection": "Use a library collection",
+      "useCollectionAria": "Use collection {name} ({docs})",
+      "pickDocs": "Choose specific documents (empty = whole collection):",
+      "includeDoc": "Include document {name}",
+      "clearSelection": "Clear selection (use the whole collection)",
+      "searchOnly_one": "The agent will search only in {count} selected document.",
+      "searchOnly_other": "The agent will search only in {count} selected documents.",
+      "searchAll": "When you select a collection, the agent will query all its vectors as RAG context.",
+      "uploadNew": "Upload new document",
+      "lastIndexed": "Indexed: {filename} · {chunks} chunks in \"{collection}\"",
+      "dropzoneAria": "RAG file upload area",
+      "onlyAccepted": "Only .txt, .md and .pdf are accepted",
+      "indexing": "Indexing...",
+      "dropOrClick": "Drag files here or click",
+      "limits": ".txt · .md · .pdf — max. 10 MB",
+      "fileAria": "Select RAG file",
+      "ownDocs": "The agent's own documents",
+      "active": "✓ Active:",
+      "activeSelection_one": "The agent will use the selected document from the collection <strong>{collection}</strong>. Its own documents will not be used while a library selection is active.",
+      "activeSelection_other": "The agent will use {count} selected documents from the collection <strong>{collection}</strong>. Its own documents will not be used while a library selection is active."
     },
-    "saved": "Agente guardado",
-    "saveError": "Error al guardar",
-    "confirmDelete": "¿Eliminar el agente \"{name}\"? No se puede deshacer.",
-    "deleted": "Agente eliminado",
-    "deleteError": "Error al eliminar",
-    "title": "Editar — {name}",
-    "deleteAria": "Eliminar agente",
-    "delete": "Eliminar",
-    "markdownAria": "Contenido Markdown del agente",
-    "modelLabel": "Modelo (Ollama)",
+    "saved": "Agent saved",
+    "saveError": "Error while saving",
+    "confirmDelete": "Delete the agent \"{name}\"? This cannot be undone.",
+    "deleted": "Agent deleted",
+    "deleteError": "Error while deleting",
+    "title": "Edit — {name}",
+    "deleteAria": "Delete agent",
+    "delete": "Delete",
+    "markdownAria": "Agent Markdown content",
+    "modelLabel": "Model (Ollama)",
     "temperature": "Temperature",
     "temperatureAria": "Temperature: {value}",
     "promptTemplate": "Prompt template",
-    "promptPlaceholderRedactor": "Deja vacío para usar el prompt por defecto.\n\nVariables disponibles:\n{title} — título del artículo\n{keywords} — palabras clave\n{research_data} — contexto del investigador\n{feedback_section} — feedback del revisor (si aplica)",
-    "promptPlaceholderDefault": "Usa {title}, {context}, {feedback} como variables...",
+    "promptPlaceholderRedactor": "Leave empty to use the default prompt.\n\nAvailable variables:\n{title} — article title\n{keywords} — keywords\n{research_data} — context from the researcher\n{feedback_section} — reviewer feedback (if any)",
+    "promptPlaceholderDefault": "Use {title}, {context}, {feedback} as variables...",
     "language": {
-      "label": "Idioma de redacción",
-      "aria": "Seleccionar idioma de redacción",
+      "label": "Writing language",
+      "aria": "Select writing language",
       "es": "Español",
       "en": "English",
-      "hint": "El redactor generará el borrador completo en este idioma. Idioma activo: <strong>{language}</strong>"
+      "hint": "The writer will produce the whole draft in this language. Active language: <strong>{language}</strong>"
     },
     "words": {
-      "label": "Cantidad de palabras objetivo",
-      "placeholder": "0 = sin límite",
-      "aria": "Cantidad de palabras objetivo para el borrador",
-      "hintTarget_one": "Orientativo: el modelo intentará ajustar la extensión del borrador. Objetivo: <strong>{count} palabras</strong>",
-      "hintTarget_other": "Orientativo: el modelo intentará ajustar la extensión del borrador. Objetivo: <strong>{count} palabras</strong>",
-      "hintNoLimit": "Orientativo: el modelo intentará ajustar la extensión del borrador. Sin límite definido."
+      "label": "Target word count",
+      "placeholder": "0 = no limit",
+      "aria": "Target word count for the draft",
+      "hintTarget_one": "Indicative: the model will try to adjust the length of the draft. Target: <strong>{count} word</strong>",
+      "hintTarget_other": "Indicative: the model will try to adjust the length of the draft. Target: <strong>{count} words</strong>",
+      "hintNoLimit": "Indicative: the model will try to adjust the length of the draft. No limit set."
     },
     "format": {
-      "label": "Formato científico por defecto",
-      "aria": "Seleccionar formato científico",
-      "apa": "APA 7th edition — (Autor, Año)",
-      "ieee": "IEEE — [1], [2] numerados",
-      "acl": "ACL (conferencia) — (Autor et al., Año)",
-      "vancouver": "Vancouver — numeración secuencial",
-      "chicago": "Chicago 17th edition — (Autor Año)",
-      "nature": "Nature / NLM — superíndices numerados",
-      "hint": "El formateador aplicará este estilo de citas a todos los borradores que procese. Formato activo: <strong>{format}</strong>"
+      "label": "Default scientific format",
+      "aria": "Select scientific format",
+      "apa": "APA 7th edition — (Author, Year)",
+      "ieee": "IEEE — numbered [1], [2]",
+      "acl": "ACL (conference) — (Author et al., Year)",
+      "vancouver": "Vancouver — sequential numbering",
+      "chicago": "Chicago 17th edition — (Author Year)",
+      "nature": "Nature / NLM — numbered superscripts",
+      "hint": "The formatter will apply this citation style to every draft it processes. Active format: <strong>{format}</strong>"
     },
-    "ragEnabled": "RAG habilitado",
+    "ragEnabled": "RAG enabled",
     "graphRag": "Graph RAG",
-    "semanticSearch": "Búsqueda Semántica",
-    "ragCollection": "Colección RAG",
+    "semanticSearch": "Semantic search",
+    "ragCollection": "RAG collection",
     "chunkSize": "Chunk size",
     "overlap": "Overlap",
-    "ownAdapterNote": "Este agente tiene un adaptador propio y no consulta RAG directamente. El contexto de investigación le llega a través del estado del pipeline (campo <code>research_data</code>).",
-    "cancel": "Cancelar",
-    "saving": "Guardando...",
-    "saveChanges": "Guardar cambios",
-    "close": "Cerrar",
-    "saveCollection": "Guardar colección",
+    "ownAdapterNote": "This agent has its own adapter and does not query RAG directly. The research context reaches it through the pipeline state (field <code>research_data</code>).",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "saveChanges": "Save changes",
+    "close": "Close",
+    "saveCollection": "Save collection",
     "create": {
-      "nameRequired": "Nombre requerido",
-      "nameInvalid": "Solo minúsculas, números, guiones y guiones bajos",
-      "nameReserved": "Ese nombre está reservado",
-      "error": "Error al crear agente",
-      "title": "Nuevo agente personalizado",
-      "identifier": "Identificador",
-      "identifierPlaceholder": "mi-agente-custom",
-      "description": "Descripción",
-      "descriptionPlaceholder": "¿Qué hace este agente?",
-      "defaultModel": "Modelo por defecto",
-      "creating": "Creando...",
-      "create": "Crear agente"
+      "nameRequired": "Name required",
+      "nameInvalid": "Only lowercase letters, numbers, hyphens and underscores",
+      "nameReserved": "That name is reserved",
+      "error": "Error while creating the agent",
+      "title": "New custom agent",
+      "identifier": "Identifier",
+      "identifierPlaceholder": "my-custom-agent",
+      "description": "Description",
+      "descriptionPlaceholder": "What does this agent do?",
+      "defaultModel": "Default model",
+      "creating": "Creating...",
+      "create": "Create agent"
     }
   },
   "language": {
-    "label": "Idioma",
+    "label": "Language",
     "es": "Español",
     "en": "English",
-    "changed": "Idioma cambiado a {language}"
+    "changed": "Language changed to {language}"
   },
   "plan": {
     "title": "Writing plan",

@@ -663,7 +663,10 @@
       "done": "completada",
       "failed": "con problemas",
       "pending": "pendiente"
-    }
+    },
+    "gate": "Compuerta",
+    "approval": "Aprobación humana",
+    "published": "Publicado"
   },
   "traceability": {
     "badge": {
