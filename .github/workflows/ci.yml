@@ -169,10 +169,20 @@ jobs:
         # (`SECRET_KEY`), y `jwt.decode` pasa siempre `algorithms=[settings.ALGORITHM]`.
         # Un test (`test_jwt_algorithm_pinned.py`) falla si eso cambia. Si algún día se
         # usan claves asimétricas, hay que quitar esta excepción antes.
+        #
+        # TEMPORAL (#819): PYSEC-2026-4403, PYSEC-2026-4404, PYSEC-2026-4405 y
+        # PYSEC-2026-4406 (orjson, hasta la 3.13.0, la última publicada: no hay versión
+        # con arreglo). Entra de forma transitiva por langsmith y langgraph-sdk; el
+        # backend no lo usa, y `test_orjson_unused.py` falla si empieza a hacerlo.
+        # Quitar en cuanto salga una versión corregida.
         run: |
           pip-audit --require-hashes -r requirements.txt \
             --ignore-vuln PYSEC-2026-1325 \
-            --ignore-vuln PYSEC-2026-4298
+            --ignore-vuln PYSEC-2026-4298 \
+            --ignore-vuln PYSEC-2026-4403 \
+            --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 \
+            --ignore-vuln PYSEC-2026-4406
 
       - uses: actions/setup-node@v4
         with:
