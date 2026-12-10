@@ -174,3 +174,15 @@ def test_el_panel_muestra_el_aviso_de_autoaprobacion_en_ambos_idiomas():
     # El backend sigue emitiendo el dato que la interfaz consume.
     api = _leer(BACKEND / "routers" / "articles.py")
     assert 'payload["self_approved"] = True' in api and 'payload["notice"]' in api
+
+
+def test_cada_motivo_de_una_cita_dudosa_tiene_explicacion():
+    """#815: la pantalla no puede enseñar `low_overlap` tal cual."""
+    backend = Path(__file__).resolve().parents[1] / "app" / "platform" / "publication_gate"
+    fuente = (backend / "citation_support.py").read_text(encoding="utf-8")
+    codigos = set(re.findall(r'"(?:reason|problem)": "(\w+)"', fuente))
+    assert {"low_overlap", "judge_partial", "map_unavailable"} <= codigos
+
+    gate = (SRC / "gate.js").read_text(encoding="utf-8")
+    sin_texto = sorted(c for c in codigos if f"gate.citationReasons.{c}'" not in gate)
+    assert not sin_texto, f"motivos sin explicación en gate.js: {sin_texto}"

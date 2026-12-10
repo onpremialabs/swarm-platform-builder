@@ -349,6 +349,18 @@
     "title": "Publication gate",
     "untitled": "untitled",
     "withBlockers": "Has blockers",
+    "citationReasons": {
+      "cross_language": "the sentence and the source are in different languages; check it by hand.",
+      "judge_partial": "the source supports only part of the sentence.",
+      "judge_unavailable": "the citation reviewer could not assess it.",
+      "judge_unsupported": "the source does not support the sentence.",
+      "low_overlap": "the cited passage shares almost no words with the sentence.",
+      "map_unavailable": "The passage behind each citation could not be read.",
+      "no_citations": "The text has no citations.",
+      "no_claim": "it is unclear which sentence it supports.",
+      "no_fragment": "there is no source passage to compare it with.",
+      "unmapped": "the marker does not match any source."
+    },
     "criteria": {
       "reference_existence": "The references exist and match",
       "reference_structure": "The references are complete",
@@ -379,6 +391,7 @@
     },
     "actionFailed": "The action could not be completed",
     "evidence": {
+      "citation": "Citation {key}: {reason}",
       "missing": "“{title}”: missing {fields}",
       "pattern": "{pattern} (line {line}, column {column})",
       "reason": "“{title}”: {reason}"
