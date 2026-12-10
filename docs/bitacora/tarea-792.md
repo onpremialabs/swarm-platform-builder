@@ -3,6 +3,7 @@
 - **Fecha:** 2026-12-10
 - **Issue:** [#792](https://github.com/onpremialabs/swarm-platform-builder/issues/792) · épica E33 · [SPEC-045](../specs/SPEC-045-project-agent-harness-generator.md) · [ADR-0015](../adr/0015-generador-de-proyectos-catalogo-cerrado.md)
 - **Rama:** `feat/792-catalogo-generador` → `develop`
+- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/802
 
 ## Qué se hizo
 
