@@ -65,8 +65,8 @@ def test_compilacion_real_con_fuente_de_varios_autores():
 def test_compilacion_real_con_bib_roto_informa_el_error_de_bibtex():
     ex = build_latex_export(title="Prueba", authors=[{"name": "A. Autor"}], abstract="Resumen.",
                             body_markdown="## 1. Introduccion\n\nTexto [1].\n", scientific_format="ieee",
-                            sources=[_src(authors="Freeman, Scott, Eddy, Sarah L., McDonough, Miles")],
-                            date="2026-12-01", template="generic")
+                            sources=[_src()], date="2026-12-01", template="generic")
+    # El exportador ya no produce esto: se rompe el .bib a mano para ver el mensaje.
     ex.bib = ex.bib.replace("Freeman, Scott and Eddy, Sarah L. and McDonough, Miles",
                             "Freeman, Scott, Eddy, Sarah L., McDonough, Miles")
     with pytest.raises(lc.PdfCompileError) as e:

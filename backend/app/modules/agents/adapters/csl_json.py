@@ -21,6 +21,7 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.modules.agents.adapters.paper_latex import cite_key
+from app.platform.authors import split_authors
 from app.platform.citation_style import _val
 from app.platform.publication_gate.export_mode import DRAFT_LABEL
 
@@ -51,7 +52,7 @@ def _item(n: int, s: Dict[str, Any], draft: bool) -> Dict[str, Any]:
         "type": "article-journal" if journal else "document",
         "title": _clean(_val(s, "title")) or "Documento sin título",
     }
-    authors = [a for a in (_name(p) for p in _val(s, "authors").split(";")) if a]
+    authors = [a for a in (_name(p) for p in split_authors(_val(s, "authors"))) if a]
     if authors:
         item["author"] = authors
     if journal:

@@ -348,7 +348,77 @@
     "textChanged": "The text changed since this evaluation: re-evaluate before approving.",
     "title": "Publication gate",
     "untitled": "untitled",
-    "withBlockers": "Has blockers"
+    "withBlockers": "Has blockers",
+    "criteria": {
+      "reference_existence": "The references exist and match",
+      "reference_structure": "The references are complete",
+      "retractions": "No retracted references",
+      "placeholders": "No placeholders",
+      "imrad_structure": "IMRaD structure",
+      "citation_support": "Citations support the claims"
+    },
+    "status": {
+      "passed": "Passed",
+      "failed": "Failed",
+      "not_verified": "Not verified",
+      "not_implemented": "Planned phase"
+    },
+    "errors": {
+      "no_responsible_author": "Declare a responsible author before approving.",
+      "no_gate_report": "There is no gate report yet: evaluate the text before approving.",
+      "text_changed": "The text changed since the last evaluation: re-evaluate the gate.",
+      "gate_blockers": "The gate has blockers: fix them and evaluate again.",
+      "not_reviewer": "Only the administrator or the assigned reviewer can approve.",
+      "owner_cannot_approve": "Whoever ran the pipeline cannot approve their own article.",
+      "review_missing": "The text has not been reviewed: run it with the Reviewer.",
+      "review_not_verified": "The Reviewer could not produce a valid review: run it again.",
+      "score_below_threshold": "The review does not reach the minimum score.",
+      "not_coherent": "The Reviewer considers the text incoherent.",
+      "no_approval": "Human approval is missing.",
+      "approval_stale": "The approval is for an earlier version of the text."
+    },
+    "actionFailed": "The action could not be completed",
+    "evidence": {
+      "missing": "“{title}”: missing {fields}",
+      "pattern": "{pattern} (line {line}, column {column})",
+      "reason": "“{title}”: {reason}"
+    },
+    "pendingReasons": {
+      "V01": "Needs the study record (type, guideline and profile), which is not generated yet.",
+      "V05": "Needs the sealed protocol and the log of deviations.",
+      "V06": "Needs the primary outcomes declared in the protocol.",
+      "V07": "Needs the search record (databases, dates and strings).",
+      "V08": "Needs the study selection flow diagram.",
+      "V12": "Needs the agent usage record to compose the AI statement.",
+      "V13": "Needs authors and responsible author to be checked against the registry.",
+      "V14": "Needs CRediT contributions, conflicts of interest and funding.",
+      "V16": "Needs the data and code statement and the FAIR metadata."
+    },
+    "actions": {
+      "rerun": "Re-run from {agent}",
+      "provideDoi": "Supply DOI",
+      "editText": "Edit the text"
+    },
+    "summary": {
+      "resolved": "{ok} of {total} references resolved in Crossref/OpenAlex.",
+      "suppliedWarn": "“{title}”: document supplied by the author, without identifier (warning, not blocking).",
+      "suppliedBlock": "“{title}”: document supplied by the author, without identifier (blocking).",
+      "retractionUnchecked": "Retraction could not be checked for {n} document(s) without identifier.",
+      "complete": "{ok} of {total} references have all their data.",
+      "retracted": "{n} retracted or withdrawn reference(s).",
+      "concern": "{n} with an expression of concern.",
+      "unchecked": "{n} could not be checked in Crossref.",
+      "noRetractions": "No reference is retracted or has an expression of concern.",
+      "placeholdersFound": "{n} placeholders in the text.",
+      "noPlaceholders": "No placeholders in the text.",
+      "sections": "Sections checked, in order: {sections}."
+    },
+    "next": {
+      "evaluate": "There is no report yet: evaluate the gate.",
+      "stale": "The text changed since the last evaluation: re-evaluate.",
+      "approve": "The gate has no blockers: only human approval is left.",
+      "fix": "Still to fix: {criterion}."
+    }
   },
   "history": {
     "agent": "Agent",
@@ -608,7 +678,6 @@
     "columnsAutoHint": "“Auto” uses the columns of the citation format.",
     "columnsOne": "One",
     "columnsTwo": "Two",
-    "content": "Content",
     "fieldTitle": "Title",
     "figureError": "The figure could not be uploaded",
     "figureInserted": "Figure inserted",
@@ -641,7 +710,18 @@
     "titleAria": "Article title",
     "typography": "Typography",
     "unsavedConfirm": "You have unsaved changes. Leave without saving?",
-    "updatingPreview": "Updating preview…"
+    "updatingPreview": "Updating preview…",
+    "viewAria": "View type",
+    "viewPdf": "PDF",
+    "viewQuick": "Quick view",
+    "tabsAria": "Editing panel",
+    "tabDesign": "Design",
+    "tabText": "Text",
+    "compiling": "Compiling the PDF…",
+    "pdfTitle": "Article PDF",
+    "pdfError": "The PDF could not be generated",
+    "pdfDisabled": "PDF view is not enabled on this installation. Showing the quick view.",
+    "download": "Download PDF"
   },
   "paperView": {
     "generating": "Generating layout…",

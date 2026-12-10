@@ -1,24 +1,36 @@
 import { agentMeta } from './catalog';
+import { tr } from './i18n/useT';
 
 // Compuerta de publicación (SPEC-032, ADR-0011): textos y ayudas para mostrarla.
 //
 // El backend responde con códigos estables (`detail.code`); aquí se traducen a algo
 // que una persona pueda actuar. Si el backend añade un código y aquí no se traduce,
-// un test estructural lo detecta (`test_frontend_gate.py`).
+// un test estructural lo detecta (`test_frontend_gate.py`). Los textos viven en el
+// catálogo y se resuelven al leerlos, así que siguen el idioma elegido.
 
-export const CRITERION_LABELS = {
-  reference_existence: 'Las referencias existen y coinciden',
-  reference_structure: 'Las referencias están completas',
-  retractions: 'Sin referencias retractadas',
-  placeholders: 'Sin marcadores de posición',
-  imrad_structure: 'Estructura IMRaD',
-};
+/** `{ código: clave }` → `{ código: texto en el idioma actual }`. */
+function translated(keys) {
+  return Object.defineProperties({}, Object.fromEntries(
+    Object.entries(keys).map(([code, key]) => [code, { get: () => tr(key), enumerable: true }]),
+  ));
+}
+
+export const CRITERION_LABELS = translated({
+  reference_existence: 'gate.criteria.reference_existence',
+  reference_structure: 'gate.criteria.reference_structure',
+  retractions: 'gate.criteria.retractions',
+  placeholders: 'gate.criteria.placeholders',
+  imrad_structure: 'gate.criteria.imrad_structure',
+  citation_support: 'gate.criteria.citation_support',
+});
+
+const status = (key, cls) => ({ cls, get label() { return tr(key); } });
 
 export const CRITERION_STATUS = {
-  passed: { label: 'Superado', cls: 'badge-approved' },
-  failed: { label: 'No supera', cls: 'badge-error' },
-  not_verified: { label: 'No verificado', cls: 'badge-pending' },
-  not_implemented: { label: 'Pendiente de fase', cls: 'badge-draft' },
+  passed: status('gate.status.passed', 'badge-approved'),
+  failed: status('gate.status.failed', 'badge-error'),
+  not_verified: status('gate.status.not_verified', 'badge-pending'),
+  not_implemented: status('gate.status.not_implemented', 'badge-draft'),
 };
 
 // Un criterio `failed` o `not_verified` bloquea; `not_implemented` no (AC5).
@@ -30,26 +42,26 @@ export function agentLabel(agentId) {
 }
 
 // Códigos de 409/403 de `approve`, `publish` y `responsible-author`.
-export const GATE_ERROR_MESSAGES = {
-  no_responsible_author: 'Declara un autor responsable antes de aprobar.',
-  no_gate_report: 'Aún no hay informe de la compuerta: evalúa el texto antes de aprobar.',
-  text_changed: 'El texto cambió desde la última evaluación: reevalúa la compuerta.',
-  gate_blockers: 'La compuerta tiene bloqueantes: corrígelos y vuelve a evaluar.',
-  not_reviewer: 'Solo el administrador o el revisor asignado puede aprobar.',
-  owner_cannot_approve: 'Quien lanzó el pipeline no puede aprobar su propio artículo.',
-  review_missing: 'El texto no ha pasado por una revisión: ejecútalo con el Revisor.',
-  review_not_verified: 'El Revisor no pudo producir una revisión válida: vuelve a ejecutarlo.',
-  score_below_threshold: 'La revisión no alcanza la puntuación mínima.',
-  not_coherent: 'El Revisor considera el texto incoherente.',
-  no_approval: 'Falta la aprobación humana.',
-  approval_stale: 'La aprobación es de una versión anterior del texto.',
-};
+export const GATE_ERROR_MESSAGES = translated({
+  no_responsible_author: 'gate.errors.no_responsible_author',
+  no_gate_report: 'gate.errors.no_gate_report',
+  text_changed: 'gate.errors.text_changed',
+  gate_blockers: 'gate.errors.gate_blockers',
+  not_reviewer: 'gate.errors.not_reviewer',
+  owner_cannot_approve: 'gate.errors.owner_cannot_approve',
+  review_missing: 'gate.errors.review_missing',
+  review_not_verified: 'gate.errors.review_not_verified',
+  score_below_threshold: 'gate.errors.score_below_threshold',
+  not_coherent: 'gate.errors.not_coherent',
+  no_approval: 'gate.errors.no_approval',
+  approval_stale: 'gate.errors.approval_stale',
+});
 
 /**
  * Texto de un error de la API de artículos: acepta `detail` como cadena o como
  * `{code, message}` y prefiere la explicación accionable de este módulo.
  */
-export function describeApiError(err, fallback = 'No se pudo completar la acción') {
+export function describeApiError(err, fallback = tr('gate.actionFailed')) {
   const detail = err?.response?.data?.detail;
   if (!detail) return fallback;
   if (typeof detail === 'string') return detail;
@@ -60,9 +72,9 @@ export function describeApiError(err, fallback = 'No se pudo completar la acció
 export function evidenceLines(criterion) {
   const out = [];
   for (const e of criterion?.evidence || []) {
-    if (e.reason) out.push(`${e.title ? `«${e.title}»: ` : ''}${e.reason}`);
-    else if (e.missing) out.push(`«${e.title}»: falta ${e.missing.join(', ')}`);
-    else if (e.pattern) out.push(`${e.pattern} (línea ${e.line}, columna ${e.column})`);
+    if (e.reason) out.push(e.title ? tr('gate.evidence.reason', { title: e.title, reason: e.reason }) : e.reason);
+    else if (e.missing) out.push(tr('gate.evidence.missing', { title: e.title, fields: e.missing.join(', ') }));
+    else if (e.pattern) out.push(tr('gate.evidence.pattern', { pattern: e.pattern, line: e.line, column: e.column }));
     else if (e.problem) out.push(`${e.section}: ${e.problem}`);
   }
   return out;
@@ -70,22 +82,22 @@ export function evidenceLines(criterion) {
 
 // Fases del plan del framework (SPEC-032) y qué dato falta para cada criterio que aún
 // no se comprueba: se muestra para que «sin comprobar» no parezca «superado».
-export const PENDING_REASONS = {
-  V01: 'Necesita la ficha del estudio (tipo, guía y perfil) que aún no se genera.',
-  V05: 'Necesita el protocolo sellado y el registro de desviaciones.',
-  V06: 'Necesita los resultados primarios declarados en el protocolo.',
-  V07: 'Necesita el registro de búsqueda (bases, fechas y cadenas).',
-  V08: 'Necesita el diagrama de flujo de selección de estudios.',
-  V12: 'Necesita el registro de uso de agentes para componer la declaración de IA.',
-  V13: 'Necesita comprobar autores y autor responsable contra el registro.',
-  V14: 'Necesita contribuciones CRediT, conflictos de interés y financiamiento.',
-  V16: 'Necesita la declaración de datos y código y los metadatos FAIR.',
-};
+export const PENDING_REASONS = translated({
+  V01: 'gate.pendingReasons.V01',
+  V05: 'gate.pendingReasons.V05',
+  V06: 'gate.pendingReasons.V06',
+  V07: 'gate.pendingReasons.V07',
+  V08: 'gate.pendingReasons.V08',
+  V12: 'gate.pendingReasons.V12',
+  V13: 'gate.pendingReasons.V13',
+  V14: 'gate.pendingReasons.V14',
+  V16: 'gate.pendingReasons.V16',
+});
 
 export const ACTION_LABELS = {
-  rerun_agent: (agent) => `Reejecutar desde ${agentLabel(agent)}`,
-  provide_doi: () => 'Aportar DOI',
-  edit_text: () => 'Editar el texto',
+  rerun_agent: (agent) => tr('gate.actions.rerun', { agent: agentLabel(agent) }),
+  provide_doi: () => tr('gate.actions.provideDoi'),
+  edit_text: () => tr('gate.actions.editText'),
 };
 
 /** Líneas de lo que se comprobó en un criterio (`summary` del informe; ausente en informes antiguos). */
@@ -95,25 +107,26 @@ export function summaryLines(criterion) {
   switch (s.code) {
     case 'reference_existence':
       return [
-        `${s.ok} de ${s.total} referencias resueltas en Crossref/OpenAlex.`,
-        ...(s.author_supplied || []).map((a) => `«${a.title}»: documento aportado por el autor, sin identificador (${a.severity === 'warn' ? 'aviso, no bloquea' : 'bloquea'}).`),
-        ...(s.retraction_unchecked ? [`No se pudo comprobar la retractación de ${s.retraction_unchecked} documento(s) sin identificador.`] : []),
+        tr('gate.summary.resolved', { ok: s.ok, total: s.total }),
+        ...(s.author_supplied || []).map((a) => tr(
+          a.severity === 'warn' ? 'gate.summary.suppliedWarn' : 'gate.summary.suppliedBlock', { title: a.title })),
+        ...(s.retraction_unchecked ? [tr('gate.summary.retractionUnchecked', { n: s.retraction_unchecked })] : []),
       ];
     case 'reference_structure':
-      return [`${s.ok} de ${s.total} referencias con todos sus datos.`];
+      return [tr('gate.summary.complete', { ok: s.ok, total: s.total })];
     case 'retractions': {
       const out = [];
-      if (s.retracted) out.push(`${s.retracted} referencia(s) retractada(s) o retirada(s).`);
-      if (s.concern) out.push(`${s.concern} con expresión de preocupación.`);
-      if (s.unchecked) out.push(`${s.unchecked} sin poder comprobar en Crossref.`);
-      return out.length ? out : ['Ninguna referencia retractada ni con expresión de preocupación.'];
+      if (s.retracted) out.push(tr('gate.summary.retracted', { n: s.retracted }));
+      if (s.concern) out.push(tr('gate.summary.concern', { n: s.concern }));
+      if (s.unchecked) out.push(tr('gate.summary.unchecked', { n: s.unchecked }));
+      return out.length ? out : [tr('gate.summary.noRetractions')];
     }
     case 'placeholders':
-      return s.found ? [`${s.found} marcadores de posición en el texto.`] : ['Ningún marcador de posición en el texto.'];
+      return s.found ? [tr('gate.summary.placeholdersFound', { n: s.found })] : [tr('gate.summary.noPlaceholders')];
     case 'imrad_structure':
       return s.problems?.length
         ? []
-        : [`Secciones comprobadas, en orden: ${(s.sections || []).join(', ')}.`];
+        : [tr('gate.summary.sections', { sections: (s.sections || []).join(', ') })];
     default:
       return [];
   }
@@ -122,18 +135,18 @@ export function summaryLines(criterion) {
 /** Qué hacer a continuación según el informe; `null` si no hay nada que proponer. */
 export function nextStep(data) {
   const report = data?.report;
-  if (!report) return { code: 'evaluate', text: 'Aún no hay informe: evalúa la compuerta.', action: { action: 'reevaluate' } };
+  if (!report) return { code: 'evaluate', text: tr('gate.next.evaluate'), action: { action: 'reevaluate' } };
   if (!data.current) {
-    return { code: 'stale', text: 'El texto cambió desde la última evaluación: reevalúa.', action: { action: 'reevaluate' } };
+    return { code: 'stale', text: tr('gate.next.stale'), action: { action: 'reevaluate' } };
   }
   const blocking = (report.criteria?.criteria || []).filter((c) => BLOCKING.has(c.status));
   if (blocking.length === 0) {
-    return { code: 'approve', text: 'La compuerta no tiene bloqueantes: queda la aprobación humana.', action: null };
+    return { code: 'approve', text: tr('gate.next.approve'), action: null };
   }
   const first = blocking.find((c) => c.actions?.length) || blocking[0];
   return {
     code: 'fix',
-    text: `Falta corregir: ${CRITERION_LABELS[first.criterion] || first.criterion}.`,
+    text: tr('gate.next.fix', { criterion: CRITERION_LABELS[first.criterion] || first.criterion }),
     action: first.actions?.[0] ? { ...first.actions[0], criterion: first.criterion } : null,
   };
 }
@@ -169,12 +182,12 @@ export function stageStates({ article, runs, gateData, agentIds }) {
     : report.criteria?.passed ? 'done' : 'failed';
   const published = article?.status === 'published';
   const approved = published || article?.status === 'approved';
-  stages.push({ id: 'gate', label: 'Compuerta', labelKey: 'stages.gate', state: gateState });
+  stages.push({ id: 'gate', labelKey: 'stages.gate', state: gateState });
   stages.push({
-    id: 'approval', label: 'Aprobación humana', labelKey: 'stages.approval',
+    id: 'approval', labelKey: 'stages.approval',
     state: approved ? 'done' : gateState === 'done' ? 'current' : 'pending',
   });
-  stages.push({ id: 'published', label: 'Publicado', labelKey: 'stages.published', state: published ? 'done' : 'pending' });
+  stages.push({ id: 'published', labelKey: 'stages.published', state: published ? 'done' : 'pending' });
   return stages;
 }
 

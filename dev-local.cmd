@@ -111,6 +111,8 @@ set ENABLE_DEV_ROLE_PROMOTION=true
 REM Siembra de demo (SPEC-015/T1.6): crea admin@admin y los usuarios de
 REM prueba. Sin este flag el arranque no siembra credenciales debiles.
 set ENABLE_DEV_SEED=true
+REM Vista previa en PDF (necesita pdflatex y bibtex, p. ej. MiKTeX). Solo desarrollo.
+set PDF_PREVIEW_ENABLED=true
 REM Motor LLM en local: Ollama. El default del repo es Anthropic (SPEC-023 /
 REM ADR-0009), pero sin ANTHROPIC_API_KEY el pipeline falla en el redactor.
 REM Si ya definiste LLM_PROVIDER / OLLAMA_MODEL en tu entorno, se respetan.

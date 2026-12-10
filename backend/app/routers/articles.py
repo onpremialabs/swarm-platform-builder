@@ -14,6 +14,7 @@ from app.models import (
     ArticleResponse, ArticleListResponse, UserModel, NotificationModel, UserRole,
     AuthorDTO, ThemeDTO, ScientificFormat, GateReportResponse
 )
+from app.core.config import settings
 from app.core.database import get_session
 from app.platform.audit import AuditAction, record_audit
 from app.routers.auth import get_current_user, require_redactor
@@ -1003,7 +1004,8 @@ async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed
     from app.platform.publication_gate.service import latest_report
 
     slug = await slug_for_article(session, article)
-    if fmt_needed not in _declared_formats(slug):
+    # `preview`: la vista previa en pantalla tiene su propia autorizacion (`preview_article_pdf`).
+    if fmt_needed != "preview" and fmt_needed not in _declared_formats(slug):
         raise HTTPException(status_code=404, detail=("Este proyecto no declara la exportación a LaTeX (output.formats)" if fmt_needed == "latex"
                     else f"Este proyecto no declara la exportación '{fmt_needed}' (output.formats)"))
     if not (article.body or "").strip():
@@ -1037,7 +1039,17 @@ async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed
         date=system_date(article.created_at),
         template=entry,
         unverified_indexes=_unverified_indexes(report),
+        theme=_export_theme(article, fmt),
     ), mode
+
+
+def _export_theme(article, fmt: str) -> dict:
+    """El estilo guardado del articulo; sin columnas elegidas, las propias del formato de cita."""
+    from app.modules.agents.adapters.paper_layout import _FORMAT_STYLE, sanitize_theme
+
+    theme = sanitize_theme(getattr(article, "theme", None))
+    theme.setdefault("columns", _FORMAT_STYLE.get(fmt, {}).get("columns", 1))
+    return theme
 
 
 def _unverified_indexes(report) -> set:
@@ -1279,17 +1291,27 @@ async def get_article_paper_pdf(
     rejected the document; 504: it exceeded the time limit. In every failure the .tex stays
     downloadable and nothing is reported as generated. A non-final article needs ``?draft=true``
     (409 otherwise) and the PDF inherits the «BORRADOR» watermark of the .tex (SPEC-039 / AC4)."""
+    article = await _load_viewable_article(session, article_id, token_data)
+    entry = _resolve_template(template, "pdf", await slug_for_article(session, article))
+    export, mode = await _latex_export(session, article, fmt_needed="pdf", draft=draft, template=entry)
+    pdf = await _compile_or_http(export)
+    return Response(content=pdf, media_type="application/pdf", headers={
+        "Content-Disposition": f'attachment; filename="{_download_name(article.title, "pdf", mode.draft)}"',
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+    })
+
+
+async def _compile_or_http(export) -> bytes:
+    """Compila en un hilo y traduce cada fallo del motor a su estado HTTP."""
     import asyncio
 
     from app.platform.latex_compile import (
         PdfBusy, PdfCompileError, PdfEngineUnavailable, PdfTimeout, compile_pdf,
     )
 
-    article = await _load_viewable_article(session, article_id, token_data)
-    entry = _resolve_template(template, "pdf", await slug_for_article(session, article))
-    export, mode = await _latex_export(session, article, fmt_needed="pdf", draft=draft, template=entry)
     try:
-        pdf = await asyncio.to_thread(compile_pdf, export)
+        return await asyncio.to_thread(compile_pdf, export)
     except PdfEngineUnavailable as exc:
         raise HTTPException(status_code=503, detail=f"PDF no disponible: {exc.reason}")
     except PdfBusy as exc:
@@ -1298,11 +1320,6 @@ async def get_article_paper_pdf(
         raise HTTPException(status_code=504, detail=exc.reason)
     except PdfCompileError as exc:
         raise HTTPException(status_code=422, detail=f"No se pudo compilar el PDF: {exc.reason}")
-    return Response(content=pdf, media_type="application/pdf", headers={
-        "Content-Disposition": f'attachment; filename="{_download_name(article.title, "pdf", mode.draft)}"',
-        "Cache-Control": "private, no-store",
-        "X-Content-Type-Options": "nosniff",
-    })
 
 
 class PaperPreviewDTO(BaseModel):
@@ -1315,6 +1332,54 @@ class PaperPreviewDTO(BaseModel):
     authors: list[AuthorDTO] | None = None
     scientific_format: ScientificFormat | None = None
     theme: ThemeDTO | None = None
+
+
+class _WithEdits:
+    """El articulo con los cambios sin guardar encima. No toca el objeto ORM: nada se persiste."""
+
+    def __init__(self, article, edits: PaperPreviewDTO):
+        self._article = article
+        changes = {k: getattr(edits, k) for k in ("title", "body", "abstract", "scientific_format")
+                   if getattr(edits, k) is not None}
+        if edits.authors is not None:
+            changes["authors"] = [a.model_dump() for a in edits.authors]
+        if edits.theme is not None:
+            changes["theme"] = edits.theme.model_dump(exclude_none=True)
+        self.__dict__.update(changes)
+
+    def __getattr__(self, name):
+        return getattr(self._article, name)
+
+
+@router.post("/{article_id}/preview.pdf")
+async def preview_article_pdf(
+    article_id: UUID,
+    req: PaperPreviewDTO,
+    token_data=Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """El PDF compilado de lo que se ve en «Vista previa», con los cambios sin guardar.
+
+    Se sirve para mirarlo en pantalla, no como descarga. Disponible si el proyecto declara ``pdf``
+    o, solo en desarrollo, con ``PDF_PREVIEW_ENABLED`` mientras el aislamiento del motor TeX no se
+    haya verificado (#708). Como compila texto que manda el cliente, exige poder editar: admin,
+    redactor o autoria. Un texto sin aprobar —o cambiado desde la compuerta— sale como borrador.
+    """
+    article = await _load_viewable_article(session, article_id, token_data)
+    role = token_data.get("role")
+    if role not in (UserRole.ADMIN, UserRole.REDACTOR) and str(article.author_id) != token_data.get("user_id"):
+        raise HTTPException(status_code=403, detail="Forbidden")
+    slug = await slug_for_article(session, article)
+    if "pdf" not in _declared_formats(slug) and not settings.PDF_PREVIEW_ENABLED:
+        raise HTTPException(status_code=404, detail={
+            "code": "pdf_preview_disabled", "message": "La vista previa en PDF no está activada"})
+    export, _mode = await _latex_export(session, _WithEdits(article, req), fmt_needed="preview", draft=True)
+    pdf = await _compile_or_http(export)
+    return Response(content=pdf, media_type="application/pdf", headers={
+        "Content-Disposition": "inline",
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+    })
 
 
 @router.post("/{article_id}/assets", status_code=201)
