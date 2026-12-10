@@ -349,6 +349,18 @@
     "title": "Compuerta de publicación",
     "untitled": "sin título",
     "withBlockers": "Con bloqueantes",
+    "citationReasons": {
+      "cross_language": "la frase y la fuente están en idiomas distintos; revísala a mano.",
+      "judge_partial": "la fuente respalda solo una parte de la frase.",
+      "judge_unavailable": "el revisor de citas no pudo evaluarla.",
+      "judge_unsupported": "la fuente no respalda la frase.",
+      "low_overlap": "el fragmento citado casi no tiene palabras en común con la frase.",
+      "map_unavailable": "No se pudo leer qué fragmento respalda cada cita.",
+      "no_citations": "El texto no tiene ninguna cita.",
+      "no_claim": "no se identifica qué frase respalda.",
+      "no_fragment": "no hay un fragmento de la fuente con el que comparar.",
+      "unmapped": "el marcador no corresponde a ninguna fuente."
+    },
     "criteria": {
       "reference_existence": "Las referencias existen y coinciden",
       "reference_structure": "Las referencias están completas",
@@ -379,6 +391,7 @@
     },
     "actionFailed": "No se pudo completar la acción",
     "evidence": {
+      "citation": "Cita {key}: {reason}",
       "missing": "«{title}»: falta {fields}",
       "pattern": "{pattern} (línea {line}, columna {column})",
       "reason": "«{title}»: {reason}"

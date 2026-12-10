@@ -68,11 +68,28 @@ export function describeApiError(err, fallback = tr('gate.actionFailed')) {
   return GATE_ERROR_MESSAGES[detail.code] || detail.message || fallback;
 }
 
+// Por qué una cita no se da por respaldada (códigos de `citation_support.py`).
+export const CITATION_REASONS = translated({
+  unmapped: 'gate.citationReasons.unmapped',
+  no_fragment: 'gate.citationReasons.no_fragment',
+  no_claim: 'gate.citationReasons.no_claim',
+  cross_language: 'gate.citationReasons.cross_language',
+  low_overlap: 'gate.citationReasons.low_overlap',
+  judge_unsupported: 'gate.citationReasons.judge_unsupported',
+  judge_partial: 'gate.citationReasons.judge_partial',
+  judge_unavailable: 'gate.citationReasons.judge_unavailable',
+  map_unavailable: 'gate.citationReasons.map_unavailable',
+  no_citations: 'gate.citationReasons.no_citations',
+});
+
 /** Resumen de una línea de la evidencia de un criterio. */
 export function evidenceLines(criterion) {
   const out = [];
   for (const e of criterion?.evidence || []) {
-    if (e.reason) out.push(e.title ? tr('gate.evidence.reason', { title: e.title, reason: e.reason }) : e.reason);
+    const citation = criterion.criterion === 'citation_support' && CITATION_REASONS[e.reason || e.problem];
+    if (citation) {
+      out.push(e.citation_key ? tr('gate.evidence.citation', { key: e.citation_key, reason: citation }) : citation);
+    } else if (e.reason) out.push(e.title ? tr('gate.evidence.reason', { title: e.title, reason: e.reason }) : e.reason);
     else if (e.missing) out.push(tr('gate.evidence.missing', { title: e.title, fields: e.missing.join(', ') }));
     else if (e.pattern) out.push(tr('gate.evidence.pattern', { pattern: e.pattern, line: e.line, column: e.column }));
     else if (e.problem) out.push(`${e.section}: ${e.problem}`);
