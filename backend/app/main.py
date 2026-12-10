@@ -1,12 +1,14 @@
 from contextlib import asynccontextmanager
 import logging
 import os
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 
 from app.core.database import init_db
 from app.platform.generator import get_catalog
+from app.platform.projects.generated import GeneratedTemplateError
 from app.platform.publication_gate.decision import assign_published, dev_seed_decision
 # Import models to ensure they are registered on Base.metadata
 from app import models
@@ -312,6 +314,13 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="AlejandrIA Magazine API", version="0.1.0", lifespan=lifespan)
+
+
+@app.exception_handler(GeneratedTemplateError)
+async def _generated_template_error(_request: Request, error: GeneratedTemplateError):
+    """Un proyecto generado sin plantilla utilizable no cae en otra: se dice (SPEC-045/AC15)."""
+    logger.error("%s", error)
+    return JSONResponse(status_code=409, content={"detail": str(error)})
 
 # Middleware order note: in Starlette the middleware added *last* ends up
 # outermost. The three below are therefore added inner-to-outer.

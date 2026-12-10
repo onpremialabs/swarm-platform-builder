@@ -40,6 +40,7 @@ from app.core.config import settings
 from app.modules.agents.adapters.generic import review_settings
 from app.modules.agents.domain import alejandria
 from app.platform.generator import get_catalog
+from app.platform.projects import generated
 from app.platform.projects.resolution import slug_for_project
 from app.platform.flow_validation import blocking, relax_dependencies, validate_sequence
 from app.core.stream_auth import issue_ticket, consume_ticket
@@ -1001,8 +1002,9 @@ async def _comprobar_modelos(session, project, secuencia, agent_settings, modelo
         "publicador" in secuencia and gate is not None and gate.citation_judge
         and gate.citation_support_min_overlap is not None
     )
-    return await model_preflight.check_models(
-        secuencia, ajustes, agents=paquete.agents, judge=juez)
+    with generated.scope(paquete.slug):
+        return await model_preflight.check_models(
+            secuencia, ajustes, agents=paquete.agents, judge=juez)
 
 
 async def _resolver_plan_a_lanzar(session, article, project, req, token_data, resume, x_project_id):

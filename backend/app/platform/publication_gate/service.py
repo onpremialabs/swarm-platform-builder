@@ -80,7 +80,12 @@ async def evaluate_and_store(
         # Si el guardado del mapa falló, `None` -> `map_unavailable` (not_verified), no se omite.
         citations = None if citation_map_unavailable else await current_citation_map(session, article)
         if config.citation_judge and citations:
-            await _run_judge(citations, config, agent_settings, judge_call)
+            # El juez compara su modelo con el del redactor **de este proyecto**.
+            from app.platform.projects import generated  # perezoso: evita un ciclo de imports
+            from app.platform.projects.resolution import slug_for_article
+
+            with generated.scope(await slug_for_article(session, article)):
+                await _run_judge(citations, config, agent_settings, judge_call)
     report = await evaluate_gate(
         article.body or "", sources or [], config,
         created_at=getattr(article, "created_at", None), citations=citations,

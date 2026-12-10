@@ -43,6 +43,7 @@ from app.models.project import (
     ProjectResponse,
     UserProjectAccessModel,
 )
+from app.models.project_template import ProjectTemplateModel
 from app.models.agent_profile import (
     AgentProfileModel,
     AgentProfileResponse,
@@ -137,6 +138,7 @@ __all__ = [
     "ProjectResponse",
     # Agent profile
     "AgentProfileModel",
+    "ProjectTemplateModel",
     "AgentProfileResponse",
     # Agent run
     "AgentRunModel",

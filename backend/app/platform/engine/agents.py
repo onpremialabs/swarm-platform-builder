@@ -17,9 +17,11 @@ arrancar el pipeline y no a mitad del tercer paso.
 from __future__ import annotations
 
 import logging
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from importlib import import_module
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Tuple
 
 from app.platform.capabilities.binding import CapabilityBundle, bind
 
@@ -68,8 +70,23 @@ def register_agent(spec: AgentSpec) -> AgentSpec:
     return spec
 
 
+#: Agentes del proyecto en curso cuando no son los del registro global (proyectos generados).
+_DEL_PROYECTO: ContextVar[Optional[Mapping[str, AgentSpec]]] = ContextVar("project_agents", default=None)
+
+
+@contextmanager
+def only_agents(specs: Mapping[str, AgentSpec]) -> Iterator[None]:
+    """Mientras dura, `get_agent` solo ve `specs`: nunca un homónimo de otro proyecto."""
+    token = _DEL_PROYECTO.set(specs)
+    try:
+        yield
+    finally:
+        _DEL_PROYECTO.reset(token)
+
+
 def get_agent(name: str) -> Optional[AgentSpec]:
-    return _REGISTRO.get(name)
+    propios = _DEL_PROYECTO.get()
+    return (_REGISTRO if propios is None else propios).get(name)
 
 
 def list_agents() -> List[AgentSpec]:

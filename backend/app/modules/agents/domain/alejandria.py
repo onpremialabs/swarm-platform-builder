@@ -17,7 +17,7 @@ from typing import Optional, Tuple
 
 from app.platform.engine.graph import GraphSpec
 from app.platform.engine.routing import ReviewLoop
-from app.platform.projects import loader
+from app.platform.projects import generated, loader
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +30,8 @@ def package(slug: Optional[str] = None):
     Sin `slug`, la de AlejandrIA. Quien conoce el proyecto de lo que está haciendo
     (un artículo, una ejecución) pasa el suyo: T27.6c.
     """
+    if generated.is_generated(slug):
+        return generated.get(slug)
     return loader.load(slug or SLUG)
 
 

@@ -10,6 +10,9 @@ siempre pertenece a uno), **¿qué plantilla le toca?** La respuesta sale de su
 `use_case_type`, que casa con el `use_case_type` que declara cada `template.yaml`.
 Los proyectos sin plantilla propia (custom, desarrollo…) y los artículos sin proyecto
 caen en AlejandrIA: es lo que hacían antes, y no cambia nada para ellos.
+
+Un proyecto **generado** (SPEC-045) tiene su plantilla en la base y no cae en ninguna: si no
+se puede cargar, se lanza `GeneratedTemplateError`.
 """
 from __future__ import annotations
 
@@ -19,12 +22,13 @@ from typing import Any, Mapping, Optional
 
 from sqlalchemy import select
 
-from app.platform.projects import loader
+from app.platform.projects import generated, loader
 
 logger = logging.getLogger(__name__)
 
 #: Plantilla por defecto: la que se aplicaba a todos antes de #713.
 DEFAULT_SLUG = "alejandria-magazine"
+_GENERATED = "generated"
 
 
 def slug_for_use_case(use_case_type: Any) -> str:
@@ -32,6 +36,10 @@ def slug_for_use_case(use_case_type: Any) -> str:
     valor = getattr(use_case_type, "value", use_case_type)
     if valor is None:
         return DEFAULT_SLUG
+    if str(valor) == _GENERATED:
+        raise generated.GeneratedTemplateError(
+            "La plantilla de un proyecto generado se resuelve por proyecto, no por tipo"
+        )
     try:
         return loader.slug_for_use_case(str(valor)) or DEFAULT_SLUG
     except Exception as error:   # una plantilla rota no debe tumbar la petición
@@ -48,6 +56,8 @@ async def slug_for_project(session, project_id: Optional[uuid.UUID]) -> str:
     tipo = (await session.execute(
         select(ProjectModel.use_case_type).where(ProjectModel.id == project_id)
     )).scalar_one_or_none()
+    if str(getattr(tipo, "value", tipo)) == _GENERATED:
+        return await generated.load_for_project(session, project_id)
     return slug_for_use_case(tipo)
 
 
