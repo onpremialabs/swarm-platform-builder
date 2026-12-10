@@ -20,9 +20,9 @@ Un solape alto no demuestra el soporte: solo lo deja pasar al juez (T23.4,
 `citation_judge.py`). Sin juez declarado, `passed` significa «nada determinista que
 objetar»; con juez (`judge_required`), exige además su veredicto.
 
-Limitación: se compara contra el `excerpt` guardado (inicio del fragmento,
-`EXTRACT_CHARS`), no contra el fragmento completo; un solape bajo puede ser un falso
-positivo, y por eso es revisión humana y no rechazo.
+Limitación: se compara contra el `excerpt` guardado (el fragmento, hasta
+`EXTRACT_CHARS`), no contra el documento entero, y el solape es léxico; un solape bajo
+puede ser un falso positivo, y por eso es revisión humana y no rechazo.
 """
 import re
 import unicodedata
