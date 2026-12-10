@@ -4,7 +4,7 @@
 - **Autor:** Equipo de plataforma (borrador asistido)
 - **Fecha:** 2026-12-10
 - **Épica:** E33 (GitHub Project)
-- **ADR relacionado:** [ADR-0005](../adr/0005-nocode-architecture.md) (proyectos como datos; las plantillas de usuario van a BD). Hace falta un **ADR nuevo** antes de `Ready`: un LLM pasa a decidir qué agentes y controles tiene un proyecto (ver SPEC-043, cabecera).
+- **ADR relacionado:** [ADR-0015](../adr/0015-generador-de-proyectos-catalogo-cerrado.md) (el modelo elige, la plataforma construye, una persona aprueba); [ADR-0005](../adr/0005-nocode-architecture.md) (proyectos como datos).
 - **Severidad:** 🟠
 
 ## Clarifications
