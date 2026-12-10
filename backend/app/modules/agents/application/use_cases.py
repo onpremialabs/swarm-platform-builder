@@ -17,6 +17,7 @@ from app.platform import explainability
 from app.platform import llm as llm_dispatcher
 from app.platform.llm import TransientLLMError, resolve_agent_model
 from app.platform.project_context import ProjectContext
+from app.platform.manuscript_metadata import strip_llm_metadata
 from app.models import (
     AgentProfileModel, AgentRunModel, AgentRunStepModel, ArticleModel, ArticleStatus,
 )
@@ -573,6 +574,56 @@ def _loops_for_flow(
     return tuple(loops)
 
 
+def _generic_result(final_state: Dict[str, Any], flow: List[str]) -> str:
+    """Texto que el flujo deja como resultado cuando lo produce un agente genérico (#788).
+
+    Manda el último agente del flujo sin contar a los revisores. Si es de una plantilla
+    devuelve "": esos agentes guardan lo suyo (el Publicador).
+    """
+    reviewers = {loop.reviewer for loop in _loops_for_flow(flow, slug_from_state(final_state))}
+    producer = next((name for name in reversed(flow) if name not in reviewers), None)
+    if producer is None or get_agent(producer) is not None:
+        return ""
+    text, _discarded = strip_llm_metadata(final_state.get("agent_output") or "")
+    return text.strip()
+
+
+def _write_body(article: ArticleModel, text: str) -> None:
+    article.body = text
+    article.paper_html = ""  # la maquetación anterior era de otro texto; se regenera al verla
+
+
+async def _save_generic_result(article_id: uuid.UUID, final_state: Dict[str, Any], flow: List[str]) -> None:
+    """Guarda en el artículo el resultado de un flujo que termina en un agente genérico (#788).
+
+    Solo sobre un borrador: escribir en un artículo en revisión o publicado cambiaría un
+    texto sin pasar por la compuerta ni por una persona.
+    """
+    text = _generic_result(final_state, flow)
+    if not text:
+        return
+    async with AsyncSessionLocal() as session:
+        article = (await session.execute(
+            select(ArticleModel).where(ArticleModel.id == article_id)
+        )).scalars().first()
+        if article is None:
+            return
+        if article.status != ArticleStatus.DRAFT:
+            publish_event(article_id, {
+                "type": "log", "agent": "pipeline", "level": "warn",
+                "message": "El resultado no se guardó: el artículo ya no está en borrador. "
+                           "Se puede ver en la traza de la ejecución.",
+            })
+            return
+        _write_body(article, text)
+        session.add(article)
+        await session.commit()
+    publish_event(article_id, {
+        "type": "log", "agent": "pipeline", "level": "info",
+        "message": "Resultado guardado en el artículo.",
+    })
+
+
 async def _halt_for_human_review(article_id: uuid.UUID, final_state: Dict[str, Any], flow: List[str]) -> bool:
     """Si la ejecución terminó por agotar las vueltas sin aprobar, deja el artículo
     en `requires_human_review` (SPEC-032/AC7). Devuelve si lo hizo.
@@ -603,10 +654,11 @@ async def _halt_for_human_review(article_id: uuid.UUID, final_state: Dict[str, A
         if article is None:
             return False
         article.status = ArticleStatus.REQUIRES_HUMAN_REVIEW
-        if final_state.get("draft_text"):
+        propio = _generic_result(final_state, flow)
+        if propio:
+            _write_body(article, propio)
+        elif final_state.get("draft_text"):
             article.body = final_state["draft_text"]
-        elif final_state.get("agent_output") and not article.body:
-            article.body = final_state["agent_output"]
         article.rejection_comment = "\n".join(comentarios) or None
         session.add(article)
         await session.commit()
@@ -847,7 +899,10 @@ class Orchestrator:
             _log_buffers.setdefault(article_id, []).append(
                 f"\n{'='*60}\nFIN — {ts_end} — Pipeline completado con éxito\n{'='*60}"
             )
-            await _halt_for_human_review(article_id, final_state, flow_sequence)
+            halted = await _halt_for_human_review(article_id, final_state, flow_sequence)
+            # Antes del `done`: al recibirlo, la pantalla vuelve a leer el artículo.
+            if not halted and not final_state.get("abstained"):
+                await _save_generic_result(article_id, final_state, flow_sequence)
             if final_state.get("abstained"):
                 # SPEC-034/AC13: el motor detuvo el flujo por abstención. No es «completado»:
                 # el cierre lo dice (`outcome`) y lleva k/N para que la pantalla no tenga que
