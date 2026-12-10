@@ -2,6 +2,7 @@
 
 - **Fecha:** 2026-12-10
 - **Rama:** `docs/spec-045-generador-proyectos` → `develop`
+- **PR:** [#781](https://github.com/onpremialabs/swarm-platform-builder/pull/781)
 - **Issue:** ninguno todavía (la épica E33 se sembrará con `/sdd-sync` cuando la spec pase a `Ready`)
 
 ## Qué se hizo
