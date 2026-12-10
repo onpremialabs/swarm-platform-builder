@@ -19,10 +19,16 @@
 \newcommand{\citeas}[2]{#2\nocite{#1}}
 % Cita a una referencia fuera de la biblioteca verificada: el texto se conserva con una marca visible.
 \newcommand{\citeunv}[2]{#2\ifx\relax#1\relax\else\nocite{#1}\fi\textsuperscript{\textbf{[sin verificar]}}}
+\makeatletter
+\@namedef{platform@num@ref1}{1}
+\let\platform@lbibitem\@lbibitem
+\def\@lbibitem[#1]#2{\@ifundefined{platform@num@#2}{}{\global\c@NAT@ctr=\numexpr\@nameuse{platform@num@#2}-1\relax}\platform@lbibitem[{#1}]{#2}}
+\makeatother
 \title{Titulo}
 \author{Ana \\ {\small U}}
 \date{2026-12-01}
 \begin{document}
+\nocite{ref1}
 \maketitle
 \begin{abstract}
 Resumen.

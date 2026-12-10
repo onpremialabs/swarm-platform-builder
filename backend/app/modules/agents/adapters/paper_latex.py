@@ -545,6 +545,23 @@ def split_front_matter(body: str, title: str) -> Tuple[str, str]:
     return "\n".join(lines).strip(), abstract
 
 
+# Estilos numericos (#782): el texto cita con el numero ``n`` del Formateador, pero ``unsrtnat``
+# numera por orden de aparicion y no deja hueco por las referencias omitidas. ``natbib`` suma uno a
+# ``NAT@ctr`` en cada entrada, asi que antes de cada una se deja el contador en ``n - 1``. Se anade al
+# preambulo despues del de la plantilla, asi que vale tambien para las del catalogo.
+_PIN_NUMBERS = r"""\makeatletter
+__NUMBERS__
+\let\platform@lbibitem\@lbibitem
+\def\@lbibitem[#1]#2{\@ifundefined{platform@num@#2}{}{\global\c@NAT@ctr=\numexpr\@nameuse{platform@num@#2}-1\relax}\platform@lbibitem[{#1}]{#2}}
+\makeatother"""
+
+
+def _pin_reference_numbers(numbers: List[int]) -> str:
+    """LaTeX que hace que la entrada ``ref<n>`` de la bibliografia lleve el numero ``n``."""
+    defs = "\n".join(rf"\@namedef{{platform@num@{cite_key(n)}}}{{{n}}}" for n in numbers)
+    return _PIN_NUMBERS.replace("__NUMBERS__", defs) + "\n"
+
+
 @dataclass
 class LatexExport:
     tex: str
@@ -681,6 +698,8 @@ def build_latex_export(
     if draft:
         bib = DRAFT_BIB_HEADER + bib
     biblio = ""
+    # En estilos numericos, orden y numero de la bibliografia los manda el Formateador (#782).
+    pin_numbers, cite_in_order = "", []
     if verified:
         heading = "Referencias" if lang == "es" else "References"
         keys = ",".join(cite_key(n) for n, _s in verified)
@@ -689,17 +708,21 @@ def build_latex_export(
             f"\\renewcommand{{\\refname}}{{{heading}}}\n\\nocite{{{keys}}}\n"
             f"\\bibliographystyle{{{bst}}}\n\\bibliography{{{bib_name}}}"
         )
+        if style not in AUTHOR_YEAR_STYLES:
+            # El \\nocite inicial lista las entradas en orden de numero y no de aparicion.
+            cite_in_order = [f"\\nocite{{{keys}}}"]
+            pin_numbers = _pin_reference_numbers([n for n, _s in verified])
 
     natbib_opt = "authoryear" if style in AUTHOR_YEAR_STYLES else "numbers"
     preamble = _PREAMBLE if entry is None or entry.builtin else entry.preamble + _PREAMBLE_TAIL
-    head = preamble.replace("__NATBIB__", natbib_opt).replace("__BABEL__", _BABEL[lang])
+    head = preamble.replace("__NATBIB__", natbib_opt).replace("__BABEL__", _BABEL[lang]) + pin_numbers
     if draft:
         head = DRAFT_TEX_HEADER + head + _DRAFT_WATERMARK
     head += f"\\title{{{escape_latex((title or 'Untitled').strip())}}}\n"
     head += f"\\author{{{_author_block(authors)}}}\n"
     head += f"\\date{{{escape_latex((date or '').strip())}}}\n"
 
-    doc: List[str] = ["\\begin{document}", "\\maketitle"]
+    doc: List[str] = ["\\begin{document}", *cite_in_order, "\\maketitle"]
     if (abstract or "").strip():
         doc.append(f"\\begin{{abstract}}\n{_inline(abstract.strip(), ctx)}\n\\end{{abstract}}")
     elif body_abstract:
