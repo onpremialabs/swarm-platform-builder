@@ -86,6 +86,27 @@ def load_agent_profile(agent_name: str) -> Optional[Dict[str, Any]]:
         return None
 
 
+def profile_from_db(row: Any) -> Dict[str, Any]:
+    """Perfil de un agente creado desde la interfaz (fila de `agent_profiles`, #786).
+
+    Sin `prompt_template`, su `content` —la descripción que escribió la persona— son las
+    instrucciones del agente.
+    """
+    return {
+        "name": row.slug,
+        "role": "",
+        "temperature": row.temperature,
+        "prompt_template": (row.prompt_template or "").strip(),
+        "instructions": (row.content or "").strip(),
+        "rag_enabled": row.rag_enabled,
+        "graph_rag_enabled": row.graph_rag_enabled,
+        "semantic_search_enabled": row.semantic_search_enabled,
+        "rag_collection": row.rag_collection,
+        "rag_doc_ids": row.rag_doc_ids or None,
+        "body": row.content or "",
+    }
+
+
 def _render_template(template: str, agent_name: str, state: Dict[str, Any], rag_context: str) -> str:
     """Substitute template variables with values from AgentState."""
     context_section = f"### Context from knowledge base:\n{rag_context}\n\n" if rag_context else ""
@@ -105,7 +126,8 @@ def _render_template(template: str, agent_name: str, state: Dict[str, Any], rag_
 
     try:
         return template.format(**variables)
-    except KeyError as e:
+    except (KeyError, ValueError, IndexError) as e:
+        # La plantilla la escribe una persona: una llave suelta no debe tumbar la ejecución.
         logger.warning(f"Unknown template variable {e} in agent '{agent_name}' — using as-is")
         return template
 
@@ -173,9 +195,12 @@ def _review_result(agent_name: str, response: str, state: Dict[str, Any]) -> Dic
     }
 
 
-async def run_generic_agent(agent_name: str, state: Dict[str, Any]) -> Dict[str, Any]:
+async def run_generic_agent(
+    agent_name: str, state: Dict[str, Any], profile: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
     """
-    Execute a custom agent by loading its .agent.md profile, rendering its
+    Execute a custom agent from `profile` (a project agent stored in the
+    database) or else its .agent.md file, rendering its
     prompt_template with the current state, calling the LLM, and returning
     the result under the 'agent_output' key, which the next agent receives.
     A profile with `role: reviewer` returns a score and feedback instead.
@@ -187,7 +212,7 @@ async def run_generic_agent(agent_name: str, state: Dict[str, Any]) -> Dict[str,
     """
     from app.core.config import settings  # imported here to avoid circular imports
 
-    profile = load_agent_profile(agent_name)
+    profile = profile or load_agent_profile(agent_name)
     log = state.get("_log") or (lambda msg, level="info": None)
 
     if not profile:
@@ -269,8 +294,11 @@ async def run_generic_agent(agent_name: str, state: Dict[str, Any]) -> Dict[str,
             log("ℹ️ RAG no devolvió contexto para este agente.")
 
     # Build the prompt
-    template = profile["prompt_template"] or _DEFAULT_TEMPLATE
+    own_template = agent_cfg.get("prompt_template") or profile["prompt_template"]
+    template = own_template or _DEFAULT_TEMPLATE
     prompt = _render_template(template, agent_name, state, rag_context)
+    if not own_template and profile.get("instructions"):
+        prompt = f"{profile['instructions']}\n\n{prompt}"
     reviewer = profile.get("role") == REVIEWER_ROLE
     prompt = _with_inputs(prompt, template, agent_name, state, reviewer)
 
