@@ -2,6 +2,8 @@
 
 - **Fecha:** 2026-12-10
 - **Rama:** `docs/spec-045-ready` → `develop`
+- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/801
+- **Issues:** épica #791, tareas #792–#800
 
 ## Qué se hizo
 
