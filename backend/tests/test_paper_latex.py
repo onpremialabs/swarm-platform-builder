@@ -394,7 +394,7 @@ def _tex(language=None, template="generic", style="apa"):
 ])
 def test_el_idioma_elige_el_paquete_babel(language, paquete):
     tex = _tex(language)
-    assert rf"\usepackage[{paquete}]{{babel}}" in tex
+    assert rf"\usepackage[{paquete},shorthands=off]{{babel}}" in tex
     assert "__BABEL__" not in tex
 
 
