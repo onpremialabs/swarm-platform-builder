@@ -3,6 +3,7 @@
 - **Fecha:** 2026-12-10
 - **Issue:** #795 (T33.4, épica #791, SPEC-045)
 - **Rama:** feat/795-plantillas-en-bd
+- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/814
 
 ## Qué se hizo
 
