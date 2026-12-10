@@ -100,6 +100,7 @@ class _Ctx:
     figures: Dict[str, bytes] = field(default_factory=dict)
     label_keys: Dict[str, List[str]] = field(default_factory=dict)  # autor-ano -> claves
     unverified: set = field(default_factory=set)   # numeros de referencias NO verificadas (T27.2)
+    language: str = "es"                           # idioma de los rotulos (#803)
 
     def __post_init__(self) -> None:
         if self.style in AUTHOR_YEAR_STYLES:
@@ -469,7 +470,7 @@ _PREAMBLE_TAIL = r"""\usepackage[__BABEL__,shorthands=off]{babel}
 % Imprime la cita tal y como la dejo el Formateador y registra su clave en el .bib.
 \newcommand{\citeas}[2]{#2\nocite{#1}}
 % Cita a una referencia fuera de la biblioteca verificada: el texto se conserva con una marca visible.
-\newcommand{\citeunv}[2]{#2\ifx\relax#1\relax\else\nocite{#1}\fi\textsuperscript{\textbf{[sin verificar]}}}
+\newcommand{\citeunv}[2]{#2\ifx\relax#1\relax\else\nocite{#1}\fi\textsuperscript{\textbf{[__UNVERIFIED__]}}}
 """
 _PREAMBLE = _PREAMBLE_HEAD + _PREAMBLE_TAIL
 
@@ -490,6 +491,24 @@ def normalize_language(language: Optional[str]) -> str:
     return code if code in _BABEL else DEFAULT_LANGUAGE
 
 
+# Rotulos que pone la plataforma, no el modelo (#803). Siguen el idioma del articulo, nunca el
+# estilo de cita: en español si es ``es``; en ingles para cualquier otro.
+_LABELS = {
+    "es": {"references": "Referencias", "unverified_references": "Referencias sin verificar",
+           "unverified": "sin verificar", "draft": "BORRADOR",
+           "unverified_note": "Las siguientes fuentes no se pudieron verificar y no figuran en la "
+                              "bibliografía verificada."},
+    "en": {"references": "References", "unverified_references": "Unverified references",
+           "unverified": "unverified", "draft": "DRAFT",
+           "unverified_note": "The following sources could not be verified and are not part of the "
+                              "verified bibliography."},
+}
+
+
+def labels(language: Optional[str]) -> Dict[str, str]:
+    return _LABELS["es" if normalize_language(language) == "es" else "en"]
+
+
 # Marca de borrador (SPEC-039 / AC4). Texto fijo: nada del articulo entra aqui, asi que no hay
 # nada que escapar. En el .bib todo lo que queda fuera de una entrada es comentario para BibTeX.
 DRAFT_TEX_HEADER = "% BORRADOR - este articulo no esta aprobado o su compuerta de publicacion tiene bloqueantes.\n"
@@ -498,7 +517,7 @@ _UNVERIFIED_FLAG = "__unverified__"
 DRAFT_BIB_HEADER = "% BORRADOR - bibliografia de un articulo no aprobado; no es la version final.\n\n"
 _DRAFT_WATERMARK = (
     "\\usepackage{draftwatermark}\n"
-    "\\SetWatermarkText{BORRADOR}\n"
+    "\\SetWatermarkText{__DRAFT__}\n"
     "\\SetWatermarkLightness{0.85}\n"
 )
 
@@ -580,20 +599,19 @@ class LatexExport:
     # Todas las referencias impresas (n -> fuente), verificadas o no: el exportador .docx (T27.3)
     # resuelve las citas del texto con ellas, igual que el .tex, sin repetir la preparacion.
     all_refs: Dict[int, Dict[str, Any]] = field(default_factory=dict)
+    # Idioma del articulo: el .docx pone sus rotulos en el mismo (#803).
+    language: str = DEFAULT_LANGUAGE
 
 
-def _unverified_section(omitted: List[int], refs: Dict[int, Dict[str, Any]], style: str,
+def _unverified_section(omitted: List[int], refs: Dict[int, Dict[str, Any]], language: str,
                         has_verified: bool) -> str:
     """Seccion visible con las referencias que no entraron en el .bib (T754).
 
     Cada una va marcada «sin verificar»; nunca se imprime como verificada. Texto plano escapado.
     """
-    es = style in ("apa", "vancouver")
-    heading = ("Referencias sin verificar" if has_verified else "Referencias") if es else (
-        "Unverified references" if has_verified else "References")
-    note = ("Las siguientes fuentes no se pudieron verificar y no figuran en la bibliografía verificada."
-            if es else "The following sources could not be verified and are not part of the verified bibliography.")
-    mark = "sin verificar" if es else "unverified"
+    text_of = labels(language)
+    heading = text_of["unverified_references" if has_verified else "references"]
+    note, mark = text_of["unverified_note"], text_of["unverified"]
     items = []
     for n in omitted:
         src = refs[n]
@@ -701,7 +719,7 @@ def build_latex_export(
     # En estilos numericos, orden y numero de la bibliografia los manda el Formateador (#782).
     pin_numbers, cite_in_order = "", []
     if verified:
-        heading = "Referencias" if lang == "es" else "References"
+        heading = labels(lang)["references"]
         keys = ",".join(cite_key(n) for n, _s in verified)
         bst = "plainnat" if style in AUTHOR_YEAR_STYLES else "unsrtnat"
         biblio = (
@@ -715,9 +733,10 @@ def build_latex_export(
 
     natbib_opt = "authoryear" if style in AUTHOR_YEAR_STYLES else "numbers"
     preamble = _PREAMBLE if entry is None or entry.builtin else entry.preamble + _PREAMBLE_TAIL
-    head = preamble.replace("__NATBIB__", natbib_opt).replace("__BABEL__", _BABEL[lang]) + pin_numbers
+    head = (preamble.replace("__NATBIB__", natbib_opt).replace("__BABEL__", _BABEL[lang])
+            .replace("__UNVERIFIED__", labels(lang)["unverified"]) + pin_numbers)
     if draft:
-        head = DRAFT_TEX_HEADER + head + _DRAFT_WATERMARK
+        head = DRAFT_TEX_HEADER + head + _DRAFT_WATERMARK.replace("__DRAFT__", labels(lang)["draft"])
     head += f"\\title{{{escape_latex((title or 'Untitled').strip())}}}\n"
     head += f"\\author{{{_author_block(authors)}}}\n"
     head += f"\\date{{{escape_latex((date or '').strip())}}}\n"
@@ -728,7 +747,7 @@ def build_latex_export(
     elif body_abstract:
         doc.append(f"\\begin{{abstract}}\n{markdown_to_latex(body_abstract, _ctx=ctx)}\n\\end{{abstract}}")
     doc.append("\\tableofcontents\n\\newpage")
-    unverified_section = _unverified_section(omitted, refs, style, bool(verified)) if omitted else ""
+    unverified_section = _unverified_section(omitted, refs, lang, bool(verified)) if omitted else ""
     for chunk in (body, biblio, unverified_section, tail):
         if chunk.strip():
             doc.append(chunk)
@@ -740,6 +759,6 @@ def build_latex_export(
     return LatexExport(tex=head + "\n".join(doc) + "\n", bib=bib, bib_name=bib_name,
                        figures=dict(ctx.figures),
                        template_files=dict(entry.files) if entry is not None and not entry.builtin else {},
-                       references=verified, omitted=omitted, draft=draft,
+                       references=verified, omitted=omitted, draft=draft, language=lang,
                        all_refs={n: {k: v for k, v in s.items() if k != _UNVERIFIED_FLAG}
                                  for n, s in refs.items()})

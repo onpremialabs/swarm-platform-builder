@@ -3,6 +3,7 @@ import re
 from typing import Dict, Any, List, Optional
 
 from app.core.config import settings
+from app.modules.agents.adapters.paper_latex import labels
 from app.platform.capabilities.binding import provider
 from app.platform.citation_style import EMPTY_VALUES as _EMPTY_VALUES, convert_citation_markers
 from app.platform.citations import MARKER_RE
@@ -424,7 +425,9 @@ async def run_formateador(state: Dict[str, Any]) -> Dict[str, Any]:
     ]
     tail = f"\n\n{body_after}" if body_after.strip() else ""
     if formatted_refs:
-        ref_title = "Referencias" if scientific_format in ("apa", "vancouver") else "References"
+        # El titulo sigue el idioma en que escribio el Redactor, no el estilo de cita (#803).
+        writer_cfg = (state.get("agent_settings") or {}).get("redactor", {})
+        ref_title = labels(writer_cfg.get("output_language"))["references"]
         # Two trailing spaces force a markdown hard line-break so each reference
         # renders on its own line instead of collapsing into one paragraph.
         refs_md = "  \n".join(formatted_refs)
