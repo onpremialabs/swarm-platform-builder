@@ -5,7 +5,7 @@ import re
 import time
 import uuid
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Collection, Dict, Any, List, Optional, Tuple
 
 from sqlalchemy import select
 from langgraph.checkpoint.memory import InMemorySaver
@@ -17,7 +17,9 @@ from app.platform import explainability
 from app.platform import llm as llm_dispatcher
 from app.platform.llm import TransientLLMError, resolve_agent_model
 from app.platform.project_context import ProjectContext
-from app.models import AgentRunModel, AgentRunStepModel, ArticleModel, ArticleStatus
+from app.models import (
+    AgentProfileModel, AgentRunModel, AgentRunStepModel, ArticleModel, ArticleStatus,
+)
 from app.modules.agents.domain.entities import AgentState
 from app.modules.agents.domain import alejandria
 from app.platform.projects.resolution import slug_for_project_id, slug_from_state
@@ -31,6 +33,7 @@ from app.platform.engine.routing import (
 )
 from app.modules.agents.adapters.generic import (
     REVIEW_MAX_LOOPS, REVIEW_THRESHOLD, REVIEWER_ROLE, run_generic_agent, load_agent_profile,
+    profile_from_db,
 )
 from app.platform.bus import get_bus
 from app.platform.metrics import current_agent_ctx, observe_agent_run
@@ -523,7 +526,30 @@ def route_after_revisor(state: AgentState) -> str:
     return make_review_router(alejandria.review_loop(slug_from_state(state)))(state)
 
 
-def _loops_for_flow(flow: List[str], project_slug: Optional[str]) -> Tuple[ReviewLoop, ...]:
+async def _load_project_agents(
+    project_id: Optional[uuid.UUID], flow: List[str],
+) -> Dict[str, Dict[str, Any]]:
+    """Perfiles de los agentes del flujo creados desde la interfaz en **este** proyecto (#786).
+
+    Los agentes registrados por una plantilla quedan fuera: tienen su propio runner.
+    """
+    names = [name for name in flow if get_agent(name) is None]
+    if project_id is None or not names:
+        return {}
+    async with AsyncSessionLocal() as session:
+        rows = (await session.execute(
+            select(AgentProfileModel).where(
+                AgentProfileModel.project_id == project_id,
+                AgentProfileModel.slug.in_(names),
+                AgentProfileModel.is_builtin.is_(False),
+            )
+        )).scalars().all()
+    return {row.slug: profile_from_db(row) for row in rows}
+
+
+def _loops_for_flow(
+    flow: List[str], project_slug: Optional[str], project_agents: Collection[str] = (),
+) -> Tuple[ReviewLoop, ...]:
     """Bucles de la plantilla más uno por cada revisor genérico del flujo (#784).
 
     Un revisor genérico devuelve el trabajo al agente que tiene delante y, agotadas las
@@ -532,7 +558,7 @@ def _loops_for_flow(flow: List[str], project_slug: Optional[str]) -> Tuple[Revie
     loops = list(alejandria.loops(project_slug))
     declared = {loop.reviewer for loop in loops}
     for position, name in enumerate(flow):
-        if name in declared or get_agent(name) is not None:
+        if name in declared or name in project_agents or get_agent(name) is not None:
             continue
         profile = load_agent_profile(name)
         if not profile or profile.get("role") != REVIEWER_ROLE:
@@ -607,7 +633,11 @@ class Orchestrator:
         return lambda state, _name=name: run_generic_agent(_name, state)
 
     @staticmethod
-    def compile_graph(flow_sequence: List[str], project_slug: Optional[str] = None) -> Any:
+    def compile_graph(
+        flow_sequence: List[str],
+        project_slug: Optional[str] = None,
+        project_agents: Optional[Dict[str, Dict[str, Any]]] = None,
+    ) -> Any:
         """Compila el grafo del flujo pedido (SPEC-013 / T8.3).
 
         El motor ya no conoce a los agentes ni al bucle de AlejandrIA: la forma
@@ -619,14 +649,22 @@ class Orchestrator:
             raise ValueError("flow_sequence cannot be empty")
 
         alejandria.register_project(project_slug)
+        project_agents = project_agents or {}
         # La secuencia la pide quien lanza el pipeline (puede ser un subconjunto:
         # reejecutar solo revisor+formateador); los bucles los pone la plantilla.
         spec = GraphSpec(
-            sequence=tuple(flow_sequence), loops=_loops_for_flow(flow_sequence, project_slug),
+            sequence=tuple(flow_sequence),
+            loops=_loops_for_flow(flow_sequence, project_slug, project_agents),
         )
 
         def node_factory(name: str):
-            runner = resolve_runner(name, Orchestrator._load_dynamic_agent)
+            profile = project_agents.get(name)
+            if profile is not None and get_agent(name) is None:
+                # El perfil de la base manda sobre un `.agent.md` del mismo nombre.
+                def runner(state, _name=name, _profile=profile):
+                    return run_generic_agent(_name, state, _profile)
+            else:
+                runner = resolve_runner(name, Orchestrator._load_dynamic_agent)
             return make_node_wrapper(name, runner)
 
         return build_graph(
@@ -662,7 +700,11 @@ class Orchestrator:
         """
         # Plantilla del proyecto del artículo (T27.6c): bucle, compuerta, abstención...
         project_slug = await slug_for_project_id(project.project_id if project else None)
-        compiled_graph = cls.compile_graph(flow_sequence, project_slug)
+        alejandria.register_project(project_slug)
+        project_agents = await _load_project_agents(
+            project.project_id if project else None, flow_sequence,
+        )
+        compiled_graph = cls.compile_graph(flow_sequence, project_slug, project_agents)
         config = _thread_config(article_id)
 
         # Resume only makes sense if a checkpoint actually exists; otherwise fall
