@@ -3,6 +3,7 @@
 - **Fecha:** 2026-12-10
 - **Issue:** [#782](https://github.com/onpremialabs/swarm-platform-builder/issues/782) (encontrado en la verificación de #708)
 - **Rama:** `fix/782-numeracion-citas-latex` → `develop`
+- **PR:** [#783](https://github.com/onpremialabs/swarm-platform-builder/pull/783)
 
 ## Qué se hizo
 
