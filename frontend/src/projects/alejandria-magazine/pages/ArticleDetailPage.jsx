@@ -5,7 +5,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../../platform/componen
 import ExplainPanel from '../../../platform/components/explain/ExplainPanel';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
-import { ArrowLeft, CheckCircle, XCircle, UserPlus, Clock, AlertCircle, Pencil, Save, X, GitBranch, FileText, Plus, Trash2, Palette, ListChecks } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, UserPlus, Clock, AlertCircle, Pencil, Save, X, GitBranch, FileText, ListChecks, Eye, ArrowDown } from 'lucide-react';
 import { useArticleStore } from '../store/articleStore';
 import { useAuthStore } from '../../../platform/store/authStore';
 import { agentsApi } from '../../../platform/api/agents';
@@ -81,9 +81,6 @@ export default function ArticleDetailPage() {
   const [working, setWorking] = useState(false);
   const [editingBody, setEditingBody] = useState(false);
   const [bodyDraft, setBodyDraft] = useState('');
-  const [editingMeta, setEditingMeta] = useState(false);
-  const [abstractDraft, setAbstractDraft] = useState('');
-  const [authorsDraft, setAuthorsDraft] = useState([]);
 
   const cargarArticulo = useCallback(() => {
     setLoading(true);
@@ -273,35 +270,7 @@ export default function ArticleDetailPage() {
     finally { setWorking(false); }
   };
 
-  const handleEditMeta = () => {
-    setAbstractDraft(article.abstract || '');
-    setAuthorsDraft(
-      (article.authors && article.authors.length)
-        ? article.authors.map(a => ({ name: a.name || '', affiliation: a.affiliation || '', email: a.email || '' }))
-        : [{ name: '', affiliation: '', email: '' }]
-    );
-    setEditingMeta(true);
-  };
-
-  const updateAuthorField = (idx, field, value) =>
-    setAuthorsDraft(prev => prev.map((a, i) => i === idx ? { ...a, [field]: value } : a));
-
-  const handleSaveMeta = async () => {
-    setWorking(true);
-    try {
-      // Drop empty author rows; an author needs at least a name
-      const authors = authorsDraft
-        .map(a => ({ name: a.name.trim(), affiliation: a.affiliation.trim(), email: a.email.trim() }))
-        .filter(a => a.name);
-      await updateArticle(id, { authors, abstract: abstractDraft });
-      setEditingMeta(false);
-      toast.success(t('detail.metaSaved'));
-    } catch { toast.error(t('detail.metaSaveError')); }
-    finally { setWorking(false); }
-  };
-
-  const handleViewPaper = () => navigate(`/articles/${id}/paper`);
-  const handleDesignPaper = () => navigate(`/articles/${id}/design`);
+  const handlePreview = () => navigate(`/articles/${id}/design`);
 
   if (loading) return <div className="page-body"><LoadingState label={t('detail.loading')} /></div>;
   // Antes, cualquier fallo de carga acababa aquí como «Artículo no encontrado»,
@@ -577,34 +546,15 @@ export default function ArticleDetailPage() {
           {/* Menú «Exportar» (SPEC-039 / T27.7): sustituye a la tarjeta «Descargas» de SPEC-044. */}
           <ExportMenu articleId={id} status={currentArticle?.status} />
 
-          {/* Pipeline actions */}
           <div className="card">
             <div style={{ fontWeight: 600, fontSize: 'var(--font-size-sm)', marginBottom: 'var(--space-3)' }}>{t('detail.actions')}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
               <button
                 className="btn btn-ghost btn-sm w-full"
-                onClick={handleViewPaper}
-                aria-label={t('detail.viewPaperAria')}
+                onClick={handlePreview}
+                aria-label={t('detail.previewAria')}
               >
-                <FileText size={13} /> {t('detail.viewPaper')}
-              </button>
-              <button
-                className="btn btn-ghost btn-sm w-full"
-                onClick={handleDesignPaper}
-                aria-label={t('detail.designPaperAria')}
-              >
-                <Palette size={13} /> {t('detail.designPaper')}
-              </button>
-              {isAuthor && (<Link className="btn btn-ghost btn-sm w-full" to={`/dashboard/articles/${article.id}/plan`}>
-                <ListChecks size={13} /> {t('detail.writingPlan')}
-              </Link>)}
-              <button
-                className="btn btn-ghost btn-sm w-full"
-                onClick={handleOpenPipelineModal}
-                disabled={working}
-                aria-label={t('detail.rerunAria')}
-              >
-                <GitBranch size={13} /> {t('detail.rerun')}
+                <Eye size={13} /> {t('detail.preview')}
               </button>
               <button
                 className="btn btn-ghost btn-sm w-full"
@@ -613,84 +563,15 @@ export default function ArticleDetailPage() {
               >
                 <FileText size={13} /> {t('detail.viewTrace')}
               </button>
+              <button
+                className="btn btn-ghost btn-sm w-full"
+                onClick={handleOpenPipelineModal}
+                disabled={working}
+                aria-label={t('detail.pipelineAria')}
+              >
+                <GitBranch size={13} /> {t('detail.pipeline')}
+              </button>
             </div>
-          </div>
-
-          {/* Paper metadata (title block) */}
-          <div className="card">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-3)' }}>
-              <div style={{ fontWeight: 600, fontSize: 'var(--font-size-sm)' }}>{t('detail.paperMeta')}</div>
-              {isAuthor && !editingMeta && (
-                <button className="btn btn-ghost btn-sm" onClick={handleEditMeta} aria-label={t('detail.editMetaAria')}>
-                  <Pencil size={12} /> {t('detail.edit')}
-                </button>
-              )}
-            </div>
-
-            {!editingMeta ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', fontSize: 'var(--font-size-xs)' }}>
-                <div>
-                  <span style={{ color: 'var(--text-muted)' }}>{t('detail.authors')} </span>
-                  <span style={{ color: 'var(--text-secondary)' }}>
-                    {article.authors && article.authors.length
-                      ? article.authors.map(a => a.name).join(', ')
-                      : '—'}
-                  </span>
-                </div>
-                <div>
-                  <span style={{ color: 'var(--text-muted)' }}>{t('detail.abstractLabel')} </span>
-                  <span style={{ color: 'var(--text-secondary)' }}>
-                    {article.abstract ? `${article.abstract.slice(0, 80)}${article.abstract.length > 80 ? '…' : ''}` : '—'}
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-                {/* Authors editor */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                  {authorsDraft.map((a, idx) => (
-                    <div key={idx} style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '8px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}>
-                      <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
-                        <input className="input" style={{ flex: 1, padding: '4px 8px', fontSize: 'var(--font-size-xs)' }}
-                          placeholder={t('detail.authorName')} value={a.name}
-                          onChange={e => updateAuthorField(idx, 'name', e.target.value)} aria-label={t('detail.authorNameAria', { n: idx + 1 })} />
-                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setAuthorsDraft(prev => prev.filter((_, i) => i !== idx))} aria-label={t('detail.authorRemoveAria', { n: idx + 1 })}>
-                          <Trash2 size={12} />
-                        </button>
-                      </div>
-                      <input className="input" style={{ padding: '4px 8px', fontSize: 'var(--font-size-xs)' }}
-                        placeholder={t('detail.authorAffiliation')} value={a.affiliation}
-                        onChange={e => updateAuthorField(idx, 'affiliation', e.target.value)} aria-label={t('detail.authorAffiliationAria', { n: idx + 1 })} />
-                      <input className="input" style={{ padding: '4px 8px', fontSize: 'var(--font-size-xs)' }}
-                        placeholder={t('detail.authorEmail')} value={a.email}
-                        onChange={e => updateAuthorField(idx, 'email', e.target.value)} aria-label={t('detail.authorEmailAria', { n: idx + 1 })} />
-                    </div>
-                  ))}
-                  <button className="btn btn-ghost btn-sm" onClick={() => setAuthorsDraft(prev => [...prev, { name: '', affiliation: '', email: '' }])}>
-                    <Plus size={12} /> {t('detail.addAuthor')}
-                  </button>
-                </div>
-
-                {/* Abstract editor */}
-                <div>
-                  <label className="input-label" style={{ fontSize: 'var(--font-size-xs)' }}>{t('paperDesign.abstract')}</label>
-                  <textarea className="input" rows={4}
-                    style={{ width: '100%', fontSize: 'var(--font-size-xs)', boxSizing: 'border-box' }}
-                    placeholder={t('detail.abstractPlaceholder')}
-                    value={abstractDraft}
-                    onChange={e => setAbstractDraft(e.target.value)} aria-label={t('detail.abstractAria')} />
-                </div>
-
-                <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                  <button className="btn btn-ghost btn-sm" onClick={() => setEditingMeta(false)} disabled={working}>
-                    <X size={12} /> {t('common.cancel')}
-                  </button>
-                  <button className="btn btn-primary btn-sm" onClick={handleSaveMeta} disabled={working}>
-                    <Save size={12} /> {t('paperDesign.save')}
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Metadata */}
@@ -716,7 +597,7 @@ export default function ArticleDetailPage() {
 
       {/* Pipeline agent-select modal */}
       {showPipelineModal && (
-        <Modal onClose={() => setShowPipelineModal(false)} title={t('detail.rerun')}>
+        <Modal onClose={() => setShowPipelineModal(false)} title={t('detail.pipeline')}>
             <div className="modal-body">
               {loadingRuns ? (
                 <div style={{ textAlign: 'center', padding: 'var(--space-6)' }}><div className="spinner" /></div>
@@ -730,21 +611,40 @@ export default function ArticleDetailPage() {
                   <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--text-muted)', marginBottom: 'var(--space-4)' }}>
                     {t('detail.selectAgentsHelp')}
                   </p>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                    {pipelineAgents.map(agentId => (
-                      <label key={agentId} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', cursor: 'pointer', padding: '8px 12px', borderRadius: 'var(--radius-md)', background: selectedAgents.includes(agentId) ? 'var(--bg-overlay)' : 'transparent', fontSize: 'var(--font-size-sm)' }}>
-                        <input
-                          type="checkbox"
-                          checked={selectedAgents.includes(agentId)}
-                          onChange={e => setSelectedAgents(prev =>
-                            e.target.checked ? [...prev, agentId] : prev.filter(a => a !== agentId)
+                  {/* El flujo, en orden: qué agentes hay, cómo acabó cada uno y cuáles se repiten. */}
+                  <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                    {stageStates({ article, runs, gateData: gateReport, agentIds: pipelineAgents })
+                      .slice(0, pipelineAgents.length)
+                      .map((stage, index) => (
+                        <li key={stage.id}>
+                          {index > 0 && (
+                            <div style={{ display: 'flex', justifyContent: 'center', color: 'var(--text-muted)' }}>
+                              <ArrowDown size={14} aria-hidden="true" />
+                            </div>
                           )}
-                          aria-label={t('detail.includeAgentAria', { agent: agentId })}
-                        />
-                        {agentBadge(agentId)}
-                      </label>
-                    ))}
-                  </div>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', cursor: 'pointer', padding: '8px 12px', border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)', background: selectedAgents.includes(stage.id) ? 'var(--bg-overlay)' : 'transparent', fontSize: 'var(--font-size-sm)' }}>
+                            <input
+                              type="checkbox"
+                              checked={selectedAgents.includes(stage.id)}
+                              onChange={e => setSelectedAgents(prev =>
+                                // En el orden del flujo, no en el orden en que se marcan.
+                                pipelineAgents.filter(a => (a === stage.id ? e.target.checked : prev.includes(a)))
+                              )}
+                              aria-label={t('detail.includeAgentAria', { agent: stage.id })}
+                            />
+                            <span style={{ flex: 1 }}>{agentBadge(stage.id)}</span>
+                            <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)' }}>
+                              {t(`stages.state.${stage.state}`)}{stage.detail ? ` (${stage.detail})` : ''}
+                            </span>
+                          </label>
+                        </li>
+                      ))}
+                  </ol>
+                  {isAuthor && (
+                    <Link className="btn btn-ghost btn-sm" style={{ marginTop: 'var(--space-3)' }} to={`/dashboard/articles/${article.id}/plan`}>
+                      <ListChecks size={13} /> {t('detail.writingPlan')}
+                    </Link>
+                  )}
                 </>
               )}
             </div>
