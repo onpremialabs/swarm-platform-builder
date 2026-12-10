@@ -118,7 +118,7 @@ def test_agotadas_las_vueltas_el_flujo_se_detiene(perfiles, llm, monkeypatch):
     flujo = [perfiles("autor"), perfiles("juez", role="reviewer"), perfiles("cierre")]
     llm.respuestas = {"juez": _nota(10, "mal")}
     final = _ejecutar(flujo, monkeypatch)
-    assert len(llm.prompts("juez")) == generic.REVIEW_MAX_LOOPS
+    assert len(llm.prompts("juez")) == generic.review_settings({})[1] == 3
     assert llm.prompts("cierre") == []
     assert final["approval_score"] == 10
     bucle = use_cases._loops_for_flow(flujo, None)[-1]

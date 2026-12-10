@@ -5,7 +5,7 @@ import re
 import time
 import uuid
 from pathlib import Path
-from typing import Collection, Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Optional, Tuple
 
 from sqlalchemy import select
 from langgraph.checkpoint.memory import InMemorySaver
@@ -33,8 +33,7 @@ from app.platform.engine.routing import (
     NO_RESPONSE, ReviewLoop, make_review_router, next_after, review_exhausted,
 )
 from app.modules.agents.adapters.generic import (
-    REVIEW_MAX_LOOPS, REVIEW_THRESHOLD, REVIEWER_ROLE, run_generic_agent, load_agent_profile,
-    profile_from_db,
+    REVIEWER_ROLE, run_generic_agent, load_agent_profile, profile_from_db, review_settings,
 )
 from app.platform.bus import get_bus
 from app.platform.metrics import current_agent_ctx, observe_agent_run
@@ -549,38 +548,57 @@ async def _load_project_agents(
 
 
 def _loops_for_flow(
-    flow: List[str], project_slug: Optional[str], project_agents: Collection[str] = (),
+    flow: List[str],
+    project_slug: Optional[str],
+    project_agents: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Tuple[ReviewLoop, ...]:
-    """Bucles de la plantilla más uno por cada revisor genérico del flujo (#784).
+    """Bucles de la plantilla más uno por cada revisor genérico del flujo (#784, #794).
 
-    Un revisor genérico devuelve el trabajo al agente que tiene delante y, agotadas las
-    vueltas, detiene el flujo. Si va el primero no hay a quién devolverlo: se detiene.
+    El revisor puede venir de un `.agent.md` o de la base de datos (`project_agents`).
+    Devuelve el trabajo al redactor del catálogo que tenga delante —o, si no hay, al agente
+    anterior— y, agotadas las vueltas, detiene el flujo. Si va el primero no hay a quién
+    devolverlo: se detiene.
     """
+    project_agents = project_agents or {}
+
+    def profile_of(name: str) -> Dict[str, Any]:
+        return project_agents.get(name) or load_agent_profile(name) or {}
+
     loops = list(alejandria.loops(project_slug))
     declared = {loop.reviewer for loop in loops}
     for position, name in enumerate(flow):
-        if name in declared or name in project_agents or get_agent(name) is not None:
+        if name in declared or get_agent(name) is not None:
             continue
-        profile = load_agent_profile(name)
-        if not profile or profile.get("role") != REVIEWER_ROLE:
+        profile = profile_of(name)
+        if profile.get("role") != REVIEWER_ROLE:
             continue
+        threshold, max_loops = review_settings(profile)
+        writer = next(
+            (a for a in reversed(flow[:position]) if profile_of(a).get("archetype") == "redactor"),
+            flow[position - 1] if position else name,
+        )
         loops.append(ReviewLoop(
             reviewer=name,
-            on_reject=flow[position - 1] if position else name,
-            threshold=REVIEW_THRESHOLD,
-            max_loops=REVIEW_MAX_LOOPS if position else 0,
+            on_reject=writer,
+            threshold=threshold,
+            max_loops=max_loops if position else 0,
             on_exhausted="stop",
         ))
     return tuple(loops)
 
 
-def _generic_result(final_state: Dict[str, Any], flow: List[str]) -> str:
+def _generic_result(
+    final_state: Dict[str, Any],
+    flow: List[str],
+    project_agents: Optional[Dict[str, Dict[str, Any]]] = None,
+) -> str:
     """Texto que el flujo deja como resultado cuando lo produce un agente genérico (#788).
 
     Manda el último agente del flujo sin contar a los revisores. Si es de una plantilla
     devuelve "": esos agentes guardan lo suyo (el Publicador).
     """
-    reviewers = {loop.reviewer for loop in _loops_for_flow(flow, slug_from_state(final_state))}
+    loops = _loops_for_flow(flow, slug_from_state(final_state), project_agents)
+    reviewers = {loop.reviewer for loop in loops}
     producer = next((name for name in reversed(flow) if name not in reviewers), None)
     if producer is None or get_agent(producer) is not None:
         return ""
@@ -593,13 +611,18 @@ def _write_body(article: ArticleModel, text: str) -> None:
     article.paper_html = ""  # la maquetación anterior era de otro texto; se regenera al verla
 
 
-async def _save_generic_result(article_id: uuid.UUID, final_state: Dict[str, Any], flow: List[str]) -> None:
+async def _save_generic_result(
+    article_id: uuid.UUID,
+    final_state: Dict[str, Any],
+    flow: List[str],
+    project_agents: Optional[Dict[str, Dict[str, Any]]] = None,
+) -> None:
     """Guarda en el artículo el resultado de un flujo que termina en un agente genérico (#788).
 
     Solo sobre un borrador: escribir en un artículo en revisión o publicado cambiaría un
     texto sin pasar por la compuerta ni por una persona.
     """
-    text = _generic_result(final_state, flow)
+    text = _generic_result(final_state, flow, project_agents)
     if not text:
         return
     async with AsyncSessionLocal() as session:
@@ -624,7 +647,12 @@ async def _save_generic_result(article_id: uuid.UUID, final_state: Dict[str, Any
     })
 
 
-async def _halt_for_human_review(article_id: uuid.UUID, final_state: Dict[str, Any], flow: List[str]) -> bool:
+async def _halt_for_human_review(
+    article_id: uuid.UUID,
+    final_state: Dict[str, Any],
+    flow: List[str],
+    project_agents: Optional[Dict[str, Dict[str, Any]]] = None,
+) -> bool:
     """Si la ejecución terminó por agotar las vueltas sin aprobar, deja el artículo
     en `requires_human_review` (SPEC-032/AC7). Devuelve si lo hizo.
 
@@ -637,7 +665,7 @@ async def _halt_for_human_review(article_id: uuid.UUID, final_state: Dict[str, A
     # vueltas, así que este predicado y el suyo coinciden por construcción.
     if not any(
         loop.on_exhausted == "stop" and loop.reviewer in flow and review_exhausted(loop, final_state)
-        for loop in _loops_for_flow(flow, slug_from_state(final_state))
+        for loop in _loops_for_flow(flow, slug_from_state(final_state), project_agents)
     ):
         return False
 
@@ -654,7 +682,7 @@ async def _halt_for_human_review(article_id: uuid.UUID, final_state: Dict[str, A
         if article is None:
             return False
         article.status = ArticleStatus.REQUIRES_HUMAN_REVIEW
-        propio = _generic_result(final_state, flow)
+        propio = _generic_result(final_state, flow, project_agents)
         if propio:
             _write_body(article, propio)
         elif final_state.get("draft_text"):
@@ -899,10 +927,11 @@ class Orchestrator:
             _log_buffers.setdefault(article_id, []).append(
                 f"\n{'='*60}\nFIN — {ts_end} — Pipeline completado con éxito\n{'='*60}"
             )
-            halted = await _halt_for_human_review(article_id, final_state, flow_sequence)
+            halted = await _halt_for_human_review(
+                article_id, final_state, flow_sequence, project_agents)
             # Antes del `done`: al recibirlo, la pantalla vuelve a leer el artículo.
             if not halted and not final_state.get("abstained"):
-                await _save_generic_result(article_id, final_state, flow_sequence)
+                await _save_generic_result(article_id, final_state, flow_sequence, project_agents)
             if final_state.get("abstained"):
                 # SPEC-034/AC13: el motor detuvo el flujo por abstención. No es «completado»:
                 # el cierre lo dice (`outcome`) y lleva k/N para que la pantalla no tenga que

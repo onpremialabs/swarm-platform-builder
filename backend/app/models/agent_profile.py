@@ -33,6 +33,11 @@ class AgentProfileModel(Base):
     output_language = Column(String(8), default="es", nullable=False)
     target_word_count = Column(Integer, default=0, nullable=False)
     is_builtin = Column(Boolean, default=False, nullable=False)
+    # Arquetipo del catálogo del generador (SPEC-045); "" = agente libre.
+    archetype = Column(String(32), default="", server_default="", nullable=False)
+    # Solo para revisores; NULL = el valor por defecto del control `review_loop`.
+    review_threshold = Column(Integer, nullable=True)
+    review_max_loops = Column(Integer, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
@@ -62,6 +67,9 @@ class AgentProfileResponse(BaseModel):
     output_language: str
     target_word_count: int
     is_builtin: bool
+    archetype: str = ""
+    review_threshold: int | None = None
+    review_max_loops: int | None = None
     created_at: datetime
     updated_at: datetime
 

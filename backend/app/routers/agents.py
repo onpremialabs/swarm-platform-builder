@@ -37,7 +37,9 @@ from app.platform.bus import get_bus
 from app.platform.audit import AuditAction, record_audit
 from app.routers.auth import get_current_user, require_redactor
 from app.core.config import settings
+from app.modules.agents.adapters.generic import review_settings
 from app.modules.agents.domain import alejandria
+from app.platform.generator import get_catalog
 from app.platform.projects.resolution import slug_for_project
 from app.platform.flow_validation import blocking, relax_dependencies, validate_sequence
 from app.core.stream_auth import issue_ticket, consume_ticket
@@ -649,6 +651,17 @@ async def list_available_tools(_token=Depends(get_current_user)):
     return {"tools": TOOL_CATALOG}
 
 
+def _check_agent_kind(kind: dict) -> None:
+    """422 si el arquetipo no está en el catálogo o los límites de revisión se salen."""
+    archetype = kind.get("archetype") or ""
+    if archetype and archetype not in get_catalog().archetypes:
+        raise HTTPException(status_code=422, detail=f"Arquetipo desconocido: {archetype!r}")
+    try:
+        review_settings(kind)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error))
+
+
 @router.put("/claude-defs/{agent_id}", response_model=AgentProfileResponse)
 async def update_claude_agent_definition(
     agent_id: UUID,
@@ -687,7 +700,11 @@ async def update_claude_agent_definition(
         pass
 
     if is_json:
-        for key in ("model", "temperature", "rag_enabled", "rag_collection",
+        _check_agent_kind({
+            key: params.get(key, getattr(agent, key))
+            for key in ("archetype", "review_threshold", "review_max_loops")
+        })
+        for key in ("archetype", "review_threshold", "review_max_loops", "model", "temperature", "rag_enabled", "rag_collection",
                     "rag_chunk_size", "rag_chunk_overlap", "rag_doc_ids",
                     "graph_rag_enabled", "semantic_search_enabled",
                     "tools_enabled", "tools", "prompt_template",
@@ -731,6 +748,13 @@ async def create_claude_agent_definition(
     if existing.scalars().first():
         raise HTTPException(status_code=409, detail=f"Agent '{slug}' already exists in this project")
 
+    kind = {
+        "archetype": payload.get("archetype") or "",
+        "review_threshold": payload.get("review_threshold"),
+        "review_max_loops": payload.get("review_max_loops"),
+    }
+    _check_agent_kind(kind)
+
     description = payload.get("description", f"Agente personalizado: {slug}")
     body = f"# {slug.capitalize()}\n\n## Rol\n{description}\n\n## Dominio\nDefinido por el usuario.\n\n## Salida esperada\nDefinida por el usuario.\n"
 
@@ -747,6 +771,7 @@ async def create_claude_agent_definition(
         rag_chunk_overlap=max(0, min(int(payload.get("rag_chunk_overlap", 50)), 499)),
         prompt_template=payload.get("prompt_template", ""),
         is_builtin=False,
+        **kind,
     )
     session.add(agent)
     await session.commit()
