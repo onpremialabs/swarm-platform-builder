@@ -15,7 +15,7 @@ from app.platform import model_preflight
 
 AGENTES = ["investigador", "redactor", "revisor", "formateador", "publicador"]
 PIPELINE = {"gemma2:2b", "llama3.2:3b", "llama3.2:1b"}
-JUEZ = "llama3.1:8b"
+JUEZ = "qwen2.5:7b-instruct"
 
 
 async def _check(ajustes, **kw):
