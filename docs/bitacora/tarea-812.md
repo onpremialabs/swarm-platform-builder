@@ -3,6 +3,7 @@
 - **Fecha:** 2026-12-10
 - **Issue:** #812
 - **Rama:** fix/812-trazas-otro-proyecto
+- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/813
 
 ## Qué se hizo
 
