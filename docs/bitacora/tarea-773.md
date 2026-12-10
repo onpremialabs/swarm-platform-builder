@@ -3,7 +3,7 @@
 ## 2026-12-10 — Completada ✅
 
 - **Rama:** `fix/773-babel-sin-abreviaturas` (desde `origin/develop`)
-- **PR:** `Closes #773` → `develop`
+- **PR:** #775 → `develop` (`Closes #773`)
 - **Spec/ADR:** SPEC-044 (exportador LaTeX), sin cambios de contrato
 - **Dependencias:** ninguna
 
