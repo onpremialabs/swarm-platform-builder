@@ -17,7 +17,8 @@ Dada una afirmación y el fragmento que la sustenta, un modelo emite
 * **Sin repetir trabajo**: solo se juzgan filas aún `not_verified`; un informe
   reevaluado reutiliza los veredictos ya guardados en `citation_links`.
 * No juzga lo que el criterio determinista ya devolvió a la persona (sin fragmento, solape
-  bajo sin confirmar; AC2/AC4): «sin esperar al juez».
+  bajo sin confirmar; AC2/AC4): «sin esperar al juez». Entre idiomas distintos el solape
+  no se aplica y la cita sí se juzga (#774).
 
 Privacidad: la afirmación y el extracto salen hacia el proveedor activo (`LLM_PROVIDER`);
 con un proveedor local no salen de la máquina (SPEC-037).
@@ -29,7 +30,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Awaitable, Callable, Iterable, Optional
 
-from app.platform.publication_gate.citation_support import overlap
+from app.platform.publication_gate.citation_support import cross_language, overlap
 
 logger = logging.getLogger(__name__)
 
@@ -141,14 +142,21 @@ def _set(link: Any, name: str, value: Any) -> None:
 
 
 def _judgeable(link: Any, min_overlap: float) -> bool:
-    """¿Tiene fragmento y pasa el solape? Lo demás ya lo resolvió el criterio determinista."""
+    """¿Tiene fragmento y pasa el solape? Lo demás ya lo resolvió el criterio determinista.
+
+    Entre idiomas distintos el solape no se aplica (#774): se juzga.
+    """
     excerpt = (_get(link, "excerpt") or "").strip()
     if not _get(link, "doc_id") or not excerpt:
         return False
     solape = overlap(_get(link, "claim"), excerpt)
     if solape is None:
         return False
-    return solape >= min_overlap or _get(link, "confirmed_at") is not None
+    return (
+        solape >= min_overlap
+        or cross_language(_get(link, "claim"), excerpt)
+        or _get(link, "confirmed_at") is not None
+    )
 
 
 async def judge_links(
