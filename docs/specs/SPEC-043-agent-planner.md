@@ -7,6 +7,10 @@
 - **ADR relacionado:** ninguno (si el plan llega a poder **añadir** agentes que la plantilla no declara, hace falta un ADR)
 - **Severidad:** 🟠 (la forma del pipeline la decide hoy el cliente y nada la valida contra lo que el artículo necesita)
 
+> **Sin pantalla desde el 2026-12-10 (#816).** La pantalla «Plan de redacción» (T31.7) se
+> quitó de la interfaz porque no aportaba a quien la usaba. La API del planificador sigue
+> disponible; lo que esta spec dice de la pantalla ya no aplica.
+
 > **Estado de autoría:** Ready (2026-11-29). Sin `[NEEDS CLARIFICATION]` abiertos (§9).
 > Se apoya en [SPEC-036](SPEC-036-scientific-review-by-criteria.md) (AC9/T24.8: una
 > pausa sin respuesta no es «continuar»), en [SPEC-042](SPEC-042-ollama-model-advisor.md)
