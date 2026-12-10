@@ -3,6 +3,7 @@
 - **Fecha:** 2026-12-10
 - **Issue:** #815
 - **Rama:** fix/815-citas-explicadas
+- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/817
 
 ## Qué se hizo
 
