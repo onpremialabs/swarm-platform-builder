@@ -9,7 +9,7 @@ Dos capas, como en T7.2/T7.3:
 * **De navegador** (se salta si no hay Chromium): conduce las pantallas reales con
   `frontend/a11y/language.jsx` — teclado, `<html lang>`, región `role=status`,
   persistencia tras recargar y repintado de menú, catálogo de agentes y botón
-  Ejecutar sin recargar. Ahí `en` lleva el prefijo «[en] » (hoy es copia en español).
+  Ejecutar sin recargar.
 """
 import json
 import os
@@ -152,8 +152,8 @@ def test_ac12_teclado_nombre_accesible_y_anuncio(navegador):
     assert pg.evaluate("getComputedStyle(document.activeElement).outlineStyle") == "solid"
     pg.keyboard.press("Enter")
     assert pg.get_attribute("html", "lang") == "en"
-    assert pg.get_attribute(".lang-switch", "aria-label") == "[en] Idioma"
-    assert "[en] Idioma cambiado a [en] English" in pg.text_content("[role=status]")
+    assert pg.get_attribute(".lang-switch", "aria-label") == "Language"
+    assert "Language changed to English" in pg.text_content("[role=status]")
     assert pg.get_attribute("[role=status]", "aria-live") == "polite"
     # Espacio también activa y el foco no se pierde.
     pg.keyboard.press("Shift+Tab")
@@ -178,19 +178,19 @@ def test_ac6_el_cambio_repinta_menu_catalogo_y_ejecutar_sin_recargar(navegador):
     pg.wait_for_selector(".palette-node")
     pg.evaluate("window.__sin_recarga = 1")
     antes = pg.inner_text("body")
-    assert "Artículos" in antes and "Ejecutar" in antes and "[en]" not in antes
+    assert "Artículos" in antes and "Ejecutar" in antes and "Articles" not in antes
     nodo = pg.inner_text(".react-flow__node")
     pg.click(".lang-switch-btn[lang=en]")
     pg.wait_for_function("document.documentElement.lang === 'en'")
     assert pg.evaluate("window.__sin_recarga") == 1  # no hubo recarga
     despues = pg.inner_text("body")
-    assert "[en] Artículos" in despues                     # menú del proyecto
-    assert "[en] Ejecutar" in despues                      # botón Ejecutar
+    assert "Articles" in despues                           # menú del proyecto
+    assert "Run" in despues                                # botón Ejecutar
     # La paleta y los nodos se releen en un efecto: se espera al siguiente render.
-    pg.wait_for_function("document.querySelector('.palette-node').innerText.includes('[en] Investigador')")
-    pg.wait_for_function("document.querySelector('.react-flow__node').innerText.includes('[en] ')")
+    pg.wait_for_function("document.querySelector('.palette-node').innerText.includes('Researcher')")
+    pg.wait_for_function("document.querySelector('.react-flow__node').innerText.includes('Researcher')")
     assert nodo != pg.inner_text(".react-flow__node")
     pg.click(".lang-switch-btn[lang=es]")
-    pg.wait_for_function("!document.querySelector('.react-flow__node').innerText.includes('[en]')")
+    pg.wait_for_function("!document.querySelector('.react-flow__node').innerText.includes('Researcher')")
     assert pg.inner_text(".react-flow__node") == nodo      # vuelta completa
     ctx.close()

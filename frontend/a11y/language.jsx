@@ -3,9 +3,7 @@
 // No es parte de la aplicación: lo construye `backend/tests/test_language_selector.py`
 // para conducir las pantallas **reales** (DashboardPage con su menú y su barra
 // superior, FlowDesignerPage con paleta, nodos y botón Ejecutar, MagazinePage)
-// con el mismo cableado que `main.jsx`. Una diferencia deliberada: `en.json` es hoy
-// una copia en español (T29.9 la traducirá), así que aquí cada cadena inglesa
-// lleva el prefijo «[en] » para que se vea qué se ha repintado y qué no.
+// con el mismo cableado que `main.jsx` y los catálogos reales.
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
@@ -27,14 +25,12 @@ import FlowDesignerPage from '../src/platform/pages/FlowDesignerPage';
 import MagazinePage from '../src/projects/alejandria-magazine/pages/MagazinePage';
 import '../src/index.css';
 
-const marcar = (obj) => JSON.parse(JSON.stringify(obj), (_k, v) => (typeof v === 'string' ? `[en] ${v}` : v));
-
 setAgentCatalog(AGENT_CATALOG, AGENTS_WITH_OWN_RAG, RAG_OWNER, PUBLISHER);
 setProjectNavItems(PROJECT_NAV_ITEMS);
 setNotificationRoute(notificationRoute);
 setRunTarget(RUN_TARGET);
-registerMessages('platform', { es: platformEs, en: marcar(platformEn) });
-registerMessages(NAMESPACE, { es: MESSAGES.es, en: marcar(MESSAGES.en) });
+registerMessages('platform', { es: platformEs, en: platformEn });
+registerMessages(NAMESPACE, MESSAGES);
 
 useAuthStore.setState({
   user: { role: 'admin', full_name: 'Ada Prueba' }, token: 't', isAuthenticated: true, hasHydrated: true,

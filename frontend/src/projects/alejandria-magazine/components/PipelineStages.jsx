@@ -23,13 +23,17 @@ export default function PipelineStages({ stages }) {
       listStyle: 'none', display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)',
       padding: 0, margin: '0 0 var(--space-4)', fontSize: 'var(--font-size-xs)',
     }}>
-      {stages.map((s) => (
-        <li key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 4, color: COLOR[s.state] }}
-          aria-label={t('stages.itemAria', { label: s.label, state: t(`stages.state.${s.state}`) })}>
-          {ICON[s.state]}
-          <span>{s.label}{s.detail ? ` (${s.detail})` : ''}</span>
-        </li>
-      ))}
+      {stages.map((s) => {
+        // Las etapas que no son agentes traen su clave; las de agente ya vienen traducidas.
+        const label = s.labelKey ? t(s.labelKey) : s.label;
+        return (
+          <li key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 4, color: COLOR[s.state] }}
+            aria-label={t('stages.itemAria', { label, state: t(`stages.state.${s.state}`) })}>
+            {ICON[s.state]}
+            <span>{label}{s.detail ? ` (${s.detail})` : ''}</span>
+          </li>
+        );
+      })}
     </ol>
   );
 }
