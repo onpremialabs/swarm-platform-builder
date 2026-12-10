@@ -348,7 +348,77 @@
     "textChanged": "El texto cambió desde esta evaluación: reevalúa antes de aprobar.",
     "title": "Compuerta de publicación",
     "untitled": "sin título",
-    "withBlockers": "Con bloqueantes"
+    "withBlockers": "Con bloqueantes",
+    "criteria": {
+      "reference_existence": "Las referencias existen y coinciden",
+      "reference_structure": "Las referencias están completas",
+      "retractions": "Sin referencias retractadas",
+      "placeholders": "Sin marcadores de posición",
+      "imrad_structure": "Estructura IMRaD",
+      "citation_support": "Las citas respaldan lo que se afirma"
+    },
+    "status": {
+      "passed": "Superado",
+      "failed": "No supera",
+      "not_verified": "No verificado",
+      "not_implemented": "Pendiente de fase"
+    },
+    "errors": {
+      "no_responsible_author": "Declara un autor responsable antes de aprobar.",
+      "no_gate_report": "Aún no hay informe de la compuerta: evalúa el texto antes de aprobar.",
+      "text_changed": "El texto cambió desde la última evaluación: reevalúa la compuerta.",
+      "gate_blockers": "La compuerta tiene bloqueantes: corrígelos y vuelve a evaluar.",
+      "not_reviewer": "Solo el administrador o el revisor asignado puede aprobar.",
+      "owner_cannot_approve": "Quien lanzó el pipeline no puede aprobar su propio artículo.",
+      "review_missing": "El texto no ha pasado por una revisión: ejecútalo con el Revisor.",
+      "review_not_verified": "El Revisor no pudo producir una revisión válida: vuelve a ejecutarlo.",
+      "score_below_threshold": "La revisión no alcanza la puntuación mínima.",
+      "not_coherent": "El Revisor considera el texto incoherente.",
+      "no_approval": "Falta la aprobación humana.",
+      "approval_stale": "La aprobación es de una versión anterior del texto."
+    },
+    "actionFailed": "No se pudo completar la acción",
+    "evidence": {
+      "missing": "«{title}»: falta {fields}",
+      "pattern": "{pattern} (línea {line}, columna {column})",
+      "reason": "«{title}»: {reason}"
+    },
+    "pendingReasons": {
+      "V01": "Necesita la ficha del estudio (tipo, guía y perfil) que aún no se genera.",
+      "V05": "Necesita el protocolo sellado y el registro de desviaciones.",
+      "V06": "Necesita los resultados primarios declarados en el protocolo.",
+      "V07": "Necesita el registro de búsqueda (bases, fechas y cadenas).",
+      "V08": "Necesita el diagrama de flujo de selección de estudios.",
+      "V12": "Necesita el registro de uso de agentes para componer la declaración de IA.",
+      "V13": "Necesita comprobar autores y autor responsable contra el registro.",
+      "V14": "Necesita contribuciones CRediT, conflictos de interés y financiamiento.",
+      "V16": "Necesita la declaración de datos y código y los metadatos FAIR."
+    },
+    "actions": {
+      "rerun": "Reejecutar desde {agent}",
+      "provideDoi": "Aportar DOI",
+      "editText": "Editar el texto"
+    },
+    "summary": {
+      "resolved": "{ok} de {total} referencias resueltas en Crossref/OpenAlex.",
+      "suppliedWarn": "«{title}»: documento aportado por el autor, sin identificador (aviso, no bloquea).",
+      "suppliedBlock": "«{title}»: documento aportado por el autor, sin identificador (bloquea).",
+      "retractionUnchecked": "No se pudo comprobar la retractación de {n} documento(s) sin identificador.",
+      "complete": "{ok} de {total} referencias con todos sus datos.",
+      "retracted": "{n} referencia(s) retractada(s) o retirada(s).",
+      "concern": "{n} con expresión de preocupación.",
+      "unchecked": "{n} sin poder comprobar en Crossref.",
+      "noRetractions": "Ninguna referencia retractada ni con expresión de preocupación.",
+      "placeholdersFound": "{n} marcadores de posición en el texto.",
+      "noPlaceholders": "Ningún marcador de posición en el texto.",
+      "sections": "Secciones comprobadas, en orden: {sections}."
+    },
+    "next": {
+      "evaluate": "Aún no hay informe: evalúa la compuerta.",
+      "stale": "El texto cambió desde la última evaluación: reevalúa.",
+      "approve": "La compuerta no tiene bloqueantes: queda la aprobación humana.",
+      "fix": "Falta corregir: {criterion}."
+    }
   },
   "history": {
     "agent": "Agente",
@@ -608,7 +678,6 @@
     "columnsAutoHint": "«Auto» usa las columnas propias del formato de cita.",
     "columnsOne": "Una",
     "columnsTwo": "Dos",
-    "content": "Contenido",
     "fieldTitle": "Título",
     "figureError": "No se pudo subir la figura",
     "figureInserted": "Figura insertada",
@@ -641,7 +710,18 @@
     "titleAria": "Título del artículo",
     "typography": "Tipografía",
     "unsavedConfirm": "Tienes cambios sin guardar. ¿Salir sin guardarlos?",
-    "updatingPreview": "Actualizando previa…"
+    "updatingPreview": "Actualizando previa…",
+    "viewAria": "Tipo de vista",
+    "viewPdf": "PDF",
+    "viewQuick": "Vista rápida",
+    "tabsAria": "Panel de edición",
+    "tabDesign": "Diseño",
+    "tabText": "Texto",
+    "compiling": "Compilando el PDF…",
+    "pdfTitle": "PDF del artículo",
+    "pdfError": "No se pudo generar el PDF",
+    "pdfDisabled": "La vista en PDF no está activada en esta instalación. Se muestra la vista rápida.",
+    "download": "Descargar PDF"
   },
   "paperView": {
     "generating": "Generando maquetación…",

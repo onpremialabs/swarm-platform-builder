@@ -67,6 +67,9 @@ class Settings(BaseModel):
     # (SPEC-015/T1.6/AC5). Apagada por defecto y, además, **imposible de encender
     # con DEBUG=false** (ver `_disable_dev_only_flags`).
     ENABLE_DEV_SEED: bool = False
+    # Vista previa en PDF sin que el proyecto declare `pdf`. Solo desarrollo: el aislamiento
+    # del motor TeX está sin verificar (#708). **Imposible de encender con DEBUG=false**.
+    PDF_PREVIEW_ENABLED: bool = False
 
     # Compuerta de publicación (SPEC-032, ADR-0011). Con `true` (por defecto) los
     # resultados `failed` y `not_verified` bloquean; con `false` se registran y se
@@ -306,6 +309,7 @@ def _build_settings() -> Settings:
         # Fail-safe: when the key is absent the effective value is False.
         "ENABLE_DEV_ROLE_PROMOTION": access.get("enable_dev_role_promotion", False),
         "ENABLE_DEV_SEED": access.get("enable_dev_seed", False),
+        "PDF_PREVIEW_ENABLED": access.get("pdf_preview_enabled", False),
         "DEFAULT_SIGNUP_ROLE": access.get("default_signup_role", "lector"),
         "REDIS_URL": redis.get("url", "redis://:password@localhost:6379/0"),
         "REDIS_ENABLED": redis.get("enabled", False),
@@ -410,7 +414,10 @@ def _build_settings() -> Settings:
 # - `PUBLICATION_ALLOW_SELF_APPROVAL` (SPEC-032/AC8): el propietario se aprueba a sí mismo.
 #
 # Cualquier flag nuevo que abra un atajo de desarrollo va en esta tupla.
-_DEV_ONLY_FLAGS = ("ENABLE_DEV_ROLE_PROMOTION", "ENABLE_DEV_SEED", "PUBLICATION_ALLOW_SELF_APPROVAL")
+_DEV_ONLY_FLAGS = (
+    "ENABLE_DEV_ROLE_PROMOTION", "ENABLE_DEV_SEED", "PUBLICATION_ALLOW_SELF_APPROVAL",
+    "PDF_PREVIEW_ENABLED",
+)
 
 
 def _disable_dev_only_flags(merged: dict[str, Any]) -> None:

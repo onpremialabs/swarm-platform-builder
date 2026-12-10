@@ -84,6 +84,10 @@ export const articlesApi = {
   previewPaper: (id, payload) =>
     api.post(`/api/v1/articles/${id}/preview`, payload, { responseType: 'text' }).then(r => r.data),
 
+  // El PDF compilado de lo que se está editando, sin guardar
+  previewPdf: (id, payload) =>
+    api.post(`/api/v1/articles/${id}/preview.pdf`, payload, { responseType: 'blob' }).then(r => r.data),
+
   // Upload a figure for the article; returns {id, ref, markdown} to paste in the body
   uploadAsset: (id, file) => {
     const form = new FormData();

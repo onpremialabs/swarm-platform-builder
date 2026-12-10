@@ -550,21 +550,21 @@ export default function ArticleDetailPage() {
             <div style={{ fontWeight: 600, fontSize: 'var(--font-size-sm)', marginBottom: 'var(--space-3)' }}>{t('detail.actions')}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
               <button
-                className="btn btn-ghost btn-sm w-full"
+                className="btn btn-ghost btn-sm w-full action-row"
                 onClick={handlePreview}
                 aria-label={t('detail.previewAria')}
               >
                 <Eye size={13} /> {t('detail.preview')}
               </button>
               <button
-                className="btn btn-ghost btn-sm w-full"
+                className="btn btn-ghost btn-sm w-full action-row"
                 onClick={() => navigate(`/dashboard/articles/${id}/observability`)}
                 aria-label={t('detail.viewTraceAria')}
               >
                 <FileText size={13} /> {t('detail.viewTrace')}
               </button>
               <button
-                className="btn btn-ghost btn-sm w-full"
+                className="btn btn-ghost btn-sm w-full action-row"
                 onClick={handleOpenPipelineModal}
                 disabled={working}
                 aria-label={t('detail.pipelineAria')}

@@ -581,6 +581,44 @@ def _pin_reference_numbers(numbers: List[int]) -> str:
     return _PIN_NUMBERS.replace("__NUMBERS__", defs) + "\n"
 
 
+# Estilo elegido en «Vista previa» (SPEC-022). Cada valor se **busca** en una tabla cerrada: nada de
+# lo que llega se interpola en el .tex. Sin eleccion, el documento sale igual que siempre.
+_THEME_FONT_TEX = {
+    "times": "\\usepackage{mathptmx}",
+    "palatino": "\\usepackage{mathpazo}",
+    "georgia": "\\usepackage{charter}",
+    "helvetica": "\\usepackage{helvet}\n\\renewcommand{\\familydefault}{\\sfdefault}",
+    "arial": "\\usepackage{helvet}\n\\renewcommand{\\familydefault}{\\sfdefault}",
+    "verdana": "\\usepackage{helvet}\n\\renewcommand{\\familydefault}{\\sfdefault}",
+}
+_THEME_ACCENT_HEX = {
+    "blue": "0176D3", "violet": "6B4FE3", "green": "2E844A",
+    "amber": "C47D04", "red": "BA0517", "teal": "06A59A",
+}                                                       # "ink" es el negro de siempre
+_ACCENT_TEX = r"""\usepackage{xcolor}
+\definecolor{accent}{HTML}{__HEX__}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex plus -1ex minus -.2ex}{2.3ex plus .2ex}{\normalfont\Large\bfseries\color{accent}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex plus -1ex minus -.2ex}{1.5ex plus .2ex}{\normalfont\large\bfseries\color{accent}}}
+\makeatother
+"""
+
+
+def _apply_theme(preamble: str, theme: Optional[Dict[str, Any]]) -> str:
+    """Columnas, tipografia y color de acento sobre el preambulo de ``generic``."""
+    theme = theme or {}
+    if theme.get("columns") == 2:
+        preamble = (preamble.replace("[11pt,a4paper]{article}", "[10pt,a4paper,twocolumn]{article}")
+                    .replace("[a4paper,margin=2.5cm]{geometry}", "[a4paper,margin=1.8cm]{geometry}"))
+    font = _THEME_FONT_TEX.get(str(theme.get("font")))
+    if font:
+        preamble += font + "\n"
+    accent = _THEME_ACCENT_HEX.get(str(theme.get("accent_color")))
+    if accent:
+        preamble += _ACCENT_TEX.replace("__HEX__", accent)
+    return preamble
+
+
 @dataclass
 class LatexExport:
     tex: str
@@ -649,6 +687,7 @@ def build_latex_export(
     template: Any = DEFAULT_TEMPLATE,
     unverified_indexes: Optional[Collection[int]] = None,
     language: Optional[str] = None,
+    theme: Optional[Dict[str, Any]] = None,
 ) -> LatexExport:
     """Ensambla el ``.tex`` (plantilla ``generic`` o del catalogo del proyecto) y el ``.bib`` de un articulo, sin LLM.
 
@@ -732,7 +771,9 @@ def build_latex_export(
             pin_numbers = _pin_reference_numbers([n for n, _s in verified])
 
     natbib_opt = "authoryear" if style in AUTHOR_YEAR_STYLES else "numbers"
-    preamble = _PREAMBLE if entry is None or entry.builtin else entry.preamble + _PREAMBLE_TAIL
+    # El estilo elegido solo toca `generic`: una plantilla del catalogo trae su propio aspecto.
+    builtin = entry is None or entry.builtin
+    preamble = _apply_theme(_PREAMBLE, theme) if builtin else entry.preamble + _PREAMBLE_TAIL
     head = (preamble.replace("__NATBIB__", natbib_opt).replace("__BABEL__", _BABEL[lang])
             .replace("__UNVERIFIED__", labels(lang)["unverified"]) + pin_numbers)
     if draft:

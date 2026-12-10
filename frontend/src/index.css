@@ -582,6 +582,74 @@ textarea.input { resize: vertical; min-height: 80px; line-height: var(--leading-
   box-shadow: var(--shadow-1);
 }
 
+/* Lista de acciones: los iconos quedan en una misma columna. */
+.btn.action-row { justify-content: flex-start; padding-left: var(--space-4); }
+
+/* ============================================================
+   VISTA PREVIA DEL PAPER
+   ============================================================ */
+.studio { display: flex; flex-direction: column; height: 100vh; }
+.studio-header {
+  display: flex; align-items: center; gap: var(--space-3); flex: none;
+  padding: var(--space-3) var(--space-5);
+  background: var(--bg-surface); border-bottom: 1px solid var(--border-default);
+}
+.studio-status { display: flex; align-items: center; gap: 6px; font-size: var(--font-size-xs); color: var(--text-muted); }
+.studio-panel {
+  width: 360px; flex: none; overflow-y: auto; padding: var(--space-4);
+  display: flex; flex-direction: column; gap: var(--space-3);
+  background: var(--bg-inset); border-right: 1px solid var(--border-default);
+}
+.studio-tabs { width: 100%; background: var(--bg-surface); border: 1px solid var(--border-default); }
+.studio-tabs .tab { flex: 1; }
+.studio-tabs .tab.active { background: var(--bg-inset); }
+.studio-card {
+  background: var(--bg-surface); border: 1px solid var(--border-default);
+  border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow-1);
+}
+.studio-label {
+  display: block; margin: 0 0 var(--space-3);
+  font-size: var(--font-size-xs); font-weight: var(--weight-medium);
+  text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted);
+}
+.studio-hint { margin: var(--space-2) 0 0; font-size: var(--font-size-xs); color: var(--text-muted); }
+.studio-fonts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.studio-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.studio-choice {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+  padding: 8px; cursor: pointer; font-family: var(--font-sans); font-size: var(--font-size-xs);
+  color: var(--text-body); background: var(--bg-surface);
+  border: 1px solid var(--border-default); border-radius: var(--radius-sm);
+}
+.studio-fonts .studio-choice { justify-content: flex-start; text-align: left; }
+.studio-choice:hover { border-color: var(--brand-primary); }
+.studio-choice[aria-pressed="true"] { border-color: var(--brand-primary); box-shadow: 0 0 0 1px var(--brand-primary); }
+.studio-sample { font-size: var(--font-size-lg); line-height: 1; min-width: 24px; }
+.studio-swatch {
+  width: 30px; height: 30px; border-radius: 50%; padding: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--paper-surface); border: 2px solid var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--border-default);
+}
+.studio-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--brand-primary); }
+.studio-upload {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+  padding: var(--space-3); cursor: pointer; font-size: var(--font-size-sm);
+  border: 1px dashed var(--border-default); border-radius: var(--radius-sm);
+}
+.studio-upload:hover { border-color: var(--brand-primary); }
+.studio-text { display: flex; flex-direction: column; flex: 1; }
+.studio-text .input { width: 100%; margin-bottom: var(--space-4); }
+.studio-text .studio-body {
+  flex: 1; min-height: 280px; margin-bottom: 0;
+  font-family: var(--font-mono); font-size: var(--font-size-xs);
+}
+.studio-notice {
+  display: flex; align-items: center; gap: var(--space-2); margin: 0;
+  padding: var(--space-2) var(--space-4); font-size: var(--font-size-sm);
+  background: var(--bg-surface); border-bottom: 1px solid var(--border-default);
+}
+
 /* ============================================================
    TOGGLE
    ============================================================ */
