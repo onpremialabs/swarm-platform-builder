@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 
 from app.core.database import init_db
+from app.platform.generator import get_catalog
 from app.platform.publication_gate.decision import assign_published, dev_seed_decision
 # Import models to ensure they are registered on Base.metadata
 from app import models
@@ -294,6 +295,9 @@ async def _seed_demo_content_if_enabled(session, project_id) -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Catálogo cerrado del generador de proyectos (SPEC-045/AC1): si nombra algo que no
+    # existe, el arranque falla aquí y no al generar un proyecto.
+    get_catalog()
     # Initialize DB tables on startup
     await init_db()
     await ensure_local_admin_user()

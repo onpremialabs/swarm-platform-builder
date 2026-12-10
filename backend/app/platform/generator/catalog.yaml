@@ -1,0 +1,65 @@
+# Catálogo cerrado del generador de proyectos (SPEC-045, ADR-0015).
+#
+# Es TODO lo que un proyecto generado puede contener: el modelo elige de aquí y no puede
+# inventar agentes, controles, funciones ni capacidades. Ampliarlo es un cambio de código,
+# por PR. Se valida al arrancar (`catalog.py`): una referencia que no existe impide arrancar.
+version: 1
+
+# ── Arquetipos: agentes sueltos para casos nuevos ───────────────────────────
+# `reads` y `writes` son claves del estado del pipeline (AgentState).
+archetypes:
+  - id: recuperador
+    description: Busca en la biblioteca del proyecto y reúne el material relevante.
+    runner: app.modules.agents.adapters.generic:run_generic_agent
+    capabilities: [rag_results, llm]
+    reads: [title, keywords]
+    writes: [research_data]
+  - id: redactor
+    description: Produce el documento a partir del material y de los comentarios del revisor.
+    runner: app.modules.agents.adapters.generic:run_generic_agent
+    capabilities: [llm]
+    reads: [research_data, feedback]
+    writes: [draft_text]
+  - id: revisor
+    description: Puntúa el documento y justifica la nota.
+    runner: app.modules.agents.adapters.generic:run_generic_agent
+    capabilities: [llm]
+    reads: [draft_text]
+    writes: [approval_score, feedback]
+
+# ── Equipos: conjuntos ya probados ──────────────────────────────────────────
+# Agentes, funciones, grafo y compuerta salen de la plantilla empaquetada `template`,
+# que sigue siendo su única definición.
+teams:
+  - id: paper_cientifico
+    description: Redacción de un paper o manuscrito científico para revista o congreso.
+    template: paper-cientifico
+    agents: [investigador, redactor, revisor, formateador, publicador]
+    # El publicador ejecuta la compuerta: sin él no hay comprobación.
+    required_agents: [publicador]
+    controls: [human_approval, review_loop, source_abstention, scientific_gate]
+
+# ── Controles (harness) ─────────────────────────────────────────────────────
+# `mandatory_from`: nivel de riesgo (low | medium | high) desde el que es obligatorio;
+# `never` = opcional. `requires_*`: sin ese arquetipo o equipo el control no aplica.
+controls:
+  - id: human_approval
+    description: Una persona aprueba antes de dar el documento por publicado.
+    mandatory_from: low
+  - id: review_loop
+    description: Un revisor puntúa y devuelve el trabajo hasta que llegue al umbral.
+    mandatory_from: medium
+    params:
+      threshold: {min: 60, max: 95, default: 80}
+      max_loops: {min: 1, max: 3, default: 3}
+    requires_archetype: revisor
+  - id: source_abstention
+    description: Sin fuentes suficientes, se detiene en vez de escribir de memoria.
+    mandatory_from: high
+    params:
+      min_sources: {min: 1, max: 10, default: 3}
+    requires_archetype: recuperador
+  - id: scientific_gate
+    description: Comprueba referencias, citas y estructura antes de publicar un manuscrito.
+    mandatory_from: never
+    requires_team: paper_cientifico
