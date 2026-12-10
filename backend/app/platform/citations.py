@@ -158,8 +158,8 @@ Contrato
   del revisor se conserva (''assign_cite_ids(..., previous=...)'').
 * **Mapa** ('citation_map', ''AgentState["citation_map"]''): ''{cite_id: entrada}'' con
   ''entrada = {fragment_id, doc_id, chunk_index, filename, page, extract, hash}''.
-  ''hash'' es el SHA-256 del texto **completo** del fragmento; ''extract'' es su inicio
-  (''EXTRACT_CHARS''); ''page'' es ''None'' mientras la indexación no la guarde
+  ''hash'' es el SHA-256 del texto **completo** del fragmento; ''extract'' es el fragmento,
+  recortado solo si pasa de ''EXTRACT_CHARS''; ''page'' es ''None'' mientras la indexación no la guarde
   (degrada a «sección desconocida», SPEC-035 §5).
 * **Citas** ('citations', ''AgentState["citations"]''): una por cada par
   (afirmación, marcador) del borrador: ''{cite_id, claim, fragment_id|None, ...entrada}''.
@@ -172,7 +172,8 @@ Contrato
 Todo es determinista y sin E/S.
 """
 
-EXTRACT_CHARS = 280
+# Lo que admite la columna. Con menos, el juez no veía el pasaje que sustenta la cita (#778).
+EXTRACT_CHARS = EXCERPT_MAX_CHARS
 
 # `[F3]`, `[F1, F3]`, `[F1; F2]`
 _BRACKET = re.compile(r"\[\s*(F\d+(?:\s*[,;]\s*F\d+)*)\s*\]")
