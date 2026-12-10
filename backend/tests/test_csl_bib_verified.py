@@ -36,8 +36,8 @@ SRC3 = [_src(1), _src(2), _src(3)]
 BODY3 = "## 1. Intro\n\nUno [1]. Dos [2]. Ambas [1, 2]. Tres [3].\n\n## Referencias\n\n[1] a\n[2] b\n[3] c\n"
 
 
-def _export(sources=SRC3, unverified=None, draft=False, body=BODY3):
-    return build_latex_export(draft=draft, title="T", authors=[], abstract="", body_markdown=body,
+def _export(sources=SRC3, unverified=None, draft=False, body=BODY3, language=None):
+    return build_latex_export(draft=draft, language=language, title="T", authors=[], abstract="", body_markdown=body,
                               scientific_format="ieee", sources=sources, unverified_indexes=unverified)
 
 
@@ -212,7 +212,7 @@ def test_export_completo_con_fuente_hostil_no_filtra_comandos():
 
 # ------------------------- T754: seccion visible de referencias sin verificar -------------------
 def test_sin_verificadas_el_tex_lleva_seccion_de_referencias_marcadas():
-    e = _export(unverified={1, 2, 3}, draft=True)
+    e = _export(unverified={1, 2, 3}, draft=True, language="en")
     doc = e.tex.split("begin{document}")[1]
     assert r"\section*{References}" in doc and doc.count(r"\textbf{[unverified]}") == 3
     assert "Titulo 2" in doc and r"\bibliography{" not in doc      # nada impreso como verificado
@@ -220,7 +220,7 @@ def test_sin_verificadas_el_tex_lleva_seccion_de_referencias_marcadas():
 
 
 def test_con_verificadas_la_seccion_solo_lista_las_no_verificadas():
-    e = _export(unverified={2})
+    e = _export(unverified={2}, language="en")
     doc = e.tex.split("begin{document}")[1]
     assert r"\bibliography{" in doc and r"\section*{Unverified references}" in doc
     assert doc.count(r"\textbf{[unverified]}") == 1 and "Titulo 2" in doc

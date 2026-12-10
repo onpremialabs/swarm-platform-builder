@@ -197,7 +197,8 @@ async def test_el_texto_sale_integro_en_cada_estilo_y_sin_llamar_al_llm(sin_llm,
 
 @pytest.mark.asyncio
 async def test_la_bibliografia_va_entre_el_cuerpo_y_el_apendice(sin_llm):
-    final = (await formateador.run_formateador(_estado(fmt="ieee")))["formatted_text"]
+    estado = _estado(fmt="ieee", agent_settings={"redactor": {"output_language": "en"}})
+    final = (await formateador.run_formateador(estado))["formatted_text"]
     assert final.index("## Discusión") < final.index("## References") < final.index("## Apéndice A")
     assert final.count("## References") == 1
 
@@ -211,7 +212,7 @@ async def test_el_numero_del_texto_coincide_con_el_de_la_bibliografia(sin_llm):
 
 @pytest.mark.asyncio
 async def test_una_fuente_duplicada_por_url_comparte_numero(sin_llm):
-    estado = _estado(fmt="ieee")
+    estado = _estado(fmt="ieee", agent_settings={"redactor": {"output_language": "en"}})
     estado["sources"].append(dict(FUENTES[0], doc_id="d3"))
     estado["citation_map"]["F3"] = {"doc_id": "d3"}
     estado["draft_text"] = "# T\n\nUno [F1]. Tres [F3].\n"

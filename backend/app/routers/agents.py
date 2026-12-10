@@ -1196,6 +1196,18 @@ async def run_agent_pipeline(
         if "tools" not in s and profile.tools:
             s["tools"] = profile.tools
 
+    # El idioma del articulo lo fija el Redactor y el Formateador lo necesita para sus rotulos
+    # (#803), tambien cuando el Redactor no esta en esta ejecucion.
+    if "output_language" not in req.agent_settings.get("redactor", {}):
+        writer_language = (await session.execute(
+            select(AgentProfileModel.output_language).where(
+                AgentProfileModel.slug == "redactor",
+                AgentProfileModel.project_id == project.project_id,
+            )
+        )).scalars().first()
+        if writer_language:
+            req.agent_settings.setdefault("redactor", {})["output_language"] = writer_language
+
     # The user's document selection is attached to the investigador. Propagate it
     # to every other agent in the flow so RAG-enabled agents (redactor, generic…)
     # honour the same selection instead of searching the whole knowledge base and

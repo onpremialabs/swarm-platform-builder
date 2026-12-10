@@ -55,19 +55,30 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from app.modules.agents.adapters.paper_latex import (
     LatexExport, _CODE_RE, _BOLD_RE, _BOLD2_RE, _ITALIC_RE, _IMAGE_RE, _LINK_RE, _TABLE_SEP_RE,
-    _Ctx, _citation_regex, _next_cite, _split_row, _citation_keys, cite_key,
+    _Ctx, _citation_regex, _next_cite, _split_row, _citation_keys, cite_key, labels,
 )
 from app.modules.agents.adapters.paper_layout import _MANUAL_NUMBER_RE, _safe_href
 from app.platform.manuscript import split_references_section
-from app.platform.publication_gate.export_mode import DRAFT_LABEL
 
 MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-UNVERIFIED_MARK = "[sin verificar]"
 _FIXED_DATE = (1980, 1, 1, 0, 0, 0)
 _FIXED_ISO = "1980-01-01T00:00:00Z"
 _FILE_MODE = (0o100644) << 16
-_DRAFT_NOTE = ("BORRADOR - este articulo no esta aprobado o su compuerta de publicacion tiene "
-               "bloqueantes. No es la version final.")
+# Rotulos propios del .docx; los comunes con el .tex salen de ``paper_latex.labels`` (#803).
+_DOCX_LABELS = {
+    "es": {"lang": "es-ES", "abstract": "Resumen", "figure": "Figura",
+           "outside": "Referencias fuera de la biblioteca verificada: ",
+           "draft_note": "BORRADOR - este articulo no esta aprobado o su compuerta de publicacion "
+                         "tiene bloqueantes. No es la version final."},
+    "en": {"lang": "en-US", "abstract": "Abstract", "figure": "Figure",
+           "outside": "References outside the verified library: ",
+           "draft_note": "DRAFT - this article is not approved or its publication gate has "
+                         "blockers. This is not the final version."},
+}
+
+
+def _docx_labels(language: str) -> Dict[str, str]:
+    return {**labels(language), **_DOCX_LABELS["es" if language == "es" else "en"]}
 
 _NS_W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 _NS_R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -144,7 +155,8 @@ def _inline(text: str, ctx: _Ctx, *, rich: bool = True, fmt: frozenset = frozens
         elif kind == "image":
             alt = (m.group(1) or "").strip()
             # Figuras fuera del .docx (ver docstring del modulo): marcador visible, nunca ruta.
-            out.append(_run(f"[Figura: {alt}]" if alt else "[Figura]", fmt | {"i"}))
+            figure = _docx_labels(ctx.language)["figure"]
+            out.append(_run(f"[{figure}: {alt}]" if alt else f"[{figure}]", fmt | {"i"}))
         elif kind == "link":
             label = _inline(m.group(1), ctx, rich=rich, fmt=fmt)
             href = _safe_href(m.group(2)) if rich else None
@@ -160,9 +172,13 @@ def _inline(text: str, ctx: _Ctx, *, rich: bool = True, fmt: frozenset = frozens
             gone = {cite_key(n) for n in ctx.unverified}
             out.append(_run(m.group(0), fmt))
             if any(k in gone for k in found):
-                out.append(_run(UNVERIFIED_MARK, fmt | {"b", "sup"}))
+                out.append(_run(_unverified_mark(ctx), fmt | {"b", "sup"}))
         pos = m.end()
     return "".join(out)
+
+
+def _unverified_mark(ctx: _Ctx) -> str:
+    return f"[{labels(ctx.language)['unverified']}]"
 
 
 # --------------------------------------------------------------------------- #
@@ -290,10 +306,10 @@ def _reference_list(section: str, ctx: _Ctx, omitted: Sequence[int]) -> List[str
     for idx, entry in enumerate(entries, start=1):
         runs = _inline(entry, ctx, rich=False)
         if aligned and idx in gone:
-            runs += _run(" " + UNVERIFIED_MARK, frozenset({"b"}))
+            runs += _run(" " + _unverified_mark(ctx), frozenset({"b"}))
         out.append(_para(runs, "Reference"))
     if omitted and not aligned:
-        out.append(_para(_run("Referencias fuera de la biblioteca verificada: "
+        out.append(_para(_run(_docx_labels(ctx.language)["outside"]
                               + ", ".join(cite_key(n) for n in omitted) + ".", frozenset({"i"})), "Reference"))
     return out
 
@@ -344,7 +360,7 @@ def _style(kind: str, sid: str, name: str, ppr: str = "", rpr: str = "", based: 
             + "</w:style>")
 
 
-def _styles_xml() -> str:
+def _styles_xml(lang: str) -> str:
     heads = ""
     sizes = {1: 32, 2: 28, 3: 26, 4: 24, 5: 22, 6: 22}
     for lvl in range(1, 7):
@@ -355,7 +371,7 @@ def _styles_xml() -> str:
     return (
         _XML_DECL + f'<w:styles xmlns:w="{_NS_W}"><w:docDefaults><w:rPrDefault><w:rPr>'
         '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/>'
-        '<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="es-ES"/></w:rPr></w:rPrDefault>'
+        '<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="__LANG__"/></w:rPr></w:rPrDefault>'
         '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault>'
         "</w:docDefaults>"
         '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
@@ -372,21 +388,21 @@ def _styles_xml() -> str:
         + _style("paragraph", "DraftBanner", "Draft Banner", '<w:jc w:val="center"/>',
                  '<w:b/><w:color w:val="C00000"/>')
         + _style("paragraph", "Header", "header", '<w:jc w:val="center"/>', '<w:b/><w:color w:val="C00000"/>')
-        + "</w:styles>")
+        + "</w:styles>").replace("__LANG__", lang)
 
 
-def _header_xml() -> str:
+def _header_xml(draft_label: str) -> str:
     return (_XML_DECL + f'<w:hdr xmlns:w="{_NS_W}" xmlns:r="{_NS_R}">'
-            + _para(_run(DRAFT_LABEL), "Header") + "</w:hdr>")
+            + _para(_run(draft_label), "Header") + "</w:hdr>")
 
 
-def _core_xml(title: str, authors: List[str], draft: bool) -> str:
+def _core_xml(title: str, authors: List[str], draft: bool, draft_label: str) -> str:
     creator = "; ".join(authors)
     return (_XML_DECL + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
             'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" '
             'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
             f"<dc:title>{xml_text(title)}</dc:title><dc:creator>{xml_text(creator)}</dc:creator>"
-            + (f"<cp:keywords>{DRAFT_LABEL}</cp:keywords>" if draft else "")
+            + (f"<cp:keywords>{draft_label}</cp:keywords>" if draft else "")
             + f'<dcterms:created xsi:type="dcterms:W3CDTF">{_FIXED_ISO}</dcterms:created>'
             f'<dcterms:modified xsi:type="dcterms:W3CDTF">{_FIXED_ISO}</dcterms:modified>'
             "</cp:coreProperties>")
@@ -437,15 +453,18 @@ def build_docx(
 
     ``export`` es el ``LatexExport`` del mismo articulo (fuente unica de referencias y de las
     omitidas). ``version`` es ``latex_package.version_hash(...)``. ``draft`` pone el banner, la
-    cabecera «BORRADOR» en cada pagina y la palabra clave del documento (AC4).
+    cabecera «BORRADOR» en cada pagina y la palabra clave del documento (AC4). Los rotulos van
+    en ``export.language`` (#803).
     """
+    text_of = _docx_labels(export.language)
     style = (scientific_format or "apa").lower()
-    ctx = _Ctx(style=style, refs=dict(export.all_refs), unverified=set(export.omitted))
+    ctx = _Ctx(style=style, refs=dict(export.all_refs), unverified=set(export.omitted),
+               language=export.language)
     before, ref_section, after = _split_body(body_markdown, bool(ctx.refs))
 
     body: List[str] = []
     if draft:
-        body.append(_para(_run(_DRAFT_NOTE), "DraftBanner"))
+        body.append(_para(_run(text_of["draft_note"]), "DraftBanner"))
     body.append(_para(_run((title or "Untitled").strip()), "Title"))
     names = []
     for a in authors or []:
@@ -461,14 +480,13 @@ def build_docx(
     if (date or "").strip():
         body.append(_para(_run(date.strip()), "Author"))
     if (abstract or "").strip():
-        heading = "Resumen" if style in ("apa", "vancouver") else "Abstract"
-        body.append(_para(_run(heading), "Heading1"))
+        body.append(_para(_run(text_of["abstract"]), "Heading1"))
         body.append(_para(_inline(abstract.strip(), ctx), "Abstract"))
     body += _blocks(before, ctx)
     body += _reference_list(ref_section, ctx, export.omitted)
     body += _blocks(after, ctx)
     if export.omitted and not ref_section:
-        body.append(_para(_run("Referencias fuera de la biblioteca verificada: "
+        body.append(_para(_run(text_of["outside"]
                                + ", ".join(cite_key(n) for n in export.omitted) + ".", frozenset({"i"}))))
 
     header_ref = f'<w:headerReference w:type="default" r:id="rId2"/>' if draft else ""
@@ -483,11 +501,11 @@ def build_docx(
         _entry(zf, "[Content_Types].xml", _CONTENT_TYPES.replace("__HEADER_OVERRIDE__", _HEADER_OVERRIDE if draft else ""))
         _entry(zf, "_rels/.rels", _ROOT_RELS)
         _entry(zf, "word/document.xml", document)
-        _entry(zf, "word/styles.xml", _styles_xml())
+        _entry(zf, "word/styles.xml", _styles_xml(text_of["lang"]))
         _entry(zf, "word/_rels/document.xml.rels", _DOC_RELS.replace("__HEADER_REL__", _HEADER_REL if draft else ""))
         if draft:
-            _entry(zf, "word/header1.xml", _header_xml())
-        _entry(zf, "docProps/core.xml", _core_xml(title or "Untitled", names, draft))
+            _entry(zf, "word/header1.xml", _header_xml(text_of["draft"]))
+        _entry(zf, "docProps/core.xml", _core_xml(title or "Untitled", names, draft, text_of["draft"]))
         _entry(zf, "docProps/app.xml", _APP_XML)
         _entry(zf, "docProps/custom.xml", _custom_xml(version, draft, template))
     return buf.getvalue()

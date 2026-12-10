@@ -75,7 +75,7 @@ def _paragraphs(root):
 def test_conserva_la_estructura_imrad_como_estilos_de_word():
     paras = _paragraphs(_doc(_docx()))
     heads = [(s, t) for s, t in paras if s and s.startswith("Heading")]
-    assert heads == [("Heading1", "Abstract"), ("Heading1", "Introduccion"), ("Heading1", "Metodos"),
+    assert heads == [("Heading1", "Resumen"), ("Heading1", "Introduccion"), ("Heading1", "Metodos"),
                      ("Heading2", "Datos"), ("Heading1", "Resultados"), ("Heading1", "Discusion"),
                      ("Heading1", "Referencias")]
     assert paras[0] == ("Title", "Titulo") and paras[1] == ("Author", "Ana Autora")
