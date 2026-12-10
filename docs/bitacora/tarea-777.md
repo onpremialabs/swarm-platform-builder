@@ -3,7 +3,7 @@
 ## 2026-12-10 — Completada ✅
 
 - **Rama:** `fix/777-mapa-citas-referencias` (desde `origin/develop`)
-- **PR:** `Closes #777` → `develop`
+- **PR:** #779 (`Closes #777`) → `develop`
 - **Spec/ADR:** SPEC-035 (AC1: una entrada por afirmación citada), sin cambios de texto
 - **Dependencias:** ninguna
 
