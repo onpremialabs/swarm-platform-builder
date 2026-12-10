@@ -459,7 +459,7 @@ _PREAMBLE_HEAD = r"""\documentclass[11pt,a4paper]{article}
 # Lo que toda plantilla recibe de la plataforma tras su preambulo: caracteres Unicode que el cuerpo
 # puede emitir y las macros de cita que el renderizador usa. Una plantilla del catalogo (T27.4)
 # aporta lo anterior; esto no es suyo y no puede omitirlo ni cambiarlo.
-_PREAMBLE_TAIL = r"""\usepackage[__BABEL__]{babel}
+_PREAMBLE_TAIL = r"""\usepackage[__BABEL__,shorthands=off]{babel}
 \DeclareUnicodeCharacter{2074}{\textsuperscript{4}}
 \DeclareUnicodeCharacter{2075}{\textsuperscript{5}}
 \DeclareUnicodeCharacter{2076}{\textsuperscript{6}}
@@ -477,6 +477,8 @@ _PREAMBLE = _PREAMBLE_HEAD + _PREAMBLE_TAIL
 # («Abstract», «Contents», «References»). El idioma lo da el articulo/proyecto (en la API, el
 # ``output_language`` del perfil del Redactor del proyecto: es el idioma en que se escribio el texto);
 # si no hay ninguno se usa ``DEFAULT_LANGUAGE``, el mismo que el perfil del Redactor usa por defecto.
+# ``shorthands=off`` (#773): solo queremos los rotulos. Con las abreviaturas activas, babel
+# reinterpreta el texto del articulo (en español, ``"c`` salia como ``ç``).
 DEFAULT_LANGUAGE = "es"
 _BABEL = {"es": "spanish", "en": "english", "pt": "portuguese", "fr": "french", "de": "ngerman",
           "it": "italian", "ca": "catalan"}
