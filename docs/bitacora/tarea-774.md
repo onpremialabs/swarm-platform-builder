@@ -3,7 +3,7 @@
 ## 2026-12-10 — Completada ✅
 
 - **Rama:** `fix/774-soporte-citas-entre-idiomas` (desde `origin/develop`)
-- **PR:** `Closes #774` → `develop`
+- **PR:** #776 (`Closes #774`) → `develop`
 - **Spec/ADR:** SPEC-035 (AC4, con la excepción nueva); ADR-0011 sin cambios (sigue fallando cerrado)
 - **Dependencias:** ninguna
 
