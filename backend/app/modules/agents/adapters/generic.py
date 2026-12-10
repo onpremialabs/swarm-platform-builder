@@ -1,5 +1,7 @@
 """Generic agent runner: executes custom agents defined via .agent.md profiles."""
+import json
 import logging
+import re
 from pathlib import Path
 from typing import Dict, Any, Optional
 
@@ -10,9 +12,20 @@ from app.platform.project_context import collection_for_state
 from app.platform.llm import (
     call_llm, resolve_agent_model, resolve_agent_temperature,
 )
+from app.platform.engine.agents import get_agent
 from app.platform.projects.profiles import find as find_profile
 
 logger = logging.getLogger(__name__)
+
+#: `role: reviewer` en el frontmatter convierte al agente en revisor: puntúa y gobierna un bucle.
+REVIEWER_ROLE = "reviewer"
+REVIEW_THRESHOLD = 80
+REVIEW_MAX_LOOPS = 3
+
+_REVIEW_FORMAT = (
+    "Return ONLY a JSON object with this schema:\n"
+    '{"approval_score": <int between 0 and 100>, "feedback": [<list of string review comments>]}'
+)
 
 _DEFAULT_TEMPLATE = (
     "You are a specialized AI assistant called {agent_name}.\n\n"
@@ -57,6 +70,7 @@ def load_agent_profile(agent_name: str) -> Optional[Dict[str, Any]]:
         # viajaba tal cual a la API de Claude.
         return {
             "name": agent_name,
+            "role": str(frontmatter.get("role") or "").strip().lower(),
             "temperature": frontmatter.get("temperature", 0.7),
             "prompt_template": frontmatter.get("prompt_template", "").strip(),
             "rag_enabled": frontmatter.get("rag_enabled", False),
@@ -86,6 +100,7 @@ def _render_template(template: str, agent_name: str, state: Dict[str, Any], rag_
         "scientific_format": state.get("scientific_format", "apa"),
         "context": rag_context,
         "context_section": context_section,
+        "agent_output": state.get("agent_output", ""),
     }
 
     try:
@@ -95,13 +110,80 @@ def _render_template(template: str, agent_name: str, state: Dict[str, Any], rag_
         return template
 
 
+def _work_under_review(agent_name: str, state: Dict[str, Any]) -> str:
+    """Lo que un revisor evalúa: lo que dejó el agente anterior del flujo.
+
+    Un agente registrado en el motor (los de una plantilla) escribe en `draft_text` o
+    `research_data`; uno genérico, en `agent_output`.
+    """
+    flow = list(state.get("flow_sequence") or [])
+    position = flow.index(agent_name) if agent_name in flow else 0
+    if position and get_agent(flow[position - 1]) is not None:
+        return state.get("draft_text") or state.get("research_data") or ""
+    return state.get("agent_output") or state.get("draft_text") or ""
+
+
+def _with_inputs(prompt: str, template: str, agent_name: str, state: Dict[str, Any], reviewer: bool) -> str:
+    """Añade al prompt lo que viene de otros agentes y la plantilla no pide por su nombre (#784)."""
+    sections = []
+    if reviewer:
+        work = _work_under_review(agent_name, state)
+        if not work.strip():
+            raise RuntimeError(f"El revisor '{agent_name}' no tiene ningún trabajo que evaluar")
+        if work not in prompt:
+            sections.append(f"### Work to review:\n{work}")
+        sections.append(_REVIEW_FORMAT)
+    else:
+        previous = state.get("agent_output") or ""
+        if previous and "{agent_output}" not in template:
+            sections.append(f"### Output of the previous step:\n{previous}")
+        # Los comentarios solo se piden atender si la última revisión no aprobó.
+        feedback = state.get("feedback") or []
+        if feedback and state.get("coherent") is False and "{feedback}" not in template:
+            comments = "\n".join(f"- {f}" for f in feedback)
+            sections.append(f"### Reviewer comments to address:\n{comments}")
+    return "\n\n".join([prompt, *sections])
+
+
+def _review_result(agent_name: str, response: str, state: Dict[str, Any]) -> Dict[str, Any]:
+    """Estado que deja un revisor. Sin una puntuación legible falla: nunca se da por aprobado."""
+    match = re.search(r"\{.*\}", response, re.DOTALL)
+    try:
+        data = json.loads(match.group(0)) if match else {}
+    except json.JSONDecodeError:
+        data = {}
+    score = data.get("approval_score")
+    if isinstance(score, bool) or not isinstance(score, (int, float)) or not 0 <= score <= 100:
+        raise RuntimeError(
+            f"El revisor '{agent_name}' no devolvió una puntuación válida (approval_score de 0 a 100)"
+        )
+    feedback = data.get("feedback") or []
+    if not isinstance(feedback, list):
+        feedback = [feedback]
+    approved = score >= REVIEW_THRESHOLD
+    loop_count = state.get("loop_count") or 0
+    return {
+        "approval_score": int(score),
+        "feedback": [str(f) for f in feedback],
+        "coherent": approved,
+        "loop_count": loop_count if approved else loop_count + 1,
+        "review_status": "ok",
+        "user_decision": None,
+        "hitl": None,
+    }
+
+
 async def run_generic_agent(agent_name: str, state: Dict[str, Any]) -> Dict[str, Any]:
     """
     Execute a custom agent by loading its .agent.md profile, rendering its
-    prompt_template with the current state, calling Ollama, and returning
-    the result under the 'agent_output' key.
+    prompt_template with the current state, calling the LLM, and returning
+    the result under the 'agent_output' key, which the next agent receives.
+    A profile with `role: reviewer` returns a score and feedback instead.
 
     Also injects RAG context if rag_enabled is set in the profile.
+
+    Raises if the LLM call fails or returns nothing: an error is never
+    passed on as if it were the agent's work.
     """
     from app.core.config import settings  # imported here to avoid circular imports
 
@@ -189,6 +271,8 @@ async def run_generic_agent(agent_name: str, state: Dict[str, Any]) -> Dict[str,
     # Build the prompt
     template = profile["prompt_template"] or _DEFAULT_TEMPLATE
     prompt = _render_template(template, agent_name, state, rag_context)
+    reviewer = profile.get("role") == REVIEWER_ROLE
+    prompt = _with_inputs(prompt, template, agent_name, state, reviewer)
 
     # Misma cascada que los agentes del núcleo (SPEC-023/AC3):
     # `agent_settings.model` → `models[<proveedor>]` del `.agent.md` → `model`
@@ -198,19 +282,20 @@ async def run_generic_agent(agent_name: str, state: Dict[str, Any]) -> Dict[str,
     # Un agente custom declara su `temperature` en el `.agent.md` igual que los
     # del núcleo; hasta ahora se leía y se descartaba.
     temperature = resolve_agent_temperature(agent_name, state.get("agent_settings"))
-    output_text = ""
     log(f"🤖 Modelo: {model}")
 
     # ── Standard (no tools) path ─────────────────────────────────────────
     log("⏳ Generando respuesta...")
-    try:
-        output_text = await call_llm(
-            prompt, model=model, timeout=300.0, temperature=temperature,
-        )
-        log(f"✅ Respuesta generada ({len(output_text.split())} palabras).")
-    except Exception as e:
-        logger.error(f"LLM call failed for agent '{agent_name}': {e}")
-        log(f"⚠️ Error al llamar al LLM: {e}", "error")
-        output_text = f"[{agent_name}] Error: {str(e)}"
+    output_text = await call_llm(
+        prompt, model=model, timeout=300.0, temperature=temperature,
+    )
+    if not (output_text or "").strip():
+        raise RuntimeError(f"El LLM devolvió una respuesta vacía para el agente '{agent_name}'")
 
+    if reviewer:
+        result = _review_result(agent_name, output_text, state)
+        log(f"👁️ Puntuación: {result['approval_score']}/100")
+        return result
+
+    log(f"✅ Respuesta generada ({len(output_text.split())} palabras).")
     return {"agent_output": output_text}

@@ -18,6 +18,8 @@ class AgentState(TypedDict):
     title: str
     keywords: List[str]
     research_data: str
+    # Salida del último agente genérico (`.agent.md`); la recibe el siguiente (#784).
+    agent_output: str
     sources: List[Dict[str, Any]]
     draft_text: str
     feedback: Annotated[List[str], operator.add]

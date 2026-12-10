@@ -252,7 +252,7 @@ def input_digest(state: Dict[str, Any]) -> str:
 
 def output_text(salida: Dict[str, Any]) -> Optional[str]:
     """El texto que el paso produjo, sea cual sea el campo en que lo deje."""
-    for clave in ("formatted_text", "draft_text", "research_data", "published_url"):
+    for clave in ("formatted_text", "draft_text", "research_data", "published_url", "agent_output"):
         valor = salida.get(clave)
         if valor:
             return _recortar(valor)

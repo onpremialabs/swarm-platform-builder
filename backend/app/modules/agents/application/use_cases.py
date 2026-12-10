@@ -5,7 +5,7 @@ import re
 import time
 import uuid
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Tuple
 
 from sqlalchemy import select
 from langgraph.checkpoint.memory import InMemorySaver
@@ -21,11 +21,17 @@ from app.models import AgentRunModel, AgentRunStepModel, ArticleModel, ArticleSt
 from app.modules.agents.domain.entities import AgentState
 from app.modules.agents.domain import alejandria
 from app.platform.projects.resolution import slug_for_project_id, slug_from_state
-from app.platform.engine.agents import MODO_CAPACIDADES, bundle_for, resolve_runner, uses_llm
+from app.platform.engine.agents import (
+    MODO_CAPACIDADES, bundle_for, get_agent, resolve_runner, uses_llm,
+)
 from app.platform.capabilities.binding import CLAVE_ESTADO as CLAVE_CAPACIDADES
 from app.platform.engine.graph import GraphSpec, build_graph
-from app.platform.engine.routing import NO_RESPONSE, make_review_router, next_after, review_exhausted
-from app.modules.agents.adapters.generic import run_generic_agent, load_agent_profile
+from app.platform.engine.routing import (
+    NO_RESPONSE, ReviewLoop, make_review_router, next_after, review_exhausted,
+)
+from app.modules.agents.adapters.generic import (
+    REVIEW_MAX_LOOPS, REVIEW_THRESHOLD, REVIEWER_ROLE, run_generic_agent, load_agent_profile,
+)
 from app.platform.bus import get_bus
 from app.platform.metrics import current_agent_ctx, observe_agent_run
 from app.platform.tracing import record_error, span
@@ -517,6 +523,30 @@ def route_after_revisor(state: AgentState) -> str:
     return make_review_router(alejandria.review_loop(slug_from_state(state)))(state)
 
 
+def _loops_for_flow(flow: List[str], project_slug: Optional[str]) -> Tuple[ReviewLoop, ...]:
+    """Bucles de la plantilla más uno por cada revisor genérico del flujo (#784).
+
+    Un revisor genérico devuelve el trabajo al agente que tiene delante y, agotadas las
+    vueltas, detiene el flujo. Si va el primero no hay a quién devolverlo: se detiene.
+    """
+    loops = list(alejandria.loops(project_slug))
+    declared = {loop.reviewer for loop in loops}
+    for position, name in enumerate(flow):
+        if name in declared or get_agent(name) is not None:
+            continue
+        profile = load_agent_profile(name)
+        if not profile or profile.get("role") != REVIEWER_ROLE:
+            continue
+        loops.append(ReviewLoop(
+            reviewer=name,
+            on_reject=flow[position - 1] if position else name,
+            threshold=REVIEW_THRESHOLD,
+            max_loops=REVIEW_MAX_LOOPS if position else 0,
+            on_exhausted="stop",
+        ))
+    return tuple(loops)
+
+
 async def _halt_for_human_review(article_id: uuid.UUID, final_state: Dict[str, Any], flow: List[str]) -> bool:
     """Si la ejecución terminó por agotar las vueltas sin aprobar, deja el artículo
     en `requires_human_review` (SPEC-032/AC7). Devuelve si lo hizo.
@@ -526,15 +556,12 @@ async def _halt_for_human_review(article_id: uuid.UUID, final_state: Dict[str, A
     decidir —el último borrador y los comentarios del revisor— y se avisa por SSE.
     Solo una persona sale de este estado: reejecutar (vuelve a `draft`) o rechazar.
     """
-    try:
-        loop = alejandria.review_loop(slug_from_state(final_state))
-    except LookupError:
-        return False
-    if loop.on_exhausted != "stop" or loop.reviewer not in flow:
-        return False
     # Con `on_exhausted: stop` el enrutador corta el flujo justo al agotarse las
     # vueltas, así que este predicado y el suyo coinciden por construcción.
-    if not review_exhausted(loop, final_state):
+    if not any(
+        loop.on_exhausted == "stop" and loop.reviewer in flow and review_exhausted(loop, final_state)
+        for loop in _loops_for_flow(flow, slug_from_state(final_state))
+    ):
         return False
 
     feedback = final_state.get("feedback") or []
@@ -552,6 +579,8 @@ async def _halt_for_human_review(article_id: uuid.UUID, final_state: Dict[str, A
         article.status = ArticleStatus.REQUIRES_HUMAN_REVIEW
         if final_state.get("draft_text"):
             article.body = final_state["draft_text"]
+        elif final_state.get("agent_output") and not article.body:
+            article.body = final_state["agent_output"]
         article.rejection_comment = "\n".join(comentarios) or None
         session.add(article)
         await session.commit()
@@ -592,7 +621,9 @@ class Orchestrator:
         alejandria.register_project(project_slug)
         # La secuencia la pide quien lanza el pipeline (puede ser un subconjunto:
         # reejecutar solo revisor+formateador); los bucles los pone la plantilla.
-        spec = GraphSpec(sequence=tuple(flow_sequence), loops=alejandria.loops(project_slug))
+        spec = GraphSpec(
+            sequence=tuple(flow_sequence), loops=_loops_for_flow(flow_sequence, project_slug),
+        )
 
         def node_factory(name: str):
             runner = resolve_runner(name, Orchestrator._load_dynamic_agent)
@@ -659,6 +690,7 @@ class Orchestrator:
             title=title,
             keywords=keywords,
             research_data="",
+            agent_output="",
             sources=[],
             draft_text=initial_draft_text,
             feedback=[],
