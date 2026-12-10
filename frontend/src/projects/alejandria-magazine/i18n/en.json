@@ -449,6 +449,8 @@
     "errorExecution": "This run could not be loaded. Select another one or try again.",
     "errorForbidden": "You do not have permission to view these traces.",
     "errorLoad": "The history could not be loaded.",
+    "switchProject": "Switch project",
+    "otherProject": "This article belongs to the project “{name}”, which is not your active one.",
     "execution": "Run",
     "executionOption": "Run {n} · {date} · {status}",
     "exportJsonl": "Export JSONL",

@@ -449,6 +449,8 @@
     "errorExecution": "No se pudo cargar esta ejecución. Selecciona otra o vuelve a intentarlo.",
     "errorForbidden": "No tienes permiso para consultar estas trazas.",
     "errorLoad": "No se pudo cargar el historial.",
+    "switchProject": "Cambiar de proyecto",
+    "otherProject": "Este artículo es del proyecto «{name}», que no es el que tienes activo.",
     "execution": "Ejecución",
     "executionOption": "Ejecución {n} · {date} · {status}",
     "exportJsonl": "Exportar JSONL",
