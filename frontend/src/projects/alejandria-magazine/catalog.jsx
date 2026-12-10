@@ -137,15 +137,6 @@ export const RUN_TARGET = {
   rename: (id, title) => useArticleStore.getState().updateArticle(id, { title }),
 };
 
-/**
- * Rutas que necesita la pantalla «Plan de redacción» del builder (SPEC-043 / T31.7):
- * dónde se ve la ejecución y la ficha del artículo.
- */
-export const PLAN_ROUTES = {
-  execution: (articleId) => `/dashboard/execution/${articleId}`,
-  detail: (articleId) => `/dashboard/articles/${articleId}`,
-};
-
 /** Agente al que pertenecen las fuentes que se suben desde el lienzo. */
 export const RAG_OWNER = 'investigador';
 

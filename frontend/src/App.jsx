@@ -13,7 +13,6 @@ import FlowsPage         from './platform/pages/FlowsPage';
 import AgentsPage        from './platform/pages/AgentsPage';
 import ArticlesPage      from './projects/alejandria-magazine/pages/ArticlesPage';
 import ArticleDetailPage from './projects/alejandria-magazine/pages/ArticleDetailPage';
-import PlanPage          from './platform/pages/PlanPage';
 import ConfigPage        from './platform/pages/ConfigPage';
 import DocumentsPage     from './platform/pages/DocumentsPage';
 import ExecutionPage     from './projects/alejandria-magazine/pages/ExecutionPage';
@@ -172,7 +171,6 @@ export default function App() {
             <Route path="agents"        element={<AgentsPage />} />
             <Route path="articles"            element={<ArticlesPage />} />
             <Route path="articles/:id"        element={<ArticleDetailPage />} />
-            <Route path="articles/:id/plan"   element={<PlanPage />} />
             <Route path="articles/:id/observability" element={<ArticleTraceHistoryPage />} />
             <Route path="execution/:articleId" element={<TraceabilityPage />} />
             <Route path="traceability"         element={<MetricsDashboardPage />} />
