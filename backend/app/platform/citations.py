@@ -31,6 +31,7 @@ from app.models.article import ArticleModel
 from app.models.citation_link import (
     CLAIM_MAX_CHARS, EXCERPT_MAX_CHARS, CitationLinkModel,
 )
+from app.platform.manuscript import split_references_section
 from app.platform.publication_gate.service import text_sha256
 
 
@@ -184,6 +185,9 @@ CITE_ID_RE = _CITE
 # «(Smith & Lee 2020; Ruiz, 2021)». No es una cita válida (T23.9 / AC10): el contrato es `[F#]`.
 _AUTOR_ANIO = re.compile(r"\(\s*[A-ZÁÉÍÓÚÜÑ][^()\[\]]*?(?:,\s*|\s)(?:19|20)\d{2}[a-z]?\b[^()\[\]]*\)")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n{2,}|\n(?=#|\s*[-*]\s)")
+# Abreviaturas tras las que la frase siempre continúa («p. ej.» son dos puntos: «p.» y «ej.»).
+_ABREVIATURA = re.compile(r"(?i)\b(?:e\.g|i\.e|p|ej|cf|vs|fig|figs)\.$")
+_ET_AL = re.compile(r"(?i)\bet al\.$")
 
 
 def text_hash(text: str) -> str:
@@ -277,13 +281,16 @@ def extract_citations(draft: str, mapa: Dict[str, Dict[str, Any]]) -> Dict[str, 
     una cita sin fragmento —entra en ``citations`` y ``unresolved`` con su texto literal como
     clave y ``fragment_id`` ``None``, así que la compuerta la deja ``not_verified``—. Solo cuentan
     como válidas (``valid_citations``) las que apuntan a un fragmento del mapa.
+
+    La lista de referencias no se lee (#777): sus entradas no son afirmaciones.
     """
     citas: List[Dict[str, Any]] = []
     sin_resolver: List[str] = []
     autor_anio: List[str] = []
     usados: Dict[str, Dict[str, Any]] = {}
     texto = draft or ""
-    for frase in _split_sentences(texto):
+    cuerpo = "\n\n".join(split_references_section(texto))
+    for frase in _split_sentences(cuerpo):
         for m in _BRACKET.finditer(frase):
             claim = re.sub(r"\s*" + _BRACKET.pattern, "", frase).strip()
             for cid in _CITE.findall(m.group(1)):
@@ -309,7 +316,23 @@ def extract_citations(draft: str, mapa: Dict[str, Dict[str, Any]]) -> Dict[str, 
 
 
 def _split_sentences(texto: str) -> List[str]:
-    return [p for p in _SENTENCE_END.split(texto) if p and p.strip()]
+    """Parte en frases sin cortar en el punto de una abreviatura (#777)."""
+    frases: List[str] = []
+    inicio = 0
+    for m in _SENTENCE_END.finditer(texto):
+        if "\n" not in m.group(0) and _sigue_la_frase(texto[inicio:m.start()], texto[m.end():]):
+            continue
+        frases.append(texto[inicio:m.start()])
+        inicio = m.end()
+    frases.append(texto[inicio:])
+    return [p for p in frases if p and p.strip()]
+
+
+def _sigue_la_frase(antes: str, despues: str) -> bool:
+    if _ABREVIATURA.search(antes):
+        return True
+    # «et al.» también puede cerrar una frase: si sigue una mayúscula, se corta.
+    return bool(_ET_AL.search(antes)) and not despues[:1].isupper()
 
 
 def to_citation_inputs(citations: Iterable[Dict[str, Any]]) -> List[CitationInput]:

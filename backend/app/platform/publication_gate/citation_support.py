@@ -28,6 +28,7 @@ import re
 import unicodedata
 from typing import Any, Iterable, Optional
 
+from app.platform.manuscript import split_references_section
 from app.platform.publication_gate.types import CriterionResult, CriterionStatus
 
 CRITERION = "citation_support"
@@ -105,7 +106,9 @@ def check_citation_support(
         return CriterionResult(CRITERION, CriterionStatus.NOT_VERIFIED, [{"problem": "map_unavailable"}])
     filas = list(links)
     evidence: list[dict] = []
-    en_texto = {c for m in _MARKER.finditer(text or "") for c in re.findall(r"F\d+", m.group(1))}
+    # Los marcadores de la lista de referencias no citan nada: no están en el mapa (#777).
+    cuerpo = "\n\n".join(split_references_section(text or ""))
+    en_texto = {c for m in _MARKER.finditer(cuerpo) for c in re.findall(r"F\d+", m.group(1))}
     mapeadas = {_get(f, "citation_key") for f in filas}
 
     if not filas and not en_texto:
