@@ -10,6 +10,9 @@ puede decidir sin interpretar nada:
   aparecen en el extracto. Por debajo del umbral configurable (`min_overlap`) la cita
   se marca `needs_human_review` sin esperar al juez; bloquea hasta que el autor la
   confirma (`confirmed_at` en `citation_links`, que registra quién y cuándo).
+* **Idiomas distintos** (#774): si la afirmación está en español y el extracto en inglés
+  (o al revés), el solape léxico no mide nada y no se aplica: decide el juez. Sin juez
+  declarado va a revisión humana (`cross_language`).
 * **Marcador sin mapa**: un `[F#]` del texto sin fila en el mapa, un texto sin
   ninguna cita o un mapa que no se pudo leer, tampoco se aprueban.
 
@@ -36,12 +39,38 @@ _STOP = frozenset((
     "such these those while about after before between"
 ).split())
 _WORD = re.compile(r"[a-z0-9]+")
+# Palabras funcionales que no comparten el español y el inglés (ya sin tildes).
+_FUNCTION_WORDS = {
+    "es": frozenset("el la los las un una unos unas de del que en y por para con se su sus es son "
+                    "como mas al lo ha han fue entre sobre este esta estos estas".split()),
+    "en": frozenset("the of and to in is are was were that for with as on by an be this these it "
+                    "its has have from which their can".split()),
+}
+_MIN_FUNCTION_WORDS = 2
 _MARKER = re.compile(r"\[\s*(F\d+(?:\s*[,;]\s*F\d+)*)\s*\]")
 
 
-def _tokens(text: Optional[str]) -> set[str]:
+def _words(text: Optional[str]) -> list[str]:
     t = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()
-    return {w for w in _WORD.findall(t) if len(w) >= _MIN_TOKEN and w not in _STOP}
+    return _WORD.findall(t)
+
+
+def _tokens(text: Optional[str]) -> set[str]:
+    return {w for w in _words(text) if len(w) >= _MIN_TOKEN and w not in _STOP}
+
+
+def _language(text: Optional[str]) -> Optional[str]:
+    """`"es"`, `"en"` o `None` si no hay señal clara (texto corto, mezclado u otro idioma)."""
+    palabras = _words(text)
+    cuentas = {idioma: sum(p in lista for p in palabras) for idioma, lista in _FUNCTION_WORDS.items()}
+    (mejor, n), (_, resto) = sorted(cuentas.items(), key=lambda c: c[1], reverse=True)
+    return mejor if n >= _MIN_FUNCTION_WORDS and n > 2 * resto else None
+
+
+def cross_language(claim: Optional[str], excerpt: Optional[str]) -> bool:
+    """¿Consta que afirmación y extracto están en idiomas distintos? Ante la duda, no."""
+    a, b = _language(claim), _language(excerpt)
+    return a is not None and b is not None and a != b
 
 
 def overlap(claim: Optional[str], excerpt: Optional[str]) -> Optional[float]:
@@ -92,9 +121,12 @@ def check_citation_support(
             evidence.append({**base, "reason": "no_fragment"})
             continue
         solape = overlap(_get(f, "claim"), extracto)
+        otro_idioma = cross_language(_get(f, "claim"), extracto)
         if solape is None:
             evidence.append({**base, "reason": "no_claim"})
-        elif solape < min_overlap and _get(f, "confirmed_at") is None:
+        elif otro_idioma and not judge_required and _get(f, "confirmed_at") is None:
+            evidence.append({**base, "reason": "cross_language", "needs_human_review": True})
+        elif not otro_idioma and solape < min_overlap and _get(f, "confirmed_at") is None:
             evidence.append({
                 **base, "reason": "low_overlap", "overlap": round(solape, 3),
                 "min_overlap": min_overlap, "needs_human_review": True,

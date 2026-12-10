@@ -58,7 +58,10 @@ que acompaña. Evidencia:
   (verificado por configuración).
 - [ ] **AC4** — *Given* el solape de texto entre afirmación y fragmento por debajo
   de un umbral configurable *When* se evalúa *Then* se marca revisión humana sin
-  esperar al juez.
+  esperar al juez. **Excepción (#774):** si afirmación y fragmento están en idiomas
+  distintos (es/en) el solape léxico no es medida y no se aplica: decide el juez y,
+  sin juez declarado, va a revisión humana. Ante la duda sobre el idioma, se aplica
+  el solape.
 - [ ] **AC5** — *Given* una referencia con DOI *When* se consulta Crossref *Then*
   se detecta si está **retractada o con expresión de preocupación** y la compuerta
   bloquea o avisa según severidad configurada.
