@@ -3,7 +3,7 @@
 ## 2026-12-11 — Completada
 
 - **Rama:** `feat/799-interfaz-generador`
-- **PR:** PENDIENTE → `develop`
+- **PR:** [#827](https://github.com/onpremialabs/swarm-platform-builder/pull/827) → `develop`
 - **Spec:** [SPEC-045](../specs/SPEC-045-project-agent-harness-generator.md)
 - **Dependencias:** #798 (cerrada)
 
