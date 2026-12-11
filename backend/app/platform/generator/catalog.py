@@ -17,6 +17,7 @@ import yaml
 
 from app.modules.agents.domain.entities import AgentState
 from app.platform.capabilities.registry import get as get_capability
+from app.platform.generator import minimums
 from app.platform.projects import loader
 
 CATALOG_PATH = Path(__file__).with_name("catalog.yaml")
@@ -79,6 +80,8 @@ class Team:
     agents: Tuple[str, ...]
     required_agents: Tuple[str, ...]
     controls: Tuple[str, ...]
+    #: control → agentes del equipo sin los que ese control no se puede aplicar.
+    control_agents: Mapping[str, Tuple[str, ...]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -149,6 +152,8 @@ def _archetype(raw: Any) -> Archetype:
             get_capability(capability)
         except KeyError as error:
             raise CatalogError(f"{where}: la capacidad '{capability}' no existe") from error
+    forbidden = minimums.forbidden_capabilities(capabilities, has_gate=False)
+    _require(not forbidden, f"{where}: un proyecto generado no puede tener la capacidad {', '.join(forbidden)}")
     keys = {}
     for name in ("reads", "writes"):
         keys[name] = _names(raw[name], f"{where}.{name}")
@@ -184,7 +189,8 @@ def _control(raw: Any, archetypes: Mapping[str, Archetype], team_ids: set) -> Co
 
 
 def _team(raw: Any) -> Team:
-    raw = _entry(raw, "teams", {"description", "template", "agents", "required_agents", "controls"})
+    raw = _entry(raw, "teams", {"description", "template", "agents", "required_agents", "controls"},
+                 {"control_agents"})
     where = f"'teams.{raw['id']}'"
     agents = _names(raw["agents"], f"{where}.agents")
     required = _names(raw["required_agents"], f"{where}.required_agents")
@@ -197,8 +203,32 @@ def _team(raw: Any) -> Team:
     declared = {agent.name for agent in package.agents}
     for name in agents:
         _require(name in declared, f"{where}: la plantilla '{package.slug}' no declara el agente '{name}'")
-    return Team(raw["id"], raw["description"].strip(), package.slug, agents, required,
-                _names(raw["controls"], f"{where}.controls"))
+    for agent in package.agents:
+        forbidden = minimums.forbidden_capabilities(agent.requires, has_gate=package.gate is not None)
+        _require(agent.name not in agents or not forbidden,
+                 f"{where}: '{agent.name}' pide la capacidad {', '.join(forbidden)}, "
+                 "que un proyecto generado no puede tener")
+    controls = _names(raw["controls"], f"{where}.controls")
+    control_agents = raw.get("control_agents") or {}
+    _require(isinstance(control_agents, dict), f"{where}: 'control_agents' debe ser un mapa")
+    needed = {}
+    for control, names in control_agents.items():
+        _require(control in controls, f"{where}.control_agents: el equipo no tiene el control '{control}'")
+        needed[control] = _names(names, f"{where}.control_agents.{control}")
+        for name in needed[control]:
+            _require(name in agents, f"{where}.control_agents: '{name}' no está en 'agents'")
+    return Team(raw["id"], raw["description"].strip(), package.slug, agents, required, controls, needed)
+
+
+def _check_minimums(controls: Mapping[str, Control]) -> None:
+    """El catálogo no puede relajar los mínimos de un proyecto generado (AC10)."""
+    for name in minimums.ALWAYS_REQUIRED_CONTROLS:
+        _require(name in controls and controls[name].mandatory_from == RISK_LEVELS[0],
+                 f"'controls.{name}' tiene que ser obligatorio siempre (mandatory_from: {RISK_LEVELS[0]})")
+    for control in controls.values():
+        loops = control.params.get("max_loops")
+        _require(loops is None or (loops.minimum >= 1 and loops.maximum <= minimums.MAX_REVIEW_LOOPS),
+                 f"'controls.{control.id}.params.max_loops' debe estar entre 1 y {minimums.MAX_REVIEW_LOOPS}")
 
 
 def load_catalog(path: Path = CATALOG_PATH) -> GeneratorCatalog:
@@ -219,6 +249,7 @@ def load_catalog(path: Path = CATALOG_PATH) -> GeneratorCatalog:
     for team in teams.values():
         for control in team.controls:
             _require(control in controls, f"'teams.{team.id}': el control '{control}' no existe")
+    _check_minimums(controls)
     return GeneratorCatalog(SUPPORTED_VERSION, archetypes, teams, controls)
 
 

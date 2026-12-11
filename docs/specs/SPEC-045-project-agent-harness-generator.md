@@ -227,6 +227,23 @@ Hay dos formas de componer: **arquetipos** sueltos para casos nuevos, y **equipo
 probados. El de papers toma agentes, perfiles, grafo y compuerta de la plantilla
 empaquetada, que sigue siendo su única definición.
 
+### Reglas de riesgo y de composición (T33.5)
+
+| Respuesta afirmativa | Nivel mínimo |
+|---|---|
+| Afecta a salud, derechos o dinero de alguien | `high` |
+| Trata datos personales | `medium` |
+| Se publica fuera del equipo | `medium` |
+| Ninguna | `low` |
+
+- Las tres preguntas se responden sí o no; una sin responder invalida el diseño.
+- Un control obligatorio obliga a tener el arquetipo que necesita: con riesgo `medium` hace
+  falta un revisor, y con `high`, además, un recuperador antes del redactor.
+- Un diseño con revisor lleva siempre el control `review_loop`; admite un solo revisor y nada
+  se escribe después de él.
+- En el equipo de papers, el orden y los parámetros son los de su plantilla. Solo se puede
+  quitar el formateador: los demás sostienen un control (`control_agents` en el catálogo).
+
 ### Piezas
 
 | Pieza | Dónde | Qué hace |

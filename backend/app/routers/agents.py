@@ -62,6 +62,7 @@ from app.platform.project_context import ProjectContext, bucket_of
 from app.platform.projects.profiles import agents_dir as project_agents_dir
 from app.platform import explainability, model_preflight
 from app.platform import library, library_discovery, library_fulltext, library_import, library_upload
+from app.platform.generator.minimums import literature_allowed
 from app.core.rate_limit import literature_search_limiter
 from app.platform.capabilities.literature.models import LiteratureQueryError, UnknownSourceError
 from app.models.library_document import CurationStatus
@@ -540,9 +541,13 @@ class LibrarySearch(BaseModel):
 
 
 async def _project_sources(session: AsyncSession, project: ProjectContext) -> list[str]:
-    """Bases de `research.sources` del proyecto (por defecto OpenAlex y Crossref)."""
+    """Bases de `research.sources` del proyecto (por defecto OpenAlex y Crossref).
+
+    Un proyecto generado sin compuerta no tiene ninguna: no sale a internet (SPEC-045/AC10).
+    """
     slug = await slug_for_project(session, project.project_id)
-    return list(alejandria.package(slug).research.sources)
+    package = alejandria.package(slug)
+    return list(package.research.sources) if literature_allowed(package) else []
 
 
 @router.get("/rag/library/search/config")

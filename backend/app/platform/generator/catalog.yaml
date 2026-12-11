@@ -38,10 +38,16 @@ teams:
     # El publicador ejecuta la compuerta: sin él no hay comprobación.
     required_agents: [publicador]
     controls: [human_approval, review_loop, source_abstention, scientific_gate]
+    # Sin estos agentes el control no se puede aplicar: no se pueden quitar.
+    control_agents:
+      review_loop: [redactor, revisor]
+      source_abstention: [investigador]
+      scientific_gate: [publicador]
 
 # ── Controles (harness) ─────────────────────────────────────────────────────
 # `mandatory_from`: nivel de riesgo (low | medium | high) desde el que es obligatorio;
-# `never` = opcional. `requires_*`: sin ese arquetipo o equipo el control no aplica.
+# `never` = opcional. `requires_*`: sin ese arquetipo o equipo el control no aplica; si el
+# control es obligatorio, el diseño tiene que incluir ese arquetipo.
 controls:
   - id: human_approval
     description: Una persona aprueba antes de dar el documento por publicado.
