@@ -7,7 +7,8 @@ Tres pasos, y solo el último crea algo:
 * `approve_design` compila y crea proyecto, plantilla, perfiles y flujo en **una**
   transacción. Si algo falla no queda nada y el diseño sigue pendiente.
 
-Quién puede llamar a esto (solo `admin`, AC18) lo comprueba la API (T33.7).
+Quién puede llamar a esto (solo `admin`, AC18) lo comprueba la API
+(`routers/project_designs.py`).
 """
 from __future__ import annotations
 
@@ -61,18 +62,29 @@ async def record_proposal(
         description=description,
         answers={"risk": dict(risk_answers)},
         requested_risk=requested_risk,
-        proposal=proposal,
-        design=validation.design.model_dump(),
-        model=model,
-        risk=validation.risk.as_dict(),
         changes=[],
-        status=DESIGN_PROPOSED,
         catalog_version=get_catalog().version,
         created_by=created_by,
     )
+    attach_proposal(row, validation, proposal=proposal, model=model)
     session.add(row)
     await session.flush()
     return row
+
+
+def attach_proposal(
+    row: ProjectDesignModel, validation: DesignValidation, *, proposal: Any, model: str,
+) -> None:
+    """Deja `row` pendiente de aprobación con un diseño ya validado.
+
+    `proposal` es lo que respondió el modelo, tal cual; el diseño vigente sale de la
+    validación.
+    """
+    row.proposal = proposal
+    row.design = validation.design.model_dump()
+    row.model = model
+    row.risk = validation.risk.as_dict()
+    row.status = DESIGN_PROPOSED
 
 
 def _differences(before: Mapping[str, Any], after: Mapping[str, Any]) -> List[Dict[str, Any]]:

@@ -144,6 +144,22 @@ def observe_gate_external_error(provider: str, reason: str) -> None:
         logger.debug("No se pudo registrar el error externo de la compuerta", exc_info=True)
 
 
+# ── Generador de proyectos (SPEC-045 §7) ───────────────────────────────────
+project_designs_total = Counter(
+    "project_designs_total",
+    "Diseños de proyecto: iniciados, propuestos, aprobados, fallidos por motivo y reintentos.",
+    ["event", "reason"],
+    registry=REGISTRY,
+)
+
+
+def observe_project_design(event: str, reason: str = "") -> None:
+    try:
+        project_designs_total.labels(event, reason).inc()
+    except Exception:  # pragma: no cover - defensivo
+        logger.debug("No se pudo registrar la métrica de diseños", exc_info=True)
+
+
 def observe_llm_call(
     *,
     provider: str,

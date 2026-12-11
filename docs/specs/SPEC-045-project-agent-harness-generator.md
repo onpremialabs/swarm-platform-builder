@@ -258,13 +258,22 @@ empaquetada, que sigue siendo su única definición.
   modelo no se modifica. Al aprobar se vuelve a validar.
 - La traza de un proyecto existente no caduca; las propuestas sin aprobar, a los 90 días.
 
+### Diálogo y propuesta (T33.7)
+
+- La descripción cuenta como primer turno; el tope es `PROJECT_GENERATOR_MAX_TURNS` (8).
+- Objetivo, entradas y resultado esperado solo cuentan si son una **cita literal** de la
+  persona. Las respuestas de riesgo llegan como campos aparte: no pasan por el modelo.
+- Los controles obligatorios que el modelo omita los añade la plataforma antes de validar.
+  Lo que no cumple el esquema no se corrige: se rechaza.
+- Si el modelo no responde, la API devuelve 503 y el turno no se consume.
+
 ### Piezas
 
 | Pieza | Dónde | Qué hace |
 |---|---|---|
 | Catálogo y carga | `platform/generator/catalog.py` | Lee y valida el catálogo (AC1, AC2) |
 | Runners de arquetipo | `modules/agents/adapters/generic.py` | Amplían el runner de #784: cada arquetipo escribe su clave de `AgentState` y el revisor toma umbral y vueltas del diseño (AC3–AC5) |
-| Diseñador | `platform/generator/designer.py` | Diálogo y propuesta; reutiliza el patrón de `platform/planner/context_agent.py` y `propose.py` |
+| Diseñador | `platform/generator/designer.py`, `dialog.py` | Propuesta y turnos; reutiliza el patrón de `platform/planner/context_agent.py` y `propose.py` |
 | Validador y riesgo | `platform/generator/validate.py`, `risk.py` | Sin LLM (AC8, AC11) |
 | Compilador | `platform/generator/compile.py` | Diseño → plantilla v1 + perfiles, validados por `platform/projects/loader.py` |
 | Creación y traza | `platform/generator/creation.py` | Propuesta, ediciones y aprobación atómica (AC13, AC16) |
@@ -275,11 +284,12 @@ empaquetada, que sigue siendo su única definición.
 ### API
 
 - `POST /api/v1/project-designs` — abre un diseño con la descripción.
+- `GET /api/v1/project-designs/{id}` — estado del diseño, preguntas pendientes y propuesta.
 - `POST /api/v1/project-designs/{id}/turns` — responde a una pregunta del diseñador.
 - `PATCH /api/v1/project-designs/{id}` — edita la propuesta; devuelve la validación.
 - `POST /api/v1/project-designs/{id}/approve` — crea el proyecto.
 
-Todos los endpoints exigen rol `admin` (AC18).
+Todos los endpoints exigen rol `admin` (AC18) y `PROJECT_GENERATOR_ENABLED` (si no, 404).
 
 ### Datos
 

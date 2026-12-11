@@ -113,6 +113,12 @@ class Settings(BaseModel):
     # solo usuario. **Imposible de encender con DEBUG=false** (`_DEV_ONLY_FLAGS`).
     PUBLICATION_ALLOW_SELF_APPROVAL: bool = False
 
+    # Generador de proyectos (SPEC-045). Apagado por defecto: sin el flag no se puede
+    # generar; los proyectos ya creados siguen funcionando.
+    PROJECT_GENERATOR_ENABLED: bool = False
+    #: Mensajes de la persona por diseño antes de darlo por fallido (AC6).
+    PROJECT_GENERATOR_MAX_TURNS: int = 8
+
     # Default role assigned to users who self-register. Minimal privilege by
     # design: only "lector" or "publico" are accepted; anything else falls back
     # to "lector". Never grant "redactor"/"admin" on signup.
@@ -279,6 +285,7 @@ def _build_settings() -> Settings:
     egress = yaml_config.get("egress", {})
     publication = yaml_config.get("publication", {})
     literature = yaml_config.get("literature", {})
+    generator = yaml_config.get("generator", {})
 
     merged: dict[str, Any] = {
         "APP_NAME": app.get("name", "Alejandria Magazine"),
@@ -378,6 +385,9 @@ def _build_settings() -> Settings:
         "LITERATURE_SEARCH_RATELIMIT_MAX": int(literature.get("search_ratelimit_max", 5)),
         "LITERATURE_SEARCH_RATELIMIT_WINDOW_SECONDS": int(
             literature.get("search_ratelimit_window_seconds", 60)),
+        # Generador de proyectos (SPEC-045)
+        "PROJECT_GENERATOR_ENABLED": bool(generator.get("enabled", False)),
+        "PROJECT_GENERATOR_MAX_TURNS": int(generator.get("max_turns", 8)),
         # RAG global defaults
         "RAG_CHUNK_SIZE": yaml_config.get("rag", {}).get("chunk_size", 800),
         "RAG_CHUNK_OVERLAP": yaml_config.get("rag", {}).get("chunk_overlap", 80),
