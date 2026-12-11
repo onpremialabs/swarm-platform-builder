@@ -47,6 +47,8 @@ from app.models.search_log import SearchLogModel
 from app.models.citation_link import CitationLinkModel
 from app.models.agent_plan import AgentPlanModel
 from app.models.context_conversation import ContextConversationModel
+from app.models.project import ProjectModel
+from app.models.project_design import ProjectDesignModel
 
 logger = logging.getLogger(__name__)
 
@@ -181,6 +183,14 @@ async def purge(session: AsyncSession, *, apply: bool = False) -> PurgeResult:
          settings.RETENTION_AGENT_PLANS_DAYS,
          AgentPlanModel.article_id.notin_(
              select(ArticleModel.id).where(ArticleModel.status == ArticleStatus.PUBLISHED)
+         )),
+        # Diseños de proyecto (SPEC-045/T33.6): el de un proyecto que existe es su traza y no
+        # caduca; los no aprobados y los de proyectos borrados, sí.
+        ("project_designs", ProjectDesignModel, ProjectDesignModel.updated_at,
+         settings.RETENTION_PROJECT_DESIGNS_DAYS,
+         or_(
+             ProjectDesignModel.project_id.is_(None),
+             ProjectDesignModel.project_id.notin_(select(ProjectModel.id)),
          )),
         ("flow_checkpoints", FlowCheckpointModel, FlowCheckpointModel.created_at,
          settings.RETENTION_CHECKPOINTS_DAYS, None),

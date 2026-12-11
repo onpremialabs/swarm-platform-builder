@@ -9,6 +9,7 @@ import time
 
 from app.platform import review_budget
 from app.platform.engine.routing import EXPLICIT_DECISIONS, NO_RESPONSE
+from app.platform.projects.profiles import with_project_instructions
 from app.platform.llm import (
     LLMTimeoutError, call_llm, resolve_agent_model, resolve_agent_num_ctx,
     resolve_agent_temperature, resolve_agent_timeout,
@@ -68,6 +69,7 @@ async def run_revisor(state: Dict[str, Any]) -> Dict[str, Any]:
         f'  "feedback": [<list of string review comments>]\n}}\n\n'
         f"JSON output:"
     )
+    prompt = with_project_instructions("revisor", prompt)
 
     # SPEC-032/AC15: sin una revisión interpretable el estado es `not_verified`.
     # Ni se aprueba por defecto (el 85 de antes) ni se inventa una revisión: lo que

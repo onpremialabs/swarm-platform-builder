@@ -244,6 +244,20 @@ empaquetada, que sigue siendo su única definición.
 - En el equipo de papers, el orden y los parámetros son los de su plantilla. Solo se puede
   quitar el formateador: los demás sostienen un control (`control_agents` en el catálogo).
 
+### Compilación y creación (T33.6)
+
+- El compilador valida antes de traducir: no hay forma de compilar un diseño inválido. Un
+  agente no puede llamarse como una clave del estado del pipeline.
+- Un equipo se compila desde su plantilla empaquetada, recortada a los agentes elegidos. Las
+  plantillas de exportación con ficheros propios no viajan (quedan `generic` y los enlaces).
+- Las instrucciones de cada agente de equipo se anteponen a su prompt. El publicador no llama
+  al modelo: las suyas quedan guardadas pero no cambian nada.
+- `source_abstention` con arquetipos: el recuperador se detiene, sin llamar al modelo, si el
+  material sale de menos de `min_sources` documentos distintos.
+- Una edición solo se guarda si el diseño resultante es válido; la propuesta original del
+  modelo no se modifica. Al aprobar se vuelve a validar.
+- La traza de un proyecto existente no caduca; las propuestas sin aprobar, a los 90 días.
+
 ### Piezas
 
 | Pieza | Dónde | Qué hace |
@@ -253,6 +267,7 @@ empaquetada, que sigue siendo su única definición.
 | Diseñador | `platform/generator/designer.py` | Diálogo y propuesta; reutiliza el patrón de `platform/planner/context_agent.py` y `propose.py` |
 | Validador y riesgo | `platform/generator/validate.py`, `risk.py` | Sin LLM (AC8, AC11) |
 | Compilador | `platform/generator/compile.py` | Diseño → plantilla v1 + perfiles, validados por `platform/projects/loader.py` |
+| Creación y traza | `platform/generator/creation.py` | Propuesta, ediciones y aprobación atómica (AC13, AC16) |
 | Resolución por proyecto | `platform/projects/resolution.py`, `profiles.py` | Plantilla y perfiles de BD por `project_id` (AC15) |
 | API | `routers/project_designs.py` | Ver abajo |
 | Interfaz | `frontend/src/platform/` | Opción «Generar automáticamente» y pantalla de revisión |
