@@ -3,7 +3,7 @@
 ## 2026-12-11 — Completada
 
 - **Rama:** `feat/798-agente-disenador`
-- **PR:** PENDIENTE → `develop`
+- **PR:** [#826](https://github.com/onpremialabs/swarm-platform-builder/pull/826) → `develop`
 - **Spec/ADR:** [SPEC-045](../specs/SPEC-045-project-agent-harness-generator.md) · [ADR-0015](../adr/0015-generador-de-proyectos-catalogo-cerrado.md)
 - **Dependencias:** #797 (cerrada)
 
