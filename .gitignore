@@ -81,6 +81,11 @@ graphify-out/
 *.db-journal
 *.db-wal
 *.db-shm
+# Copias de seguridad fechadas de esas bases (dev.db.bak-<fecha>).
+*.db.bak-*
+
+# Paper de ejemplo y sus exportaciones, generados en local.
+backend/data/paper-ejemplo/
 
 # Claude Code: configuración personal (puede contener secretos/credenciales).
 # La configuración compartida del equipo va en .claude/settings.json (versionada).
