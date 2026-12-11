@@ -4,7 +4,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   GitBranch, Bot, Zap, FileText, Settings, Database,
   BookOpen, LogOut, Bell, ChevronDown,
-  Newspaper, Code2, Megaphone, Ticket, Palette, Wand2,
+  Newspaper, Code2, Megaphone, Ticket, Palette, Wand2, Sparkles,
   Shield, Users,
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
@@ -24,6 +24,7 @@ const USE_CASE_ICON = {
 };
 
 USE_CASE_ICON.paper_cientifico = <FileText size={16} />;
+USE_CASE_ICON.generated = <Sparkles size={16} />;
 
 const USE_CASE_LABEL = {
   alejandria_magazine: 'dashboard.useCase.alejandria_magazine',
@@ -33,6 +34,7 @@ const USE_CASE_LABEL = {
   tiqueting:           'dashboard.useCase.tiqueting',
   diseno:              'dashboard.useCase.diseno',
   custom:              'dashboard.useCase.custom',
+  generated:           'dashboard.useCase.generated',
 };
 
 const USE_CASE_COLOR = {
@@ -43,6 +45,7 @@ const USE_CASE_COLOR = {
   tiqueting:           'var(--agent-research)',
   diseno:              'var(--agent-write)',
   custom:              'var(--neutral-60)',
+  generated:           'var(--brand)',
 };
 
 //: Entradas del **builder**. «Artículos» ya no está aquí: la aporta el proyecto

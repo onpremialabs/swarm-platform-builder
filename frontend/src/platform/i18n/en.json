@@ -220,6 +220,7 @@
       "marketing": "Marketing",
       "tiqueting": "Ticketing",
       "diseno": "Design",
+      "generated": "Generated",
       "custom": "Custom project"
     },
     "nav": {
@@ -899,5 +900,63 @@
     "es": "Español",
     "en": "English",
     "changed": "Language changed to {language}"
+  },
+  "generator": {
+    "entry": "Generate automatically",
+    "title": "Generate a project",
+    "reviewTitle": "Review the proposal",
+    "describeLabel": "What do you need?",
+    "describePlaceholder": "What you want to achieve, what information it will work with and what result you expect.",
+    "answerLabel": "Your answer",
+    "start": "Start",
+    "send": "Reply",
+    "yes": "Yes",
+    "no": "No",
+    "turns": "Message {used} of {max}",
+    "need": {
+      "objective": "What do you want to achieve with this project?",
+      "inputs": "What information or documents will it work with?",
+      "expected_output": "What result do you expect?"
+    },
+    "riskQuestion": {
+      "affects_people": "Does the result affect someone's health, rights or money?",
+      "personal_data": "Does it process personal data?",
+      "external_publication": "Is it published outside the team?"
+    },
+    "failed": "The proposal could not be generated. Nothing was created.",
+    "restart": "Start again",
+    "sendError": "It could not be sent. Try again.",
+    "confirmClose": "Close? This proposal will be lost and the project will not be created.",
+    "projectName": "Project name",
+    "flow": "Flow",
+    "loop": "If the review scores below {threshold}, the work is redone (up to {maxLoops} rounds).",
+    "agents": "Agents",
+    "agentName": "Name of agent {position}",
+    "instructions": "Instructions for {name}",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "removeAgent": "Remove agent {name}",
+    "controls": "Controls",
+    "risk": "Risk level: {level}",
+    "riskLevel": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high"
+    },
+    "control": {
+      "human_approval": "Human approval before publishing",
+      "review_loop": "Review loop",
+      "source_abstention": "Stops when there are not enough sources",
+      "scientific_gate": "Scientific publication gate"
+    },
+    "optionalControl": "Suggested by the designer; you can remove it.",
+    "locked": "Required",
+    "removeControl": "Remove",
+    "notChecked": "There are no checks specific to your domain: a person has to review the content for accuracy.",
+    "invalid": "The project cannot be created with these changes:",
+    "restore": "Back to the initial proposal",
+    "saveError": "The changes could not be saved.",
+    "approve": "Approve and create the project",
+    "approveError": "The project could not be created."
   }
 }
