@@ -3,7 +3,7 @@
 ## 2026-12-11 06:30 — Completada
 
 - **Rama:** `feat/797-compilador-diseno`
-- **PR:** PENDIENTE → `develop`
+- **PR:** [#825](https://github.com/onpremialabs/swarm-platform-builder/pull/825) → `develop`
 - **Spec/ADR:** [SPEC-045](../specs/SPEC-045-project-agent-harness-generator.md) · [ADR-0015](../adr/0015-generador-de-proyectos-catalogo-cerrado.md)
 - **Dependencias:** #794, #795, #796 (cerradas)
 
