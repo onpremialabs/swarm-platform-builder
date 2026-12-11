@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from pydantic import ValidationError
 
+from app.modules.agents.domain.entities import AgentState
 from app.platform.flow_validation import ERROR, FlowRules, Requirement, validate_sequence
 from app.platform.generator.catalog import RISK_LEVELS, GeneratorCatalog, Team, get_catalog
 from app.platform.generator.design import ControlDesign, ProjectDesign
@@ -140,7 +141,12 @@ def _archetype_agents(design: ProjectDesign, catalog: GeneratorCatalog) -> List[
         if agent.id not in catalog.archetypes:
             issues.append(DesignIssue(
                 "unknown_agent", f"'{agent.id}' no es un agente del catálogo", agent.id))
-        if not _AGENT_NAME.match(agent.name):
+        if agent.name in AgentState.__annotations__:
+            # LangGraph no admite un nodo que se llame como una clave del estado.
+            issues.append(DesignIssue(
+                "reserved_agent_name",
+                f"El nombre '{agent.name}' está reservado por el motor: usa otro", agent.name))
+        elif not _AGENT_NAME.match(agent.name):
             issues.append(DesignIssue(
                 "invalid_agent_name",
                 f"El nombre '{agent.name}' no vale: minúsculas sin acentos, números y '_', "

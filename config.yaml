@@ -112,6 +112,7 @@ retention:
   notifications_days: 90
   orphan_assets_days: 30
   gate_reports_days: 90
+  project_designs_days: 90
 
 # Compuerta de publicación (SPEC-032, ADR-0011).
 publication:

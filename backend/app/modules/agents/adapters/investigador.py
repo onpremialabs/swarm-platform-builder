@@ -11,6 +11,7 @@ from app.platform.capabilities.literature import evidence
 from app.modules.agents.adapters.doc_metadata import labeled_metadata
 from app.platform.authors import join_authors
 from app.platform.project_context import collection_for_state
+from app.platform.projects.profiles import with_project_instructions
 from app.platform.capabilities.rag import (
     semantic_search_results, get_rag_backend, resolve_score_threshold, LIBRARY_AGENT,
 )
@@ -553,6 +554,7 @@ async def run_investigador(state: Dict[str, Any]) -> Dict[str, Any]:
             f"MATERIAL RECOPILADO:\n{combined[:6000]}{contexto_extra}\n\n"
             "RESUMEN DE INVESTIGACIÓN:"
         )
+        synthesis_prompt = with_project_instructions("investigador", synthesis_prompt)
         sintetizar = provider(state, "llm", call_llm)
         synthesis = await sintetizar(
             synthesis_prompt,

@@ -26,6 +26,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, Iterator, Mapping, Optional
 
+import yaml
+
 from app.platform.projects import loader
 
 logger = logging.getLogger(__name__)
@@ -34,6 +36,9 @@ SUFIJO = ".agent.md"
 
 #: Agentes de la plataforma, no de un proyecto: su perfil vale para todos.
 AGENTES_DE_PLATAFORMA = frozenset({"citation_judge", "context", "planner"})
+
+#: Clave de la cabecera con las instrucciones que un proyecto generado da a un agente de equipo.
+INSTRUCTIONS_KEY = "project_instructions"
 
 #: Perfiles del proyecto generado en curso; `None` = buscar en los empaquetados.
 _DEL_PROYECTO: ContextVar[Optional[Mapping[str, Path]]] = ContextVar("project_profiles", default=None)
@@ -52,6 +57,24 @@ def only_profiles(perfiles: Mapping[str, Path]) -> Iterator[None]:
 def declared_by_project(agent_name: str) -> bool:
     """¿Trae el proyecto generado en curso un perfil propio para este agente?"""
     return agent_name in (_DEL_PROYECTO.get() or {})
+
+
+def with_project_instructions(agent_name: str, prompt: str) -> str:
+    """`prompt`, precedido de las instrucciones del proyecto generado en curso (SPEC-045/AC19).
+
+    Los agentes de un equipo construyen su prompt en código y no leen el cuerpo de su perfil:
+    sin esto, editar sus instrucciones no cambiaría nada. En un proyecto empaquetado, o si el
+    perfil no trae instrucciones, `prompt` vuelve igual.
+    """
+    ruta = (_DEL_PROYECTO.get() or {}).get(agent_name)
+    if ruta is None:
+        return prompt
+    partes = ruta.read_text(encoding="utf-8").split("---", 2)
+    cabecera = yaml.safe_load(partes[1]) if len(partes) == 3 else None
+    instrucciones = (cabecera or {}).get(INSTRUCTIONS_KEY)
+    if not instrucciones:
+        return prompt
+    return f"### Instrucciones de este proyecto:\n{instrucciones}\n\n{prompt}"
 
 
 @lru_cache(maxsize=None)

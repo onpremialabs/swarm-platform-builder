@@ -114,6 +114,7 @@ def load_agent_profile(agent_name: str) -> Optional[Dict[str, Any]]:
             "role": REVIEWER_ROLE if archetype == REVIEWER_ARCHETYPE else role,
             "review_threshold": frontmatter.get("review_threshold"),
             "review_max_loops": frontmatter.get("review_max_loops"),
+            "min_sources": frontmatter.get("min_sources"),
             "temperature": frontmatter.get("temperature", 0.7),
             "prompt_template": frontmatter.get("prompt_template", "").strip(),
             "rag_enabled": frontmatter.get("rag_enabled", False),
@@ -263,8 +264,11 @@ def _review_result(
 
 async def _search_library(
     agent_name: str, state: Dict[str, Any], collection: str, doc_ids: Optional[list],
-) -> str:
-    """Fragmentos de la biblioteca del proyecto sobre el título y las palabras clave."""
+) -> Tuple[str, int]:
+    """Fragmentos de la biblioteca del proyecto sobre el título y las palabras clave.
+
+    Devuelve el material y de cuántos documentos distintos sale.
+    """
     from app.core.config import settings
 
     query = " ".join([state.get("title") or "", *(state.get("keywords") or [])]).strip()
@@ -280,10 +284,32 @@ async def _search_library(
         api_key=settings.QDRANT_API_KEY,
         doc_ids=doc_ids,
     ) or []
-    return "\n\n---\n\n".join(
+    found = [r for r in results if r.get("text")]
+    documents = {r.get("doc_id") or r.get("doc_title") or r.get("filename") for r in found}
+    context = "\n\n---\n\n".join(
         f"[{r.get('doc_title') or r.get('filename') or 'documento'}]\n{r['text']}"
-        for r in results if r.get("text")
+        for r in found
     )
+    return context, len(documents)
+
+
+def _abstention(agent_name: str, found: int, minimum: int) -> Dict[str, Any]:
+    """Estado de un recuperador sin fuentes suficientes: el motor detiene el flujo."""
+    message = (
+        f"'{agent_name}' encontró {found} documento(s) relevantes en la biblioteca del proyecto "
+        f"y se necesitan {minimum}. No se escribe nada sin fuentes: añade documentos y vuelve a "
+        "ejecutar."
+    )
+    return {
+        "research_data": "",
+        "abstained": True,
+        "abstention": {
+            "reason": "insufficient_sources",
+            "message": message,
+            "verified_sources": found,
+            "min_sources": minimum,
+        },
+    }
 
 
 async def run_generic_agent(
@@ -344,7 +370,13 @@ async def run_generic_agent(
     rag_context = ""
     if searches_library:
         log(f"🔎 Buscando en la biblioteca del proyecto (colección '{rag_collection}')...")
-        rag_context = await _search_library(agent_name, state, rag_collection, rag_doc_ids)
+        rag_context, documents = await _search_library(agent_name, state, rag_collection, rag_doc_ids)
+        # Control `source_abstention` de un proyecto generado (SPEC-045): sin llamar al modelo.
+        minimum = profile.get("min_sources")
+        if minimum and documents < minimum:
+            result = _abstention(agent_name, documents, minimum)
+            log(f"⛔ {result['abstention']['message']}", "warning")
+            return result
         if rag_context:
             log(f"✅ Biblioteca: {len(rag_context.split())} palabras de material encontradas.")
         else:

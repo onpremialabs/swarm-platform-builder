@@ -41,6 +41,7 @@ explícita de su propietario, no por un proceso automático.
 | `search_logs` | registro de búsqueda bibliográfica (SPEC-034): cadena de búsqueda, bases, filtros, recuentos y fecha de corte | Posible (la cadena la escribe el autor) | **365 días**, salvo las de artículos publicados | `RETENTION_SEARCH_LOGS_DAYS` |
 | `context_conversations` | diálogo del agente conversacional de contexto (SPEC-043): cada turno con rol, texto libre de la persona, modelo y fecha, y el contexto estructurado validado | Posible (texto libre de la persona) | **30 días** desde el último turno | `RETENTION_CONTEXT_CONVERSATIONS_DAYS` |
 | `agent_plans` | plan de agentes de un artículo (SPEC-043): propuesta, resumen del contexto **sin datos personales**, modelo, resultado de cada regla de validación, preguntas, cada edición (diff, quién y cuándo), quién aprobó y cuándo, y cada lanzamiento por `plan_id` (quién, cuándo, secuencia ejecutada, modelos, si se ignoró la secuencia del cliente y, si se negó, el motivo por regla) | Referencia (usuarios que editan y aprueban) | **90 días**, solo de artículos no publicados | `RETENTION_AGENT_PLANS_DAYS` |
+| `project_designs` | generación de un proyecto (SPEC-045): lo que pidió la persona (**texto libre**) y sus respuestas de riesgo, la propuesta del modelo, cada cambio (diff, quién y cuándo), modelo, versión de catálogo y quién aprobó y cuándo | Posible (texto libre) y referencia a usuarios | **90 días**, solo los que no tienen un proyecto detrás | `RETENTION_PROJECT_DESIGNS_DAYS` |
 | `flow_checkpoints` | estado intermedio para reanudar un pipeline | Posible | **30 días** | `RETENTION_CHECKPOINTS_DAYS` |
 | `notifications` (leídas) | avisos en la aplicación | Referencia | **90 días** | `RETENTION_NOTIFICATIONS_DAYS` |
 | Figuras huérfanas | imágenes que ningún artículo referencia | Posible | **30 días** | `RETENTION_ORPHAN_ASSETS_DAYS` |
@@ -90,6 +91,11 @@ Por qué esas ventanas:
   Desde T31.5 la columna `launches` de la misma fila registra cada intento de ejecutar el
   plan (lanzado o negado con su regla); no añade tabla ni ventana nueva: caduca con la fila.
   La ejecución (`agent_runs.input_payload`) lleva el `plan_id` que la lanzó.
+- **`project_designs`, 90 días y solo si no hay un proyecto detrás** (SPEC-045/T33.6).
+  Es la traza de cómo se generó un proyecto —qué se pidió, qué propuso el modelo, qué
+  cambió la persona y quién lo aprobó—, así que no caduca mientras el proyecto exista. Las
+  propuestas sin aprobar y las de proyectos borrados caducan desde su último cambio. Las
+  referencias a usuarios pasan a nulo si la persona se borra.
 - **`citation_links`, 90 días y solo si el artículo no está publicado**
   (SPEC-035/T23.2). Es la evidencia de qué fragmento respalda cada cita de cada
   versión del texto, así que no caduca mientras exista un artículo `published` que
@@ -187,6 +193,7 @@ retention:
   citation_links_days: 90
   context_conversations_days: 30
   agent_plans_days: 90
+  project_designs_days: 90
   search_logs_days: 365
   checkpoints_days: 30
   notifications_days: 90

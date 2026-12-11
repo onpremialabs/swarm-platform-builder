@@ -5,6 +5,7 @@ from typing import Dict, Any
 from app.core.config import settings
 from app.platform.capabilities.binding import provider
 from app.platform.project_context import collection_for_state
+from app.platform.projects.profiles import with_project_instructions
 from app.platform.capabilities.rag import semantic_search_results, LIBRARY_AGENT
 from app.platform import citations as citas
 from app.platform.citation_attribution import check_source_attribution
@@ -348,7 +349,7 @@ async def run_redactor(state: Dict[str, Any]) -> Dict[str, Any]:
                 word_count_header=word_count_header,
                 word_count_footer=word_count_footer,
             )
-        return texto, mapa, bloque
+        return with_project_instructions("redactor", texto), mapa, bloque
 
     margen = review_budget.writer_output_margin(max_output, target_word_count)
     activos = list(fragmentos)

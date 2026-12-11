@@ -76,6 +76,7 @@ from app.models.citation_link import (
     CitationLinkResponse,
 )
 from app.models.agent_plan import AgentPlanModel, PLAN_STATUSES
+from app.models.project_design import ProjectDesignModel
 from app.models.context_conversation import (
     ContextConversationModel,
 )
@@ -139,6 +140,7 @@ __all__ = [
     # Agent profile
     "AgentProfileModel",
     "ProjectTemplateModel",
+    "ProjectDesignModel",
     "AgentProfileResponse",
     # Agent run
     "AgentRunModel",

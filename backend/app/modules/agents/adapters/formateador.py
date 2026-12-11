@@ -8,6 +8,7 @@ from app.platform.capabilities.binding import provider
 from app.platform.citation_style import EMPTY_VALUES as _EMPTY_VALUES, convert_citation_markers
 from app.platform.citations import MARKER_RE
 from app.platform.llm import call_llm, resolve_agent_model, resolve_agent_temperature
+from app.platform.projects.profiles import with_project_instructions
 from app.platform.manuscript import (
     is_lossless,
     split_chunks,
@@ -281,6 +282,7 @@ async def _rewrite_with_llm(
             f"--- SECTION START ---\n{chunk.text.strip()}\n--- SECTION END ---\n\n"
             f"Output the reformatted section now:"
         )
+        prompt = with_project_instructions("formateador", prompt)
         try:
             formatear = provider(state, "llm", call_llm)
             result = await formatear(
