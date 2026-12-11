@@ -1,12 +1,14 @@
 """Proyectos generados: plantilla y perfiles guardados en la base (SPEC-045 / T33.4, AC15).
 
 Un proyecto empaquetado es un directorio de `backend/projects/`. Uno generado es una fila de
-`project_templates`, y su slug es `db:<project_id>`. Tres reglas lo separan del resto:
+`project_templates`, y su slug es `db:<project_id>`. Cuatro reglas lo separan del resto:
 
 * **No cae en AlejandrIA.** Si su plantilla no está o no se puede cargar, falla.
 * **No se registra en el motor.** El registro de agentes es global y por nombre: dar de alta su
   `redactor` pisaría el de todos los demás. Sus agentes solo existen dentro de `scope(slug)`.
 * **No ejecuta código que no esté en el catálogo.** Sus `entrypoint` se comprueban contra él.
+* **Cumple los mínimos** (`generator/minimums.py`): vueltas de revisión acotadas y sin salida
+  a internet.
 
 La plantilla se valida con el mismo cargador que las empaquetadas, tras escribirla en un
 directorio temporal del proceso.
@@ -29,6 +31,7 @@ from sqlalchemy import select
 
 from app.platform.engine.agents import only_agents
 from app.platform.generator.catalog import get_catalog
+from app.platform.generator.minimums import package_violations
 from app.platform.projects import loader, profiles
 
 PREFIX = "db:"
@@ -110,6 +113,9 @@ def build(project_id: uuid.UUID, template: Any, agent_profiles: Any) -> loader.P
         package = replace(loader.load_from(root), slug=slug, generated=True)
     except Exception as error:   # lo que sea que no deje cargarla: no hay respaldo
         raise fail(str(error)) from error
+    violations = package_violations(package)
+    if violations:
+        raise fail("; ".join(violations))
 
     _CACHE[slug] = (digest, package)
     return package
