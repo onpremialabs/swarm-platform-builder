@@ -3,7 +3,7 @@
 ## 2026-12-11 04:59 — Completada
 
 - **Rama:** `feat/796-validador-diseno`
-- **PR:** pendiente de número → `develop`
+- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/823 → `develop`
 - **Spec/ADR:** [SPEC-045](../specs/SPEC-045-project-agent-harness-generator.md) · [ADR-0015](../adr/0015-generador-de-proyectos-catalogo-cerrado.md)
 - **Dependencias:** #792 (cerrada)
 
