@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import {
   Activity, ArrowLeft, BarChart3, CheckCircle, CircleAlert, Clock, Database,
   Download, FileText, Info, Layers, List, RefreshCw, ShieldCheck, XCircle,
@@ -58,6 +58,9 @@ export default function ArticleTraceHistoryPage() {
   const { t } = useT();
   const statusLabel = value => (STATUS_KEYS.includes(value) ? t(`history.status.${value}`) : value);
   const {id} = useParams();
+  const {state} = useLocation();
+  // «Volver» lleva a donde se estaba: al artículo, si se entró desde él.
+  const fromArticle = Boolean(state?.fromArticle);
   const projectId = useProjectStore(s => s.activeProject?.id);
   const selectProject = useProjectStore(s => s.selectProject);
   const [otherProject,setOtherProject] = useState(null);
@@ -115,7 +118,7 @@ export default function ArticleTraceHistoryPage() {
     const url=URL.createObjectURL(blob); const link=document.createElement('a'); link.href=url; link.download=`traza-${id}-${run.id}.jsonl`; link.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   return <div className="page-body ath-page">
-    <Link className="ath-back" to="/dashboard/traceability"><ArrowLeft size={15}/>{t('history.backToTraceability')}</Link>
+    <Link className="ath-back" to={fromArticle ? `/dashboard/articles/${id}` : '/dashboard/traceability'}><ArrowLeft size={15}/>{t(fromArticle ? 'history.backToArticle' : 'history.backToTraceability')}</Link>
     <header className="ath-header"><div><p className="ath-eyebrow">{t('history.eyebrow')}</p><h1>{currentHistory?.title || t('history.defaultTitle')}</h1><p>{t('history.subtitle')}</p></div><button className="btn btn-secondary btn-sm" disabled={busy} onClick={()=>setRefresh(n=>n+1)}><RefreshCw size={14}/>{t('history.refresh')}</button></header>
     {error && (
       <div role="alert" className="ath-alert">
@@ -132,7 +135,7 @@ export default function ArticleTraceHistoryPage() {
       </div>
     )}
     {!currentHistory && !error && !otherProject && <p role="status">{t('history.loading')}</p>}
-    {currentHistory && <><div className="ath-toolbar"><label>{t('history.execution')} <select className="input" aria-label={t('history.selectExecution')} value={executionId||''} onChange={e=>setParams({execution:e.target.value})}>{currentHistory.executions.map(e=><option key={e.id} value={e.id}>{t('history.executionOption', { n: e.run_number, date: date(e.started_at), status: statusLabel(e.status) })}</option>)}</select></label><button className="btn btn-secondary btn-sm" disabled={!data} onClick={exportTrace}><Download size={14}/>{t('history.exportJsonl')}</button></div>
+    {currentHistory && <><div className="ath-toolbar"><label>{t('history.execution')} <select className="input" aria-label={t('history.selectExecution')} value={executionId||''} onChange={e=>setParams({execution:e.target.value},{state})}>{currentHistory.executions.map(e=><option key={e.id} value={e.id}>{t('history.executionOption', { n: e.run_number, date: date(e.started_at), status: statusLabel(e.status) })}</option>)}</select></label><button className="btn btn-secondary btn-sm" disabled={!data} onClick={exportTrace}><Download size={14}/>{t('history.exportJsonl')}</button></div>
     {!currentHistory.executions.length && <Card title={t('history.noTracesTitle')}><p>{t('history.noTraces')}</p></Card>}
     {busy && <p role="status">{t('history.loadingExecution')}</p>}
     {run && <><div className="ath-run-heading"><Status value={run.status}/>{run.recovered_failures>0 && <span>{t('history.recoveredFailures', { count: run.recovered_failures, n: num(run.recovered_failures) })}</span>}<span>{t('history.start', { date: date(run.started_at) })}</span><span>{t('history.lastStep', { date: date(run.last_step_at) })}</span></div>

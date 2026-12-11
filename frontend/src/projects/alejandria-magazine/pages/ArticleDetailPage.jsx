@@ -558,7 +558,7 @@ export default function ArticleDetailPage() {
               </button>
               <button
                 className="btn btn-ghost btn-sm w-full action-row"
-                onClick={() => navigate(`/dashboard/articles/${id}/observability`)}
+                onClick={() => navigate(`/dashboard/articles/${id}/observability`, { state: { fromArticle: true } })}
                 aria-label={t('detail.viewTraceAria')}
               >
                 <FileText size={13} /> {t('detail.viewTrace')}

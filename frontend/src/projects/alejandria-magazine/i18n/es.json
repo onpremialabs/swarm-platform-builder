@@ -440,6 +440,7 @@
     "attemptDetail": "Detalle del intento",
     "attemptsErrors": "{attempts} intentos · {errors} errores",
     "authorsUnknown": "Autoría no registrada",
+    "backToArticle": "Volver al artículo",
     "backToTraceability": "Volver a trazabilidad",
     "chunks_one": "{count} fragmento registrado · Ver identificadores",
     "chunks_other": "{count} fragmentos registrados · Ver identificadores",

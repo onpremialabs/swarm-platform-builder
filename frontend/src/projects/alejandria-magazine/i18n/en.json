@@ -440,6 +440,7 @@
     "attemptDetail": "Attempt detail",
     "attemptsErrors": "{attempts} attempts · {errors} errors",
     "authorsUnknown": "Authorship not recorded",
+    "backToArticle": "Back to the article",
     "backToTraceability": "Back to traceability",
     "chunks_one": "{count} fragment recorded · View identifiers",
     "chunks_other": "{count} fragments recorded · View identifiers",
