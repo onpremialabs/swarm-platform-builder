@@ -3,8 +3,10 @@
 Una fila por diseño. Mientras no se aprueba, es lo **único** que existe: ni proyecto, ni
 agentes, ni flujo.
 
+  - `status`: `open` (diálogo en curso), `proposed`, `approved` o `failed`.
   - `description` y `answers`: lo que pidió la persona (`answers["risk"]`: sus respuestas a las
-    preguntas de riesgo).
+    preguntas de riesgo; `turns`: el diálogo; `needs`: citas literales suyas; `failure`: por
+    qué no hubo propuesta).
   - `proposal`: lo que propuso el modelo, tal cual; no se modifica.
   - `design`: el diseño vigente, con las ediciones aplicadas. Es el que se compila.
   - `changes`: `[{at, by, changes: [{field, before, after}]}]`.
@@ -21,7 +23,9 @@ from sqlalchemy import Column, DateTime, ForeignKey, Integer, JSON, String, Text
 
 from app.core.database import Base
 
+DESIGN_OPEN = "open"
 DESIGN_PROPOSED = "proposed"
+DESIGN_FAILED = "failed"
 DESIGN_APPROVED = "approved"
 
 

@@ -107,6 +107,11 @@ retention:
   citation_links_days: 90
   search_logs_days: 365
 
+# Generador de proyectos (SPEC-045): crear un proyecto describiendo la necesidad.
+generator:
+  enabled: false      # PROJECT_GENERATOR_ENABLED
+  max_turns: 8        # mensajes de la persona antes de dar el diseño por fallido
+
 # Compuerta de publicación (SPEC-032, ADR-0011).
 publication:
   gate_enforce: false         # despliegue gradual (DEC-4): registra y avisa, sin bloquear. Pasar a true según docs/governance/publication-gate-rollout.md
