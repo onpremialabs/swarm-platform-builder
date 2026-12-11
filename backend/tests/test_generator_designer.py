@@ -386,5 +386,19 @@ async def test_con_el_flag_apagado_no_se_genera(api, llm, monkeypatch, metodo, r
     assert llm.llamadas == []
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("rol, encendido, ofrece", [
+    ("admin", True, True), ("admin", False, False),
+    ("redactor", True, False), ("lector", True, False),
+])
+async def test_la_interfaz_solo_ofrece_generar_a_un_admin_con_el_flag(
+        api, monkeypatch, rol, encendido, ofrece):
+    monkeypatch.setattr(settings, "PROJECT_GENERATOR_ENABLED", encendido)
+
+    r = await api.get("/api/v1/config/features", headers=_auth(rol))
+
+    assert r.json() == {"project_generator": ofrece}
+
+
 def test_el_flag_viene_apagado():
     assert type(settings).model_fields["PROJECT_GENERATOR_ENABLED"].default is False

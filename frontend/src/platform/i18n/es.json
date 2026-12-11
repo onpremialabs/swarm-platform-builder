@@ -220,6 +220,7 @@
       "marketing": "Marketing",
       "tiqueting": "Tiqueting",
       "diseno": "Diseño",
+      "generated": "Generado",
       "custom": "Proyecto custom"
     },
     "nav": {
@@ -899,5 +900,63 @@
     "es": "Español",
     "en": "English",
     "changed": "Idioma cambiado a {language}"
+  },
+  "generator": {
+    "entry": "Generar automáticamente",
+    "title": "Generar un proyecto",
+    "reviewTitle": "Revisa la propuesta",
+    "describeLabel": "¿Qué necesitas?",
+    "describePlaceholder": "Qué quieres conseguir, con qué información se va a trabajar y qué resultado esperas.",
+    "answerLabel": "Tu respuesta",
+    "start": "Empezar",
+    "send": "Responder",
+    "yes": "Sí",
+    "no": "No",
+    "turns": "Mensaje {used} de {max}",
+    "need": {
+      "objective": "¿Qué quieres conseguir con este proyecto?",
+      "inputs": "¿Con qué información o documentos va a trabajar?",
+      "expected_output": "¿Qué resultado esperas obtener?"
+    },
+    "riskQuestion": {
+      "affects_people": "¿El resultado afecta a la salud, los derechos o el dinero de alguien?",
+      "personal_data": "¿Trata datos personales?",
+      "external_publication": "¿Se publica fuera del equipo?"
+    },
+    "failed": "No se ha podido generar la propuesta. No se ha creado nada.",
+    "restart": "Empezar de nuevo",
+    "sendError": "No se ha podido enviar. Inténtalo de nuevo.",
+    "confirmClose": "¿Cerrar? Se perderá esta propuesta y no se creará el proyecto.",
+    "projectName": "Nombre del proyecto",
+    "flow": "Flujo",
+    "loop": "Si la revisión no llega a {threshold} puntos, se rehace (máximo {maxLoops} vueltas).",
+    "agents": "Agentes",
+    "agentName": "Nombre del agente {position}",
+    "instructions": "Instrucciones de {name}",
+    "moveUp": "Subir {name}",
+    "moveDown": "Bajar {name}",
+    "removeAgent": "Quitar el agente {name}",
+    "controls": "Controles",
+    "risk": "Nivel de riesgo: {level}",
+    "riskLevel": {
+      "low": "bajo",
+      "medium": "medio",
+      "high": "alto"
+    },
+    "control": {
+      "human_approval": "Aprobación humana antes de publicar",
+      "review_loop": "Bucle de revisión",
+      "source_abstention": "Se detiene si no hay fuentes suficientes",
+      "scientific_gate": "Compuerta de publicación científica"
+    },
+    "optionalControl": "Lo propuso el diseñador; puedes quitarlo.",
+    "locked": "Obligatorio",
+    "removeControl": "Quitar",
+    "notChecked": "No hay controles específicos de tu dominio: la exactitud del contenido la tiene que revisar una persona.",
+    "invalid": "Con estos cambios no se puede crear el proyecto:",
+    "restore": "Volver a la propuesta inicial",
+    "saveError": "No se han podido guardar los cambios.",
+    "approve": "Aprobar y crear el proyecto",
+    "approveError": "No se ha podido crear el proyecto."
   }
 }
