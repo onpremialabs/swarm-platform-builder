@@ -38,7 +38,10 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
 - **No-objetivos:**
   - Revisión de literatura, posición, protocolo y caso de estudio (specs posteriores).
   - Búsqueda en la web general o scraping: el descubrimiento sigue siendo el de SPEC-034.
-  - La entrada «propuesta del autor» en sí (#841): aquí solo se consume.
+  - La entrada «propuesta del autor» en sí (#841): subirla y marcarla. La extracción y revisión de
+    sus tablas sí es de esta spec.
+  - Medir el parecido de estilo de la prosa: «parecido a un paper de su tipo» significa sus
+    secciones, en orden, y todas las tablas confirmadas del autor (AC6, AC15).
   - Generar figuras o diagramas.
   - Cambiar el proyecto AlejandrIA Magazine.
   - Verificar con un LLM que cada frase respeta el estado declarado (#842).
@@ -57,7 +60,8 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
 
 - [ ] **AC1** — *Given* una plantilla con un bloque `paper_types` *When* se carga *Then* cada tipo
   declara identificador, nombre, secciones con sus títulos en `es` y `en`, secciones prohibidas, sub-preguntas,
-  instrucciones del Redactor y criterios del Revisor; un campo que falta, una sección repetida o
+  instrucciones del Redactor, criterios del Revisor y qué secciones necesitan fuentes externas
+  (en los dos tipos nuevos: problema o motivación, y trabajo relacionado); un campo que falta, una sección repetida o
   un tipo por defecto inexistente es un error al cargar.
 - [ ] **AC2** — *Given* el modal de ejecución de un proyecto con varios tipos *When* la persona
   lanza el pipeline *Then* el tipo elegido queda guardado en el artículo y en la traza de la
@@ -67,21 +71,21 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   compuerta son las actuales.
 - [ ] **AC4** — *Given* el tipo `design_proposal` *When* se redacta *Then* el borrador sigue, en
   este orden: resumen, problema, trabajo relacionado y brecha, diseño propuesto, plan de
-  validación, riesgos y limitaciones, referencias; y no tiene sección de resultados. Entre «trabajo
-  relacionado y brecha» y «diseño propuesto» va «evidencia preliminar», opcional: solo aparece si
-  la propuesta del autor aporta mediciones previas, y contiene sus tablas y cifras (AC15).
+  validación, riesgos y limitaciones, referencias; y no tiene sección de resultados.
 - [ ] **AC5** — *Given* el tipo `system_description` *When* se redacta *Then* el borrador sigue, en
   este orden: resumen, motivación, trabajo relacionado, arquitectura, estado de implementación,
-  evaluación ilustrativa, limitaciones, disponibilidad, referencias. «Evaluación ilustrativa» es
-  opcional y solo aparece si la propuesta del autor aporta mediciones.
+  limitaciones, disponibilidad, referencias; y no tiene sección de resultados.
 - [ ] **AC6** — *Given* un artículo de cualquier tipo *When* la compuerta lo evalúa (en el
   Publicador o al reevaluar) *Then* exige las secciones de **ese** tipo y el informe nombra el
   tipo; una sección ausente o fuera de orden bloquea, y también una
   sección que el tipo declara prohibida (en `design_proposal`, resultados con cualquiera de sus
-  títulos en `es` y `en`).
+  títulos en `es` y `en`; también en `system_description`). Una sección opcional ausente no
+  bloquea; presente fuera de su sitio, sí.
 - [ ] **AC7** — *Given* una lista de componentes con estado `implemented` o `planned` declarada
   por la persona *When* se compone el manuscrito *Then* la tabla de estado se genera de forma
-  determinista desde esa lista, sin pasar por el LLM, y el Redactor y el Revisor la reciben.
+  determinista desde esa lista, sin pasar por el LLM, y el Redactor y el Revisor la reciben. En
+  `design_proposal` la lista es opcional y lo listado es `planned` salvo que la persona marque
+  otra cosa; sin lista no hay tabla.
 - [ ] **AC8** — *Given* el tipo `system_description` sin lista de componentes *When* la persona
   intenta ejecutar *Then* se le pide antes de lanzar y no corre ningún agente.
 - [ ] **AC9** — *Given* un tipo sin sección de resultados *When* el Investigador genera
@@ -98,7 +102,7 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   pueden cambiarlo.
 - [ ] **AC13** — *Given* un artículo ya redactado *When* se edita sin ejecutar el pipeline *Then*
   su tipo no se puede cambiar; *When* se reejecuta con otro tipo *Then* la aprobación previa queda
-  anulada.
+  anulada, y un flujo sin Redactor con un tipo distinto del guardado se rechaza con 409.
 - [ ] **AC14** — *Given* una propuesta del autor (#841) *When* la persona elige un tipo que usa
   componentes *Then* se le propone la lista extraída de ella y nada de la lista se usa hasta que la
   confirma o la corrige.
@@ -113,7 +117,17 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   compuerta lo evalúa *Then* bloquea cada cifra del texto que no aparece en la propuesta del autor
   ni en el fragmento de la cita que la acompaña, y la lista con su frase; las versiones
   («0.4.0»), los nombres con número («SHA-256»), los años de las citas y la numeración de
-  secciones y listas no cuentan como cifras. La comprobación no usa el LLM.
+  secciones y listas, y los enteros del 0 al 12 sin unidad ni «%» («3 modos», «4 fases») no
+  cuentan como cifras. Dos cifras son la misma tras unificar el separador decimal y quitar el de
+  miles; no se admite redondeo y «%» forma parte de la cifra. La comprobación no usa el LLM.
+- [ ] **AC18** — *Given* una tabla del autor que la persona marcó como «mediciones» *When* se
+  compone el manuscrito *Then* aparece en «evidencia preliminar» (`design_proposal`, entre trabajo
+  relacionado y diseño propuesto) o en «evaluación ilustrativa» (`system_description`, entre estado
+  de implementación y limitaciones); sin ninguna tabla así marcada, la sección no existe.
+- [ ] **AC19** — *Given* el Revisor con un tipo nuevo *When* evalúa *Then* aplica: en
+  `design_proposal`, problema, brecha respecto al trabajo relacionado, coherencia del diseño y
+  plan de validación; en `system_description`, además, que lo descrito coincida con la tabla de
+  estado. Ninguno puntúa resultados.
 
 ## 4. Diseño propuesto
 
@@ -121,7 +135,9 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   en `backend/app/platform/projects/`. `gate.structure` actual equivale al tipo `empirical`.
 - **Datos.** Columna `articles.paper_type` (nula = tipo por defecto) y lista de componentes con
   estado, por migración Alembic.
-- **API.** `AgentRunRequest` admite `paper_type` y `components`. Un tipo no declarado → 422.
+- **API.** `AgentRunRequest` admite `paper_type` y `components` (máximo 50, con nombres de hasta
+  200 caracteres). Un tipo no declarado → 422. Al lanzar un plan del planificador (SPEC-043) el
+  tipo se elige igual, en el lanzamiento.
 - **Motor.** El tipo viaja en `AgentState`. Lo leen `subqueries.py`, `redactor.py`, `revisor.py`,
   `draft_integrity.required_sections` y la compuerta. El motor no nombra ningún tipo concreto.
 - **Secciones prohibidas.** Cada tipo puede declararlas; la compuerta las busca por título, sin LLM.
@@ -136,6 +152,13 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   revisa, y se insertan al componer el
   manuscrito, igual que la tabla de estado. El Redactor recibe su título y su contenido para
   comentarlas, pero no las reescribe.
+- **Revisión de tablas.** Ocurre antes de ejecutar. En cada una la persona corrige o descarta,
+  elige la sección del tipo donde va y marca si son mediciones. Se guarda con el artículo y se
+  puede retomar. Máximo 20 tablas y 2 000 celdas; la propuesta respeta el límite de subida de
+  documentos vigente.
+- **Métrica EDD.** `component_status`, determinista: falla una frase que nombra un componente
+  `planned` sin una marca de futuro o propuesta de una lista `es`/`en`. Es heurística: detecta el
+  caso del dataset, no prueba que no existan otros.
 - **Frontend.** Selector de tipo y editor de la lista de componentes en el modal de ejecución, con
   textos en los catálogos es/en.
 
@@ -160,7 +183,8 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
 | La comprobación de cifras marca como inventadas versiones o nombres | Bloqueos falsos | Exclusiones de AC17 con tests; la persona puede corregir la frase o citar la fuente |
 
 Seguridad y datos: no abre egress nuevo; el descubrimiento sigue por `safe_get` (SPEC-024). La
-lista de componentes es contenido del autor y sigue la retención del artículo.
+lista de componentes, las tablas extraídas y sus correcciones son contenido del autor y siguen la
+retención del artículo; se borran con él.
 
 ## 6. Plan de pruebas
 
@@ -177,7 +201,9 @@ lista de componentes es contenido del autor y sigue la retención del artículo.
 | AC14 | Unitario de la propuesta de lista (LLM simulado) e integración de la confirmación |
 | AC15 | Unitario de la composición: celdas idénticas a las de la propuesta, sin llamada al LLM, y aviso ante una tabla ilegible |
 | AC16 | Unitarios de extracción por formato con un PDF de ejemplo; integración: sin confirmación no se usa la tabla |
-| AC17 | Unitarios del criterio: cifra con origen, sin origen y cada exclusión |
+| AC17 | Unitarios del criterio: cifra con origen, sin origen, cada exclusión y cada normalización |
+| AC18 | Unitarios de la composición con y sin tablas de mediciones |
+| AC19 | Unitarios del prompt del Revisor por tipo |
 
 Manual: generar la propuesta de OPAAS con cada tipo nuevo y comparar con el paper original.
 
@@ -231,7 +257,7 @@ tasks:
     title: Extraer las tablas de la propuesta, revisarlas e insertarlas sin pasar por el modelo
     sev: high
     depends_on: [T34.3, "#841"]
-    acceptance: [AC15, AC16]
+    acceptance: [AC15, AC16, AC18]
   - id: T34.9
     title: Criterio de compuerta para cifras sin origen en propuesta y descripción de sistema
     sev: high
@@ -241,5 +267,5 @@ tasks:
     title: Perfiles, prompts y datasets EDD de los dos tipos nuevos
     sev: high
     depends_on: [T34.3, T34.4, "#841"]
-    acceptance: [AC4, AC5, AC11]
+    acceptance: [AC4, AC5, AC11, AC19]
 ```
