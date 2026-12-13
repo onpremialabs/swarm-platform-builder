@@ -441,3 +441,20 @@ def test_el_resumen_con_dos_nombres_sale_como_abstract(cabecera):
     body, abstract = split_front_matter(f"{cabecera}\n\nTexto del resumen.\n\n## Método\n\nX.", "T")
     assert abstract == "Texto del resumen."
     assert body == "## Método\n\nX."
+
+
+@pytest.mark.parametrize("markdown, latex", [
+    ('el "computational steering" actual', "el ``computational steering'' actual"),
+    ('"Inicio" y ("otro").', "``Inicio'' y (``otro'')."),
+    ('la "**negrita**" y la **"interior"**', "la ``\\textbf{negrita}'' y la \\textbf{``interior''}"),
+    ('—dijo "sí"—, y "no sé—" fin', "—dijo ``sí''—, y ``no sé—'' fin"),
+    ('`print("a")`', "\\texttt{print(\\textquotedbl{}a\\textquotedbl{})}"),
+])
+def test_comillas_rectas_salen_como_comillas_de_latex(markdown, latex):
+    """#773: ``"`` esta reservada en LaTeX; no es una comilla."""
+    assert markdown_to_latex(markdown) == latex
+
+
+def test_comillas_en_el_bib():
+    bib = references_to_bibtex([{"title": 'El "steering" computacional'}])
+    assert "title = {{El ``steering'' computacional}}" in bib
