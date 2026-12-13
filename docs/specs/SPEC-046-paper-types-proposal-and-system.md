@@ -160,7 +160,10 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
 
 - **Plantilla.** Bloque `paper_types` en `template.yaml` (esquema v1, opcional), cargado y validado
   en `backend/app/platform/projects/`. `gate.structure` es la única declaración de las secciones
-  del tipo `empirical`.
+  del tipo `empirical`. Forma (T34.1, `platform/projects/paper_types.py`): `default` y `types`;
+  `origin` es `literature`, `author`, `summary` o `bibliography`; cada sección `literature` tiene
+  al menos una sub-pregunta con `{titulo}`; las secciones opcionales se marcan con `optional` y
+  ocupan su lugar en la lista. El bloque exige `gate.structure` con títulos.
 - **Datos.** Columna `articles.paper_type` (nula = tipo por defecto), descripción de la ejecución
   y lista de componentes con estado, por migración Alembic. La descripción se guarda para que
   reevaluar la compuerta dé el mismo resultado.

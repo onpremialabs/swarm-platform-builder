@@ -255,3 +255,120 @@ gate:
     placeholders: redactor
     citation_support: redactor
     imrad_structure: redactor
+
+# ── Tipos de paper (SPEC-046) ───────────────────────────────────────────────
+# `default` es el que se usa cuando no se elige tipo: solo lleva `id` y `name`, y sus
+# secciones son las de `gate.structure`. Los demás declaran todo lo suyo; la lista de
+# secciones está en el orden en que van en el manuscrito. `origin` dice de dónde sale el
+# contenido: `literature` (fuentes externas), `author` (propuesta, descripción y lista
+# confirmada), `summary` (resume las demás) o `bibliography`. `min_sources` es opcional
+# (sin él, `research.min_sources`). Se valida al cargar (platform/projects/paper_types.py).
+# CONTENIDO PENDIENTE DE REVISIÓN: las instrucciones y criterios se afinan con T34.6.
+# Todavía NADA lee estos tipos en una ejecución (llega con T34.2/T34.3).
+paper_types:
+  default: empirical
+  types:
+    - id: empirical
+      name: Estudio empírico (IMRaD)
+
+    - id: design_proposal
+      name: Propuesta de diseño
+      sections:
+        - id: abstract
+          titles: {es: [Resumen], en: [Abstract]}
+          origin: summary
+        - id: problem
+          titles: {es: [Problema], en: [Problem]}
+          origin: literature
+        - id: related_work
+          titles:
+            es: [Trabajo relacionado y brecha, Trabajo relacionado]
+            en: [Related work and gap, Related work]
+          origin: literature
+        - id: preliminary_evidence
+          titles: {es: [Evidencia preliminar], en: [Preliminary evidence]}
+          origin: author
+          optional: true
+        - id: proposed_design
+          titles: {es: [Diseño propuesto], en: [Proposed design]}
+          origin: author
+        - id: validation_plan
+          titles: {es: [Plan de validación], en: [Validation plan]}
+          origin: author
+        - id: risks_limitations
+          titles: {es: [Riesgos y limitaciones], en: [Risks and limitations]}
+          origin: author
+        - id: references
+          titles: {es: [Referencias, Bibliografía], en: [References, Bibliography]}
+          origin: bibliography
+      forbidden_sections:
+        - id: results
+          titles: {es: [Resultados], en: [Results]}
+      subqueries:
+        - section: problem
+          question: "¿Qué problema o necesidad documentan las fuentes sobre: {titulo}?"
+        - section: related_work
+          question: "¿Qué soluciones existentes y qué brechas describen las fuentes sobre: {titulo}?"
+      writer_instructions: |
+        Escribe una propuesta de diseño: lo que se va a construir, todavía sin resultados.
+        No incluyas una sección de resultados ni presentes como obtenido nada que esté previsto.
+        Problema y trabajo relacionado se apoyan en las fuentes citadas; el diseño, el plan de
+        validación, los riesgos y la evidencia preliminar salen solo del material del autor, sin
+        añadir hechos que no contenga. El resumen solo resume las demás secciones.
+      review_criteria:
+        - El problema está planteado con claridad y apoyado en fuentes.
+        - La brecha respecto al trabajo relacionado es explícita.
+        - El diseño propuesto es coherente y responde al problema.
+        - El plan de validación permite comprobar lo que la propuesta afirma.
+
+    - id: system_description
+      name: Descripción de sistema
+      sections:
+        - id: abstract
+          titles: {es: [Resumen], en: [Abstract]}
+          origin: summary
+        - id: motivation
+          titles: {es: [Motivación], en: [Motivation]}
+          origin: literature
+        - id: related_work
+          titles: {es: [Trabajo relacionado], en: [Related work]}
+          origin: literature
+        - id: architecture
+          titles: {es: [Arquitectura], en: [Architecture]}
+          origin: author
+        - id: implementation_status
+          titles: {es: [Estado de implementación], en: [Implementation status]}
+          origin: author
+        - id: illustrative_evaluation
+          titles: {es: [Evaluación ilustrativa], en: [Illustrative evaluation]}
+          origin: author
+          optional: true
+        - id: limitations
+          titles: {es: [Limitaciones], en: [Limitations]}
+          origin: author
+        - id: availability
+          titles: {es: [Disponibilidad], en: [Availability]}
+          origin: author
+        - id: references
+          titles: {es: [Referencias, Bibliografía], en: [References, Bibliography]}
+          origin: bibliography
+      forbidden_sections:
+        - id: results
+          titles: {es: [Resultados], en: [Results]}
+      subqueries:
+        - section: motivation
+          question: "¿Qué necesidad o problema documentan las fuentes sobre: {titulo}?"
+        - section: related_work
+          question: "¿Qué sistemas comparables y qué limitaciones describen las fuentes sobre: {titulo}?"
+      writer_instructions: |
+        Describe un sistema y distingue lo implementado de lo planificado según declare el autor.
+        No incluyas una sección de resultados ni describas como disponible algo planificado.
+        Motivación y trabajo relacionado se apoyan en las fuentes citadas; las demás secciones
+        salen solo del material del autor, sin añadir hechos que no contenga. Si el autor no da
+        datos de disponibilidad, escribe «no declarada». El resumen solo resume las demás
+        secciones.
+      review_criteria:
+        - La motivación está planteada con claridad y apoyada en fuentes.
+        - La brecha respecto al trabajo relacionado es explícita.
+        - La arquitectura es coherente.
+        - Lo descrito coincide con la tabla de estado de implementación.

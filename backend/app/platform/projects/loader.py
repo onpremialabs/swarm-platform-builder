@@ -40,6 +40,9 @@ from app.platform.engine.routing import ReviewLoop
 from app.platform.planner.config import PlannerConfig, PlannerConfigError, parse_planner
 from app.platform.projects.guides import GuidesConfigError, ReportingGuide, parse_guides
 from app.platform.projects.output import OutputConfig, OutputConfigError, parse_output
+from app.platform.projects.paper_types import (
+    PaperTypes, PaperTypesConfigError, parse_paper_types,
+)
 from app.platform.flow_validation import ERROR, NO_RULES, WARNING, FlowRules, Requirement
 from app.platform.publication_gate.approval_config import (
     ApprovalConfig, ApprovalConfigError, parse_approval,
@@ -87,11 +90,27 @@ class ProjectPackage:
     reporting_guides: Tuple[ReportingGuide, ...] = ()
     #: aprobación (`approval:`, SPEC-032/AC18): si quien lanzó el pipeline puede aprobar lo suyo; por defecto no.
     approval: ApprovalConfig = ApprovalConfig()
+    #: tipos de paper (`paper_types:`, SPEC-046); `None` si el proyecto no los declara.
+    paper_types: Optional[PaperTypes] = None
     #: plantilla guardada en la base (`platform/projects/generated.py`), no en `backend/projects/`.
     generated: bool = False
 
     def profile_path(self, agent: str) -> Optional[Path]:
         return self.profiles.get(agent)
+
+    def min_sources_for(self, paper_type: Optional[str] = None) -> int:
+        """Mínimo de fuentes para abstenerse con ese tipo de paper (SPEC-046 / AC12).
+
+        El del tipo si lo declara y, si no, el del proyecto. Sale solo de la plantilla: recibe
+        el identificador del tipo, nunca un número. `None` es el tipo por defecto; un tipo no
+        declarado es `KeyError`.
+        """
+        declared = None
+        if self.paper_types is not None:
+            declared = self.paper_types.get(paper_type).min_sources
+        elif paper_type is not None:
+            raise KeyError(f"El proyecto '{self.slug}' no declara tipos de paper")
+        return self.research.min_sources if declared is None else declared
 
     def register(self) -> None:
         """Da de alta los agentes del proyecto en el motor. Idempotente.
@@ -331,6 +350,13 @@ def _guias(datos: Dict[str, Any], nombres: set) -> Tuple[ReportingGuide, ...]:
         raise TemplateError(str(exc)) from exc
 
 
+def _tipos_de_paper(datos: Dict[str, Any], gate: Optional[GateConfig]) -> Optional[PaperTypes]:
+    try:
+        return parse_paper_types(datos.get("paper_types"), gate)
+    except PaperTypesConfigError as exc:
+        raise TemplateError(str(exc)) from exc
+
+
 def load_from(raiz: Path) -> ProjectPackage:
     """Lee y valida el proyecto que hay en `raiz`."""
     plantilla = raiz / PLANTILLA
@@ -346,6 +372,7 @@ def load_from(raiz: Path) -> ProjectPackage:
     slug = str(datos.get("slug") or raiz.name).strip()
     agentes, perfiles = _agentes(datos, raiz)
     grafo = _grafo(datos, {a.name for a in agentes})
+    compuerta = _compuerta(datos, {a.name for a in agentes})
 
     return ProjectPackage(
         slug=slug,
@@ -357,12 +384,13 @@ def load_from(raiz: Path) -> ProjectPackage:
         graph=grafo,
         profiles=perfiles,
         flow_rules=_reglas_de_flujo(datos, {a.name for a in agentes}),
-        gate=_compuerta(datos, {a.name for a in agentes}),
+        gate=compuerta,
         approval=_aprobacion(datos),
         research=_investigacion(datos),
         planner=_planificador(datos),
         output=_salida(datos, raiz),
         reporting_guides=_guias(datos, {a.name for a in agentes}),
+        paper_types=_tipos_de_paper(datos, compuerta),
     )
 
 
