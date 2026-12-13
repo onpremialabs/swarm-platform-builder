@@ -2,6 +2,7 @@
 import yaml
 from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException
+from app.models import UserRole
 from app.routers.auth import get_current_user, require_admin
 
 router = APIRouter(prefix="/api/v1/config", tags=["config"])
@@ -61,6 +62,18 @@ async def get_llm_status(token_data=Depends(get_current_user)):
             "model": settings.ANTHROPIC_MODEL,
         },
         "openai": {"api_key_set": bool(settings.OPENAI_API_KEY)},
+    }
+
+
+@router.get("/features")
+async def get_features(token_data=Depends(get_current_user)):
+    """Qué opciones puede ofrecer la interfaz a quien pregunta."""
+    from app.core.config import settings
+
+    return {
+        # SPEC-045/AC18: el generador solo se ofrece a `admin` y con el flag encendido.
+        "project_generator": bool(settings.PROJECT_GENERATOR_ENABLED)
+        and token_data.get("role") == UserRole.ADMIN,
     }
 
 
