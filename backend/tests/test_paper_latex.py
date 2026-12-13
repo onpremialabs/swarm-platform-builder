@@ -431,3 +431,20 @@ async def test_idioma_del_articulo_sale_del_perfil_del_redactor_del_proyecto():
     assert await _article_language(_S("en"), con_proyecto) == "en"
     assert await _article_language(_S(None), con_proyecto) is None          # sin perfil: defecto del exportador
     assert await _article_language(_S("en"), SimpleNamespace(project_id=None)) is None
+
+
+@pytest.mark.parametrize("markdown, latex", [
+    ('el "computational steering" actual', "el ``computational steering'' actual"),
+    ('"Inicio" y ("otro").', "``Inicio'' y (``otro'')."),
+    ('la "**negrita**" y la **"interior"**', "la ``\\textbf{negrita}'' y la \\textbf{``interior''}"),
+    ('—dijo "sí"—, y "no sé—" fin', "—dijo ``sí''—, y ``no sé—'' fin"),
+    ('`print("a")`', "\\texttt{print(\\textquotedbl{}a\\textquotedbl{})}"),
+])
+def test_comillas_rectas_salen_como_comillas_de_latex(markdown, latex):
+    """#773: ``"`` esta reservada en LaTeX; no es una comilla."""
+    assert markdown_to_latex(markdown) == latex
+
+
+def test_comillas_en_el_bib():
+    bib = references_to_bibtex([{"title": 'El "steering" computacional'}])
+    assert "title = {{El ``steering'' computacional}}" in bib
