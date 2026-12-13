@@ -3,6 +3,7 @@
 ## 2026-12-13 — Completada ✅
 
 - **Rama:** `fix/829-prompts-sin-dominio-fijo` (desde `origin/develop`)
+- **PR:** #831 → `develop` (`Closes #829`)
 - **Spec/ADR:** sin cambios de contrato
 
 ### Dónde estaba el problema
