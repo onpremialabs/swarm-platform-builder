@@ -10,7 +10,7 @@ class Settings(BaseModel):
     """Configuracion global de la aplicacion."""
 
     # Core
-    APP_NAME: str = "Alejandria Magazine"
+    APP_NAME: str = "Swarm Platform Builder"
     VERSION: str = "0.1.0"
     DEBUG: bool = False
 
@@ -288,7 +288,7 @@ def _build_settings() -> Settings:
     generator = yaml_config.get("generator", {})
 
     merged: dict[str, Any] = {
-        "APP_NAME": app.get("name", "Alejandria Magazine"),
+        "APP_NAME": app.get("name", "Swarm Platform Builder"),
         "VERSION": app.get("version", "0.1.0"),
         "DEBUG": app.get("debug", False),
         "DATABASE_URL": database.get(

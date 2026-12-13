@@ -2,7 +2,7 @@
 
 Plataforma de construcción y orquestación de agentes IA construida sobre **FastAPI**, **LangGraph** y **Qdrant**. Permite crear proyectos independientes, cada uno con su propio swarm de agentes configurables, base documental RAG y flujo de trabajo personalizado.
 
-El proyecto de referencia incluido es **AlejandrIA Magazine**: un pipeline de cinco agentes especializados para la investigación, redacción, revisión, formateo y publicación de artículos de revista científica, con soporte de re-ejecución parcial, cancelación en caliente y publicación directa por parte de administradores.
+El proyecto de sistema es **Paper científico** (manuscritos para revista o congreso). **AlejandrIA Magazine** es la revista pública donde se publican los artículos, y además existe como tipo de proyecto: un pipeline de cinco agentes especializados para la investigación, redacción, revisión, formateo y publicación de artículos de revista científica, con soporte de re-ejecución parcial, cancelación en caliente y publicación directa por parte de administradores.
 
 > **¿Te incorporas al proyecto?** Empieza por la guía interactiva
 > [`docs/public/onboarding/alejandria-por-dentro.html`](docs/public/onboarding/alejandria-por-dentro.html):

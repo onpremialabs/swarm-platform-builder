@@ -35,8 +35,8 @@
     "nameRequired": "El nombre es requerido",
     "welcomeBack": "¡Bienvenido de vuelta!",
     "accountCreated": "¡Cuenta creada!",
-    "brandLine1": "Plataforma",
-    "brandLine2": "IA Agentes",
+    "brandLine1": "Swarm",
+    "brandLine2": "Platform Builder",
     "taglineProject": "Inicia sesión para volver a {project}.",
     "taglineDefault": "Automatiza flujos de trabajo con agentes de inteligencia artificial.",
     "features": {

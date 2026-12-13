@@ -85,7 +85,7 @@ function NewProjectModal({ onClose, onCreated, onGenerate }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
 
-  const options = USE_CASES.filter(u => u.value !== 'alejandria_magazine');
+  const options = USE_CASES;
 
   const handleSelectType = (value) => {
     setSelectedType(value);

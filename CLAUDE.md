@@ -4,8 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Qué es esto
 
-Plataforma de orquestación de agentes IA (FastAPI + LangGraph + Qdrant). El
-proyecto de referencia es **AlejandrIA Magazine**: un pipeline de 5 agentes
+**Swarm Platform Builder**: plataforma de orquestación de agentes IA (FastAPI + LangGraph + Qdrant).
+El proyecto de sistema es **Paper científico**; **AlejandrIA Magazine** es la revista pública donde se
+publica, y también un tipo de proyecto: un pipeline de 5 agentes
 (investigador → redactor → revisor → formateador → publicador) para producir
 artículos científicos. El README documenta exhaustivamente el producto, la API y
 el pipeline editorial; **no lo repitas aquí** — consúltalo cuando trabajes en esa

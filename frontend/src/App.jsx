@@ -29,12 +29,8 @@ function RouteTitleHandler() {
   const location = useLocation();
 
   useEffect(() => {
-    const path = location.pathname;
-    if (path.startsWith('/projects') || path.startsWith('/auth') || path === '/') {
-      document.title = 'SwarmPlatformBuilder';
-    } else {
-      document.title = 'AlejandrIA Magazine';
-    }
+    // La revista conserva su nombre; el resto es la plataforma (#863).
+    document.title = location.pathname.endsWith('/magazine') ? 'AlejandrIA Magazine' : 'Swarm Platform Builder';
   }, [location]);
 
   return null;

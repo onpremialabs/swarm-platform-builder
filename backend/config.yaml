@@ -1,5 +1,5 @@
 app:
-  name: AlejandrIA Magazine
+  name: Swarm Platform Builder
   version: 0.2.0
   debug: true
 llm:

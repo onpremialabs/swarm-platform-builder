@@ -39,7 +39,7 @@ from sqlalchemy import select  # noqa: E402
 
 from app.core.config import settings  # noqa: E402
 from app.core.database import AsyncSessionLocal  # noqa: E402
-from app.models import ProjectModel  # noqa: E402
+from app.models import ProjectModel, ProjectUseCaseType  # noqa: E402
 from app.platform.capabilities.rag import _local_rag_root  # noqa: E402
 from app.platform.project_context import ProjectContext, is_project_collection  # noqa: E402
 
@@ -49,10 +49,19 @@ LOTE = 256
 async def _proyecto_del_sistema() -> ProjectContext:
     try:
         async with AsyncSessionLocal() as session:
+            # Las colecciones sin espacio de nombres son anteriores al cambio de proyecto del
+            # sistema (#863): pertenecen al de la revista, si existe.
             resultado = await session.execute(
-                select(ProjectModel).where(ProjectModel.is_system == True)  # noqa: E712
+                select(ProjectModel)
+                .where(ProjectModel.use_case_type == ProjectUseCaseType.ALEJANDRIA_MAGAZINE)
+                .order_by(ProjectModel.created_at)
             )
             proyecto = resultado.scalars().first()
+            if proyecto is None:
+                resultado = await session.execute(
+                    select(ProjectModel).where(ProjectModel.is_system == True)  # noqa: E712
+                )
+                proyecto = resultado.scalars().first()
     except Exception as error:  # base sin migrar, credenciales, servidor caído…
         raise SystemExit(
             f"No se pudo leer la base de datos ({error.__class__.__name__}). "
@@ -62,7 +71,7 @@ async def _proyecto_del_sistema() -> ProjectContext:
         raise SystemExit(
             "No hay proyecto del sistema: arranca la aplicación una vez para que se cree."
         )
-    return ProjectContext(project_id=proyecto.id, name=proyecto.name, is_system=True)
+    return ProjectContext(project_id=proyecto.id, name=proyecto.name, is_system=proyecto.is_system)
 
 
 def _colecciones_locales_heredadas() -> list[str]:
