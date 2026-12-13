@@ -21,7 +21,8 @@ async def run_publicador(state: Dict[str, Any]) -> Dict[str, Any]:
     Persists the final formatted text and the printable layout, then evaluates the
     publication gate on that text (SPEC-032). It never leaves the article in
     PUBLISHED: a clean gate sends it to `in_review` for explicit human approval and
-    a blocking one returns it to `draft` with the report. Makes no LLM call.
+    a blocking one returns it to `draft` with the report. The only LLM calls are the
+    gate's citation judge.
     """
     article_id = state.get("article_id")
     final_text = state.get("formatted_text") or state.get("draft_text") or ""
@@ -180,6 +181,8 @@ async def _apply_gate(session, article, state: Dict[str, Any], log) -> tuple:
     row, report = await evaluate_and_store(
         session, article, config, state.get("sources") or [],
         run_id=state.get("_run_id"), review=review, citation_map_unavailable=mapa_perdido,
+        # Con decenas de citas el juez tarda minutos: sin avance parece colgado (#838).
+        judge_progress=lambda n, total: log(f"⚖️ Juez de citas: cita {n} de {total}."),
     )
     blockers = [
         {
