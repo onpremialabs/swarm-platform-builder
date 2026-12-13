@@ -3,6 +3,7 @@
 ## 2026-12-13 — Completada ✅
 
 - **Rama:** `fix/834-busqueda-bilingue` (desde `origin/develop`)
+- **PR:** #835 → `develop` (`Closes #834`)
 - **Spec/ADR:** SPEC-034 (nota en AC18)
 
 ### Dónde estaba el problema
