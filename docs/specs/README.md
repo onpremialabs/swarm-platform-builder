@@ -73,6 +73,7 @@ Spec Kit).
 | [SPEC-041](SPEC-041-ui-theme-and-language.md) | Tema claro/oscuro e idioma de la interfaz (español / inglés) | Ready | E29 |
 | [SPEC-042](SPEC-042-ollama-model-advisor.md) | Recomendación de modelos Ollama por agente según VRAM y RAM disponibles | Draft | E30 |
 | [SPEC-045](SPEC-045-project-agent-harness-generator.md) | Generador de proyectos con agentes y harness desde un catálogo cerrado | Ready | E33 |
+| [SPEC-046](SPEC-046-paper-types-proposal-and-system.md) | Tipos de paper — propuesta de diseño y descripción de sistema | Draft | E34 |
 
 > Con SPEC-015…020 **todas las épicas del backlog (E1–E9) están respaldadas por
 > una spec**: las tareas sembradas por el bootstrap
