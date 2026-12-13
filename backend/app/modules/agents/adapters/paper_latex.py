@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Collection, Dict, List, Optional, Tuple
 
 from app.modules.agents.adapters.paper_layout import _MANUAL_NUMBER_RE, _safe_href
-from app.platform.authors import split_authors
+from app.platform.authors import bibtex_name, split_authors
 from app.platform.citation_style import AUTHOR_YEAR_STYLES, _author_year_label, _val
 from app.platform.publication_gate.export_mode import DRAFT_SUFFIX
 from app.platform.projects.output import TemplateEntry
@@ -448,7 +448,7 @@ def references_to_bibtex(unique_sources: List[Dict[str, Any]],
 
         fields: List[Tuple[str, str]] = []
         if authors:
-            names = " and ".join(split_authors(authors))
+            names = " and ".join(map(bibtex_name, split_authors(authors)))
             fields.append(("author", "{" + _escape_bib(names) + "}"))
         fields.append(("title", "{{" + _escape_bib(title) + "}}"))
         if journal:
