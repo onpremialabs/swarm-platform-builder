@@ -41,6 +41,7 @@ export default defineConfig({
             { text: '¿Qué es la plataforma?', link: '/guide/introduction' },
             { text: 'Stack tecnológico', link: '/guide/stack' },
             { text: 'Instalación local', link: '/guide/installation' },
+            { text: 'Generar un paper', link: '/guide/paper-cientifico' },
             { text: 'Changelog', link: '/guide/changelog' },
           ],
         },
