@@ -14,8 +14,9 @@ export function loadLastRun(userId, projectId, storage = globalThis.localStorage
       outline: texto(d.outline),
       keywords: Array.isArray(d.keywords) ? d.keywords.filter((k) => typeof k === 'string') : [],
     };
+  // mejor-esfuerzo: almacenamiento bloqueado o dato corrupto; el formulario sale vacío
   } catch {
-    return null; // almacenamiento bloqueado o dato corrupto: formulario vacío
+    return null;
   }
 }
 
@@ -23,5 +24,6 @@ export function saveLastRun(userId, projectId, data, storage = globalThis.localS
   if (!userId || !projectId) return;
   try {
     storage.setItem(clave(userId, projectId), JSON.stringify(data));
-  } catch { /* sin almacenamiento no se recuerda, pero se puede ejecutar */ }
+  // mejor-esfuerzo: sin almacenamiento no se recuerda, pero se puede ejecutar
+  } catch { /* nada que hacer */ }
 }
