@@ -18,6 +18,8 @@ import {
   ERROR, NO_RULES, blocking, effectiveSequence, issueFromError, validateConnection, validateFlow,
 } from '../flowValidation';
 import { useProjectStore } from '../store/projectStore';
+import { useAuthStore } from '../store/authStore';
+import { loadLastRun, saveLastRun } from '../lastRun';
 import { agentsApi } from '../api/agents';
 import { flowsApi } from '../api/flows';
 import toast from 'react-hot-toast';
@@ -65,6 +67,30 @@ export default function FlowDesignerPage() {
   const [loadingDocs, setLoadingDocs] = React.useState(false);
   const [uploadingDoc, setUploadingDoc] = React.useState(false);
   const runFileRef = useRef(null);
+
+  // Lo escrito en la última ejecución se recupera (#833). No se recuerdan los documentos marcados:
+  // restringen las fuentes y reponerlos sin que se vea cambiaría el resultado.
+  const userId = useAuthStore((state) => state.user?.id);
+  const lastRunKey = `${userId}:${activeProject?.id}`;
+  const [restoredKey, setRestoredKey] = React.useState(null);
+  useEffect(() => {
+    const last = loadLastRun(userId, activeProject?.id);
+    setRunTitle(existingArticleId ? existingArticleTitle : last?.title || '');
+    setRunDescription(last?.description || '');
+    setRunKeywords(last?.keywords || []);
+    setRunOutline(last?.outline || '');
+    setShowAdvanced(Boolean(last?.keywords.length || last?.outline));
+    setRestoredKey(lastRunKey);
+  }, [userId, activeProject?.id]);
+  useEffect(() => {
+    // Hasta haber restaurado, el formulario vacío no debe pisar lo guardado.
+    if (restoredKey !== lastRunKey) return;
+    // Al reejecutar un artículo el título es el suyo: se conserva el último escrito.
+    const title = existingArticleId ? loadLastRun(userId, activeProject?.id)?.title || '' : runTitle;
+    saveLastRun(userId, activeProject?.id, {
+      title, description: runDescription, keywords: runKeywords, outline: runOutline,
+    });
+  }, [restoredKey, runTitle, runDescription, runKeywords, runOutline]);
   const [models, setModels] = React.useState(['llama3.2:1b']);
   const [paletteAgents, setPaletteAgents] = React.useState([]);
   const [editAgent, setEditAgent] = React.useState(null);
