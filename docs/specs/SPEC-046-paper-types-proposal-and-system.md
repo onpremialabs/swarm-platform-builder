@@ -5,7 +5,7 @@
 - **Fecha:** 2026-12-13
 - **Épica:** E34 (GitHub Project)
 - **ADR relacionado:** ADR-0011 (compuerta con falla cerrada), ADR-0013 (fuentes del autor)
-- **Issues de origen:** #845; depende de #841. Relacionadas: #842, SPEC-033, SPEC-034
+- **Issues de origen:** #845; incorpora #841 (T34.10). Relacionadas: #842, #521, SPEC-033, SPEC-034
 
 ## 1. Problema
 
@@ -35,11 +35,10 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   - Que secciones, sub-preguntas de búsqueda, instrucciones del Redactor, rúbrica del Revisor y
     compuerta salgan del tipo elegido.
   - Que el estado «implementado / planificado» lo declare la persona y no lo redacte el modelo.
+  - Subir la propuesta del autor y marcarla como tal, sin que se cite (#841).
 - **No-objetivos:**
   - Revisión de literatura, posición, protocolo y caso de estudio (specs posteriores).
   - Búsqueda en la web general o scraping: el descubrimiento sigue siendo el de SPEC-034.
-  - La entrada «propuesta del autor» en sí (#841): subirla y marcarla. La extracción y revisión de
-    sus tablas sí es de esta spec.
   - Medir el parecido de estilo de la prosa: «parecido a un paper de su tipo» significa sus
     secciones, en orden, y todas las tablas confirmadas del autor (AC6, AC15).
   - Generar figuras o diagramas.
@@ -55,14 +54,18 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
 - Q: ¿Qué hace la compuerta ante una sección de resultados en una propuesta? → A: La bloquea.
 - Q: ¿Dónde van las mediciones previas que aporta una propuesta? → A: En una sección opcional «Evidencia preliminar», que solo existe si el autor aporta mediciones.
 - Q: ¿Qué hacer con una cifra del texto que no está en la propuesta ni en el fragmento citado junto a ella? → A: La compuerta bloquea.
+- Q: ¿Cuentan como origen de una cifra la descripción escrita al ejecutar y la lista de componentes confirmada? → A: Sí.
+- Q: ¿Dónde se define la subida de la propuesta del autor? → A: En esta spec, como tarea propia, enlazada con #841.
 
 ## 3. Criterios de aceptación (Given/When/Then)
 
 - [ ] **AC1** — *Given* una plantilla con un bloque `paper_types` *When* se carga *Then* cada tipo
   declara identificador, nombre, secciones con sus títulos en `es` y `en`, secciones prohibidas, sub-preguntas,
-  instrucciones del Redactor, criterios del Revisor y qué secciones necesitan fuentes externas
-  (en los dos tipos nuevos: problema o motivación, y trabajo relacionado); un campo que falta, una sección repetida o
-  un tipo por defecto inexistente es un error al cargar.
+  instrucciones del Redactor, criterios del Revisor, el origen del contenido de cada sección
+  (AC20) y qué secciones son opcionales y dónde van; `min_sources` es opcional. El tipo por
+  defecto solo declara identificador y nombre: sus secciones son las de `gate.structure` y lo
+  demás es lo actual. Un campo que falta, una sección repetida, un tipo por defecto inexistente
+  o un tipo por defecto que declare secciones es un error al cargar.
 - [ ] **AC2** — *Given* el modal de ejecución de un proyecto con varios tipos *When* la persona
   lanza el pipeline *Then* el tipo elegido queda guardado en el artículo y en la traza de la
   ejecución, y una reejecución o reanudación usa ese mismo tipo.
@@ -80,7 +83,9 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   tipo; una sección ausente o fuera de orden bloquea, y también una
   sección que el tipo declara prohibida (en `design_proposal`, resultados con cualquiera de sus
   títulos en `es` y `en`; también en `system_description`). Una sección opcional ausente no
-  bloquea; presente fuera de su sitio, sí.
+  bloquea; presente fuera de su sitio, sí. En los dos tipos nuevos el manuscrito declara su tipo
+  en la cabecera. «Bloquear» significa un criterio `blocking`: con `gate_enforce: false` se puede
+  aprobar, pero no exportar la versión final.
 - [ ] **AC7** — *Given* una lista de componentes con estado `implemented` o `planned` declarada
   por la persona *When* se compone el manuscrito *Then* la tabla de estado se genera de forma
   determinista desde esa lista, sin pasar por el LLM, y el Redactor y el Revisor la reciben. En
@@ -93,7 +98,9 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
 - [ ] **AC10** — *Given* una sección que necesita fuentes externas y queda sin evidencia
   sustantiva *When* termina la investigación *Then* se informa qué sección es y se ofrece buscar
   candidatos verificados (SPEC-034) con sus sub-preguntas; ningún candidato se cita sin que la
-  persona lo acepte.
+  persona lo acepte. El pipeline no se pausa: la sección se escribe diciendo que las fuentes no
+  aportan evidencia, cuenta como presente en la compuerta y queda listada en el informe; aceptar
+  candidatos exige reejecutar. La abstención por `min_sources` sigue deteniendo la ejecución.
 - [ ] **AC11** — *Given* los datasets EDD de cada tipo nuevo *When* corre el gate *Then* hay un
   `golden` que pasa y un `regressions` que falla con una sección de resultados en una propuesta y
   con un componente `planned` descrito como disponible.
@@ -111,11 +118,15 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   insertada sin pasar por el LLM; una tabla que no se puede leer o ubicar se avisa a la persona y
   no se sustituye por una versión redactada.
 - [ ] **AC16** — *Given* una propuesta en PDF, LaTeX o Markdown *When* se extraen sus tablas *Then*
-  la persona ve cada una antes de ejecutar y puede corregirla o descartarla; una tabla extraída de
-  un PDF no se usa hasta que la confirma.
+  la persona ve cada una antes de ejecutar y puede corregirla o descartarla, elegir la sección del
+  tipo donde va y marcarla como «mediciones»; la revisión se guarda con el artículo y se puede
+  retomar; una tabla extraída de un PDF no se usa hasta que la confirma.
 - [ ] **AC17** — *Given* un manuscrito `design_proposal` o `system_description` *When* la
-  compuerta lo evalúa *Then* bloquea cada cifra del texto que no aparece en la propuesta del autor
-  ni en el fragmento de la cita que la acompaña, y la lista con su frase; las versiones
+  compuerta lo evalúa *Then* bloquea cada cifra del cuerpo que no aparece en ninguno de estos
+  orígenes: la propuesta del autor, el título y la descripción que la persona escribió al
+  ejecutar, la lista de componentes y las tablas confirmadas, o el fragmento de la cita que la
+  acompaña; y la lista con su frase. No se examinan la sección de referencias, los DOI, las URL ni
+  las líneas de metadatos (autores, afiliación, fecha). Las versiones
   («0.4.0»), los nombres con número («SHA-256»), los años de las citas y la numeración de
   secciones y listas, y los enteros del 0 al 12 sin unidad ni «%» («3 modos», «4 fases») no
   cuentan como cifras. Dos cifras son la misma tras unificar el separador decimal y quitar el de
@@ -126,15 +137,33 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   de implementación y limitaciones); sin ninguna tabla así marcada, la sección no existe.
 - [ ] **AC19** — *Given* el Revisor con un tipo nuevo *When* evalúa *Then* aplica: en
   `design_proposal`, problema, brecha respecto al trabajo relacionado, coherencia del diseño y
-  plan de validación; en `system_description`, además, que lo descrito coincida con la tabla de
-  estado. Ninguno puntúa resultados.
+  plan de validación; en `system_description`, motivación, brecha respecto al trabajo relacionado,
+  coherencia de la arquitectura y que lo descrito coincida con la tabla de estado. Ninguno puntúa
+  resultados.
+- [ ] **AC20** — *Given* un tipo nuevo *When* se redacta *Then* cada sección se escribe desde su
+  origen declarado: `literature` (problema o motivación, y trabajo relacionado) usa fuentes
+  externas; `author` (las demás) usa la propuesta, la descripción y la lista confirmada, no exige
+  literatura ni se marca «sin cobertura», y no añade hechos que ese material no contenga; el
+  resumen solo resume las otras secciones. «Disponibilidad» sin datos del autor dice «no
+  declarada». Sin propuesta y sin descripción, se pide una antes de lanzar y no corre ningún
+  agente.
+- [ ] **AC21** — *Given* un archivo LaTeX, Markdown o PDF *When* la persona lo sube y lo marca como
+  «propuesta del autor», en cualquier tipo, *Then* guía contenido y estructura, no se cita, no
+  figura en la bibliografía y no cuenta para `min_sources`; otro formato o un archivo ilegible se
+  rechaza con un mensaje. Un artículo tiene como máximo una propuesta: subir otra la sustituye y
+  anula las tablas y la lista confirmadas.
+- [ ] **AC22** — *Given* un tipo no declarado, más de 50 componentes o un nombre de más de 200
+  caracteres *When* se pide la ejecución *Then* se rechaza con 422 y no corre ningún agente; con
+  más de 20 tablas o 2 000 celdas se avisa y no se puede ejecutar hasta descartar las que sobran.
 
 ## 4. Diseño propuesto
 
 - **Plantilla.** Bloque `paper_types` en `template.yaml` (esquema v1, opcional), cargado y validado
-  en `backend/app/platform/projects/`. `gate.structure` actual equivale al tipo `empirical`.
-- **Datos.** Columna `articles.paper_type` (nula = tipo por defecto) y lista de componentes con
-  estado, por migración Alembic.
+  en `backend/app/platform/projects/`. `gate.structure` es la única declaración de las secciones
+  del tipo `empirical`.
+- **Datos.** Columna `articles.paper_type` (nula = tipo por defecto), descripción de la ejecución
+  y lista de componentes con estado, por migración Alembic. La descripción se guarda para que
+  reevaluar la compuerta dé el mismo resultado.
 - **API.** `AgentRunRequest` admite `paper_type` y `components` (máximo 50, con nombres de hasta
   200 caracteres). Un tipo no declarado → 422. Al lanzar un plan del planificador (SPEC-043) el
   tipo se elige igual, en el lanzamiento.
@@ -142,13 +171,17 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   `draft_integrity.required_sections` y la compuerta. El motor no nombra ningún tipo concreto.
 - **Secciones prohibidas.** Cada tipo puede declararlas; la compuerta las busca por título, sin LLM.
 - **Cifras sin origen.** Criterio determinista, activado por tipo. Es la misma regla que SPEC-033
-  (T21.6, #521) prevé para IMRaD: se implementa una sola vez y la que llegue después la reutiliza.
+  (T21.6, #521) prevé para IMRaD, con otro origen (identificador del log, solo en Resultados). Se
+  comparte el extractor y normalizador de cifras, no la regla: lo escribe la primera tarea que
+  llegue y la otra lo reutiliza, sin dependencia que bloquee.
 - **Criterio de compuerta.** `imrad_structure` conserva su identificador para no invalidar informes
   guardados; la etiqueta que ve la persona pasa a ser «Estructura del tipo».
 - **`article_outline`.** Si la persona escribe una estructura propia, hoy no se exigen secciones
   (`redactor.py`). Con tipo elegido, las secciones del tipo mandan y el esquema libre solo añade
   subsecciones.
-- **Tablas del autor.** Se extraen de la propuesta (#841; LaTeX, Markdown o PDF), la persona las
+- **Propuesta del autor.** Es una clase de documento distinta de las fuentes: entra al contexto
+  del Redactor y queda fuera de la recuperación citable (#841).
+- **Tablas del autor.** Se extraen de la propuesta (T34.10; LaTeX, Markdown o PDF), la persona las
   revisa, y se insertan al componer el
   manuscrito, igual que la tabla de estado. El Redactor recibe su título y su contenido para
   comentarlas, pero no las reescribe.
@@ -204,6 +237,9 @@ retención del artículo; se borran con él.
 | AC17 | Unitarios del criterio: cifra con origen, sin origen, cada exclusión y cada normalización |
 | AC18 | Unitarios de la composición con y sin tablas de mediciones |
 | AC19 | Unitarios del prompt del Revisor por tipo |
+| AC20 | Unitarios del contexto del Redactor por origen de sección; integración: sin propuesta ni descripción no se lanza |
+| AC21 | Integración de subida por formato; unitarios: la propuesta no se cita ni cuenta para el mínimo |
+| AC22 | Integración de la API (422) y de los límites de tablas |
 
 Manual: generar la propuesta de OPAAS con cada tipo nuevo y comparar con el paper original.
 
@@ -232,40 +268,45 @@ tasks:
     title: Migración, API y estado del pipeline para el tipo y los componentes
     sev: high
     depends_on: [T34.1]
-    acceptance: [AC2, AC3, AC8, AC13]
+    acceptance: [AC2, AC3, AC8, AC13, AC22]
   - id: T34.3
     title: Secciones, sub-preguntas y compuerta según el tipo
     sev: high
     depends_on: [T34.2]
-    acceptance: [AC4, AC5, AC6, AC9, AC10, AC12]
+    acceptance: [AC4, AC5, AC6, AC9, AC10, AC12, AC20]
   - id: T34.4
     title: Tabla determinista de estado de implementación
     sev: high
     depends_on: [T34.2]
     acceptance: [AC7]
   - id: T34.5
-    title: Selector de tipo y editor de componentes en la interfaz
+    title: Selector de tipo, editor de componentes y oferta de candidatos en la interfaz
     sev: medium
+    depends_on: [T34.2, T34.3]
+    acceptance: [AC2, AC8, AC10]
+  - id: T34.10
+    title: Subir la propuesta del autor y marcarla como tal, sin que se cite (resuelve 841)
+    sev: high
     depends_on: [T34.2]
-    acceptance: [AC2, AC8]
+    acceptance: [AC21]
   - id: T34.7
     title: Proponer la lista de componentes desde la propuesta del autor y confirmarla
     sev: medium
-    depends_on: [T34.4, T34.5, "#841"]
+    depends_on: [T34.4, T34.5, T34.10]
     acceptance: [AC14]
   - id: T34.8
-    title: Extraer las tablas de la propuesta, revisarlas e insertarlas sin pasar por el modelo
+    title: Extraer las tablas de la propuesta, revisarlas en la interfaz e insertarlas sin pasar por el modelo
     sev: high
-    depends_on: [T34.3, "#841"]
-    acceptance: [AC15, AC16, AC18]
+    depends_on: [T34.4, T34.5, T34.10]
+    acceptance: [AC15, AC16, AC18, AC22]
   - id: T34.9
     title: Criterio de compuerta para cifras sin origen en propuesta y descripción de sistema
     sev: high
-    depends_on: [T34.3, "#841"]
+    depends_on: [T34.3, T34.10]
     acceptance: [AC17]
   - id: T34.6
     title: Perfiles, prompts y datasets EDD de los dos tipos nuevos
     sev: high
-    depends_on: [T34.3, T34.4, "#841"]
-    acceptance: [AC4, AC5, AC11, AC19]
+    depends_on: [T34.3, T34.4, T34.10]
+    acceptance: [AC4, AC5, AC11, AC19, AC20]
 ```
