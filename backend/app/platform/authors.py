@@ -20,6 +20,11 @@ SEPARATOR = "; "
 _MARKS = re.compile(r"[\d*†‡§¶]+")
 _INITIALS = re.compile(r"(?:[^\W\d_]\.[\s-]*)+")
 
+# Palabras que abren un apellido compuesto: «San Martín», «de la Cruz», «van der Berg» (#837).
+_PARTICLES = frozenset(
+    "san santa santo de del da das do dos di du le la las los van von der den ten ter st".split()
+)
+
 
 def join_authors(names: Iterable[object]) -> str:
     """Une los autores con el separador del contrato, sin vacios."""
@@ -46,3 +51,30 @@ def split_authors(text: object) -> list[str]:
         else:
             names.append(name)
     return names
+
+
+def is_particle(word: str) -> bool:
+    return word.lower().rstrip(".") in _PARTICLES
+
+
+def surname_start(words: list[str]) -> int:
+    """Índice donde empieza el apellido en «Nombre Apellido»: la última palabra y sus partículas.
+
+    Deja siempre al menos una palabra de nombre. Dos apellidos sin partícula («García Márquez»)
+    no se pueden distinguir de un segundo nombre: ahí solo cuenta el último.
+    """
+    start = len(words) - 1
+    while start > 1 and is_particle(words[start - 1]):
+        start -= 1
+    return start
+
+
+def bibtex_name(name: str) -> str:
+    """«Apellido, Nombre» si el apellido es compuesto: BibTeX solo reconoce partículas en minúscula."""
+    words = name.split()
+    if "," in name or len(words) < 3:
+        return name
+    start = surname_start(words)
+    if start == len(words) - 1:
+        return name
+    return f"{' '.join(words[start:])}, {' '.join(words[:start])}"

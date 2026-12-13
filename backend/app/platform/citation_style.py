@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
+from app.platform.authors import is_particle, surname_start
 from app.platform.citations import CITE_ID_RE, MARKER_RE
 from app.platform.manuscript import collapse_repeated_markers
 
@@ -47,7 +48,7 @@ def _name_to_surname(name: str) -> Optional[str]:
         return " ".join(words[:-1]).strip(". ")
     if len(words) >= 2 and _is_initials(words[0]):           # «J. Smith»
         return " ".join(words[1:]).strip(". ")
-    return words[-1].strip(". ")                              # «John Smith» / «Smith»
+    return " ".join(words[surname_start(words):]).strip(". ")  # «John Smith» / «Ana San Martín»
 
 
 def _surnames_from_commas(raw: str, *, bare_names_ok: bool = False) -> Optional[List[str]]:
@@ -59,6 +60,10 @@ def _surnames_from_commas(raw: str, *, bare_names_ok: bool = False) -> Optional[
     tokens = [t.strip() for t in raw.split(",") if t.strip()]
     if not tokens:
         return []
+    # «San Martín, Luis Alberto»: lo que abre con partícula es el apellido de un solo autor (#837).
+    first = tokens[0].split()
+    if not bare_names_ok and len(tokens) == 2 and len(first) > 1 and is_particle(first[0]):
+        return [tokens[0].strip(". ")]
     # «Smith, John, Lee, Kate» o «Smith, Lee»: no se sabe si son apellidos o nombres.
     if (not bare_names_ok and len(tokens) > 1 and all(len(t.split()) == 1 for t in tokens)
             and not any(_is_initials(t) for t in tokens)):
