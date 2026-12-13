@@ -6,7 +6,7 @@ import pytest
 
 from app.modules.agents.adapters import paper_latex
 from app.modules.agents.adapters.paper_latex import (
-    build_latex_export, escape_latex, markdown_to_latex, references_to_bibtex,
+    build_latex_export, escape_latex, markdown_to_latex, references_to_bibtex, split_front_matter,
 )
 
 PNG = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" + b"\x00" * 20
@@ -431,6 +431,16 @@ async def test_idioma_del_articulo_sale_del_perfil_del_redactor_del_proyecto():
     assert await _article_language(_S("en"), con_proyecto) == "en"
     assert await _article_language(_S(None), con_proyecto) is None          # sin perfil: defecto del exportador
     assert await _article_language(_S("en"), SimpleNamespace(project_id=None)) is None
+
+
+@pytest.mark.parametrize("cabecera", [
+    "## Resumen (Abstract)", "## 1. Abstract (Resumen)", "## Resumen / Abstract", "## Resumen",
+])
+def test_el_resumen_con_dos_nombres_sale_como_abstract(cabecera):
+    """#830: no es una seccion numerada ni entra en el indice."""
+    body, abstract = split_front_matter(f"{cabecera}\n\nTexto del resumen.\n\n## Método\n\nX.", "T")
+    assert abstract == "Texto del resumen."
+    assert body == "## Método\n\nX."
 
 
 @pytest.mark.parametrize("markdown, latex", [
