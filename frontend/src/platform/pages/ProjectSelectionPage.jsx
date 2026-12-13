@@ -388,7 +388,7 @@ export default function ProjectSelectionPage() {
             <BookOpen size={15} color="white" />
           </div>
           <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '1rem' }}>
-            Alej<span style={{ color: 'var(--brand-accent)' }}>andrIA</span>
+            Swarm <span style={{ color: 'var(--brand-accent)' }}>Platform Builder</span>
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
