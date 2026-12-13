@@ -41,6 +41,8 @@ RATIONALE_MAX_CHARS = 300
 DEFAULT_SAMPLE_SIZE = 5
 _EXCERPT_SAMPLE_CHARS = 300
 _TIMEOUT_S = 60.0
+# Segundos que Ollama retiene el juez entre una cita y la siguiente (#838).
+_KEEP_ALIVE_S = 120
 
 SYSTEM_PROMPT = (
     "Eres un verificador de citas científicas. Recibes una AFIRMACION de un manuscrito y un "
@@ -114,7 +116,8 @@ def parse_verdict(raw: Optional[str]) -> Optional[Verdict]:
 
 
 async def judge_citation(
-    claim: str, excerpt: str, setup: JudgeSetup, call: Optional[JudgeCall] = None
+    claim: str, excerpt: str, setup: JudgeSetup, call: Optional[JudgeCall] = None,
+    keep_alive: int = 0,
 ) -> Optional[Verdict]:
     """Veredicto de una cita, o `None` si el juez falló o no respondió con un veredicto."""
     if call is None:
@@ -122,7 +125,7 @@ async def judge_citation(
     try:
         raw = await call(
             _build_prompt(claim, excerpt), model=setup.model, temperature=setup.temperature,
-            system_prompt=SYSTEM_PROMPT, timeout=_TIMEOUT_S, keep_alive=0, max_tokens=300,
+            system_prompt=SYSTEM_PROMPT, timeout=_TIMEOUT_S, keep_alive=keep_alive, max_tokens=300,
         )
     except Exception as exc:  # falla cerrada: el motivo va al log, no al informe
         logger.warning("El juez de citas falló (%s): %s", type(exc).__name__, exc)
@@ -161,7 +164,7 @@ def _judgeable(link: Any, min_overlap: float) -> bool:
 
 async def judge_links(
     links: Iterable[Any], min_overlap: float, *, agent_settings: Optional[dict] = None,
-    call: Optional[JudgeCall] = None,
+    call: Optional[JudgeCall] = None, progress: Optional[Callable[[int, int], None]] = None,
 ) -> int:
     """Juzga las filas pendientes y escribe `status`/`rationale` en ellas. Devuelve cuántas.
 
@@ -174,8 +177,15 @@ async def judge_links(
         return 0
     setup = resolve_judge(agent_settings)
     juzgadas = 0
-    for link in pendientes:
-        veredicto = await judge_citation(_get(link, "claim"), _get(link, "excerpt"), setup, call)
+    total = len(pendientes)
+    for n, link in enumerate(pendientes, start=1):
+        if progress:
+            progress(n, total)
+        # El modelo se queda cargado hasta la última cita, que lo descarga.
+        veredicto = await judge_citation(
+            _get(link, "claim"), _get(link, "excerpt"), setup, call,
+            keep_alive=_KEEP_ALIVE_S if n < total else 0,
+        )
         if veredicto is None:
             continue  # sigue not_verified
         _set(link, "status", veredicto.status)

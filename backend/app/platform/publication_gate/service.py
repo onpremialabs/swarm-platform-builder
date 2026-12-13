@@ -43,7 +43,7 @@ def is_current(report: Optional[PublicationGateReportModel], article: ArticleMod
     return report is not None and report.text_sha256 == text_sha256(article.body)
 
 
-async def _run_judge(citations, config: GateConfig, agent_settings, judge_call) -> None:
+async def _run_judge(citations, config: GateConfig, agent_settings, judge_call, progress=None) -> None:
     """Juzga las citas pendientes (T23.4). Un juez no independiente o caído no aborta la
     evaluación: las citas quedan `not_verified` (`judge_unavailable`) y el informe lo dice."""
     from app.platform.publication_gate.citation_judge import JudgeConfigError, judge_links
@@ -51,7 +51,7 @@ async def _run_judge(citations, config: GateConfig, agent_settings, judge_call) 
     try:
         await judge_links(
             citations, config.citation_support_min_overlap,
-            agent_settings=agent_settings, call=judge_call,
+            agent_settings=agent_settings, call=judge_call, progress=progress,
         )
     except JudgeConfigError as exc:
         logger.error("Juez de citas no disponible: %s", exc)
@@ -71,6 +71,7 @@ async def evaluate_and_store(
     citation_map_unavailable: bool = False,
     agent_settings: Optional[dict] = None,
     judge_call: Any = None,
+    judge_progress: Any = None,
     **resolver_kwargs: Any,
 ) -> tuple[PublicationGateReportModel, GateReport]:
     """Evalúa el texto actual del artículo y guarda el informe (sin hacer commit)."""
@@ -85,7 +86,7 @@ async def evaluate_and_store(
             from app.platform.projects.resolution import slug_for_article
 
             with generated.scope(await slug_for_article(session, article)):
-                await _run_judge(citations, config, agent_settings, judge_call)
+                await _run_judge(citations, config, agent_settings, judge_call, judge_progress)
     report = await evaluate_gate(
         article.body or "", sources or [], config,
         created_at=getattr(article, "created_at", None), citations=citations,
