@@ -35,8 +35,8 @@
     "nameRequired": "Name is required",
     "welcomeBack": "Welcome back!",
     "accountCreated": "Account created!",
-    "brandLine1": "Platform",
-    "brandLine2": "AI Agents",
+    "brandLine1": "Swarm",
+    "brandLine2": "Platform Builder",
     "taglineProject": "Sign in to return to {project}.",
     "taglineDefault": "Automate workflows with artificial intelligence agents.",
     "features": {

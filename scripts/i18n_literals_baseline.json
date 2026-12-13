@@ -1,10 +1,9 @@
 {
  "_comentario": "Deuda de literales JSX previa al control (T29.13). Solo puede bajar: T29.7/T29.8 la vacían al extraer cadenas. Regenerar con `python scripts/check_i18n.py --update`.",
- "total": 2,
+ "total": 1,
  "ficheros": {
   "App.jsx": {
-   "Iniciando…": 1,
-   "SwarmPlatformBuilder": 1
+   "Iniciando…": 1
   }
  }
 }
