@@ -24,6 +24,7 @@ abreviatura, así que `"computational steering"` salía como `çomputational ste
 ## 2026-12-13 — Seguimiento: la comilla recta no es una comilla en LaTeX
 
 - **Rama:** `fix/773-comillas-latex` (desde `origin/develop`)
+- **PR:** #828 → `develop`
 - **Origen:** comentario en la issue #773 ([Errores frecuentes en LaTeX](https://www.texnia.com/latexerr.html)).
 
 ### Qué faltaba
