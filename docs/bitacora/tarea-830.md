@@ -3,6 +3,7 @@
 ## 2026-12-13 — Completada ✅
 
 - **Rama:** `fix/830-resumen-con-parentesis` (desde `origin/develop`)
+- **PR:** #832 → `develop` (`Closes #830`)
 - **Spec/ADR:** SPEC-044 (exportador LaTeX), sin cambios de contrato
 
 ### Dónde estaba el problema
