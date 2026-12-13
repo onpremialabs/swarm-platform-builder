@@ -3,6 +3,7 @@
 ## 2026-12-13 — Completada ✅
 
 - **Rama:** `fix/833-recordar-ejecucion` (desde `origin/develop`)
+- **PR:** #836 → `develop` (`Closes #833`)
 - **Spec/ADR:** sin cambios de contrato
 
 ### Dónde estaba el problema
