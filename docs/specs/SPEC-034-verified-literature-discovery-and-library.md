@@ -219,6 +219,8 @@
   número está acotado (`research.max_subqueries`, por defecto 6). *And* una sección sin
   evidencia sustantiva queda declarada como «sin cobertura» en la traza y se pasa al Redactor, que
   no la rellena con conocimiento propio.
+  *(#834)* Cada sub-pregunta se busca además traducida (español ↔ inglés), para que las fuentes en
+  el otro idioma no queden fuera; sin traducción se busca como antes y se declara en el registro.
 
 ## 4. Diseño propuesto
 
