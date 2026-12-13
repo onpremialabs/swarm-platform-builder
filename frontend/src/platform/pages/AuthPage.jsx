@@ -44,7 +44,7 @@ export default function AuthPage() {
       <div className="auth-left">
         <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <div className="auth-brand-icon">
-            <img src="/ds/assets/logomark.svg" alt="Alexandria" />
+            <img src="/ds/assets/logomark.svg" alt="Swarm Platform Builder" />
           </div>
           <h1 style={{ fontSize: 'var(--font-size-2xl)', textAlign: 'center', letterSpacing: '-0.03em' }}>
             {projectName ? (

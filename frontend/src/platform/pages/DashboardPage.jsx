@@ -184,10 +184,10 @@ export default function DashboardPage() {
         })() : (
           <div className="sidebar-logo">
             <div className="sidebar-logo-icon">
-              <img src="/ds/assets/logomark.svg" alt="Alexandria" />
+              <img src="/ds/assets/logomark.svg" alt="Swarm Platform Builder" />
             </div>
             <span className="sidebar-logo-text">
-              Alej<span>andrIA</span>
+              Swarm <span>Platform Builder</span>
             </span>
           </div>
         )}
