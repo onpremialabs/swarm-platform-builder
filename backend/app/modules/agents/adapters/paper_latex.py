@@ -523,7 +523,9 @@ _DRAFT_WATERMARK = (
 
 
 _ABSTRACT_HEAD = re.compile(
-    r"^(#{1,6})[ \t]*(?:\d+[.)][ \t]*)?(?:resumen|abstract|resumo)[ \t]*:?[ \t]*$", re.IGNORECASE)
+    r"^(#{1,6})[ \t]*(?:\d+[.)][ \t]*)?(?:resumen|abstract|resumo)"
+    # «Resumen (Abstract)»: el Redactor suele poner las dos palabras (#830).
+    r"(?:[ \t]*[(/][ \t]*(?:resumen|abstract|resumo)[ \t]*\)?)?[ \t]*:?[ \t]*$", re.IGNORECASE)
 _ANY_HEAD = re.compile(r"^(#{1,6})[ \t]+\S")
 
 
