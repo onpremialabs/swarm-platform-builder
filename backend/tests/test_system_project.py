@@ -57,11 +57,15 @@ def test_la_migracion_conserva_el_proyecto_anterior_y_su_acceso(tmp_path):
 async def test_el_arranque_crea_el_proyecto_de_sistema_paper_una_sola_vez():
     from sqlalchemy import select
 
-    from app.core.database import AsyncSessionLocal, init_db
+    from app.core.database import AsyncSessionLocal, Base, engine
     from app.main import ensure_system_project
     from app.models import ProjectModel, ProjectUseCaseType
 
-    await init_db()
+    # Esquema limpio con `create_all`: en la suite completa el motor ya apunta a la base de otro
+    # test, y aplicar migraciones sobre sus tablas falla.
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.drop_all)
+        await conn.run_sync(Base.metadata.create_all)
     primero = await ensure_system_project()
     assert await ensure_system_project() == primero
 
