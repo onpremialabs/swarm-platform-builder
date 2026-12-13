@@ -86,8 +86,9 @@ _FEEDBACK_HEADER_EN = (
 )
 
 _CORRECTION_TEMPLATE_ES = (
-    "Identidad: Eres un Ingeniero Senior de Software Experto en LLMOps y sistemas multi-agente.\n"
-    "Stack tecnológico exacto: Python, FastAPI, LangGraph (v2), Qdrant y un motor de inferencia local (como Ollama/vLLM).\n\n"
+    "Eres un escritor científico experto.\n"
+    "Título: {title}\n"
+    "Palabras clave: {keywords}\n\n"
     "MODO: Edición y Corrección de Manuscrito Científico.\n"
     "Ignora el prompt inicial genérico de creación. Tu única prioridad es revisar el borrador actual "
     "y corregir de forma estricta los puntos críticos señalados por el Revisor.\n\n"
@@ -99,8 +100,9 @@ _CORRECTION_TEMPLATE_ES = (
 )
 
 _CORRECTION_TEMPLATE_EN = (
-    "Identity: You are a Senior Software Engineer Expert in LLMOps and multi-agent systems.\n"
-    "Exact technology stack: Python, FastAPI, LangGraph (v2), Qdrant and a local inference engine (like Ollama/vLLM).\n\n"
+    "You are an expert scientific writer.\n"
+    "Title: {title}\n"
+    "Keywords: {keywords}\n\n"
     "MODE: Scientific Manuscript Editing and Correction.\n"
     "Ignore the generic initial creation prompt. Your sole priority is to review the current draft "
     "and strictly address the review comments provided by the Reviewer.\n\n"
@@ -334,6 +336,8 @@ async def run_redactor(state: Dict[str, Any]) -> Dict[str, Any]:
                 contexto = contexto + bloque + "\n\n"
             base = _CORRECTION_TEMPLATE_ES if language == "es" else _CORRECTION_TEMPLATE_EN
             texto = base.format(
+                title=title,
+                keywords=", ".join(keywords),
                 draft_text=state.get("draft_text") or "",
                 feedback_section=feedback_section,
                 context_section=contexto,
