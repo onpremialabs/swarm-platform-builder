@@ -50,7 +50,9 @@ def build_prompt(title: str, focus: str, maximo: int) -> str:
         f"TÍTULO: {(title or '').strip()}\n"
         f"ENFOQUE DEL AUTOR: {enfoque}\n\n"
         f"Responde SOLO con un array JSON de como máximo {maximo} objetos "
-        '{"section": "problem|method|results|limitations", "question": "..."}, '
+        '{"section": "problem|method|results|limitations", "question": "...", "translation": "..."}, '
+        "donde \"translation\" es la misma pregunta en inglés (en español si la pregunta está en "
+        "inglés), porque la biblioteca puede tener fuentes en los dos idiomas; "
         "con al menos una sub-pregunta por sección si el máximo lo permite. Sin explicaciones."
     )
 
@@ -86,7 +88,11 @@ def _items_del_modelo(crudo: Any) -> List[Dict[str, str]]:
         if clave in vistos:
             continue
         vistos.add(clave)
-        items.append({"section": seccion, "question": pregunta})
+        item = {"section": seccion, "question": pregunta}
+        traduccion = dato.get("translation")
+        if isinstance(traduccion, str) and traduccion.strip():
+            item["translation"] = re.sub(r"\s+", " ", traduccion).strip()[:_MAX_PREGUNTA]
+        items.append(item)
     return items
 
 

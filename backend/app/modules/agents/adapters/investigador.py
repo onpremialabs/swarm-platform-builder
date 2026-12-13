@@ -88,7 +88,7 @@ async def _proponer_subpreguntas(state: Dict[str, Any], maximo: int, log) -> Lis
             timeout=120.0,
             num_ctx=4096,
             temperature=temperature,
-            max_tokens=512,
+            max_tokens=1024,  # cada sub-pregunta viene en los dos idiomas (#834)
         )
     except Exception as exc:
         logger.warning("Sub-question proposal failed (non-critical): %s", exc)
@@ -313,12 +313,17 @@ async def run_investigador(state: Dict[str, Any]) -> Dict[str, Any]:
         logger.warning("Could not search Qdrant: %s", exc)
         log(f"⚠️ RAG local no disponible: {exc}", "warning")
     if not rag_fallo:
+        # En los dos idiomas (#834): con una sola lengua, los documentos en la de la consulta
+        # copan los primeros puestos y los demás no llegan a recuperarse.
+        if not any(q.get("translation") for q in subpreguntas):
+            log("⚠️ Sin consultas traducidas: se busca solo en el idioma original.", "warning")
         for q in subpreguntas:
-            try:
-                _fusionar(q["id"], await _consultar(q["question"]))
-            except Exception as exc:
-                logger.warning("Sub-question search %s failed: %s", q["id"], exc)
-                log(f"⚠️ La sub-pregunta {q['id']} no se pudo recuperar: {exc}", "warning")
+            for consulta in filter(None, (q["question"], q.get("translation"))):
+                try:
+                    _fusionar(q["id"], await _consultar(consulta))
+                except Exception as exc:
+                    logger.warning("Sub-question search %s failed: %s", q["id"], exc)
+                    log(f"⚠️ La sub-pregunta {q['id']} no se pudo recuperar: {exc}", "warning")
     # Lo recuperado por sub-preguntas va antes que lo que solo trajo el título.
     rag_results = list(por_fragmento.values())
     for r in rag_results:
