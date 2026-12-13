@@ -62,10 +62,33 @@ _ESCAPES = {
 _CONTROL_RE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
 
-def escape_latex(text: str) -> str:
-    """Escapa todo caracter con significado especial en LaTeX y descarta los de control."""
+# La comilla recta ``"`` no es una comilla en LaTeX (#773): se escribe ```` al abrir y ``''`` al cerrar.
+_QUOTE_OPENERS = "([{¿¡«“‘—–-/="
+_AFTER_CLOSING = ".,;:!?)]}»"
+
+
+def _quote(text: str, i: int, before: str) -> str:
+    """Comilla de apertura o de cierre para el ``"`` de ``text[i]``.
+
+    ``before`` es lo que precede a ``text`` en la linea: la negrita o la cursiva parten el texto en
+    trozos, y sin ello la comilla que cierra ``"**asi**"`` pareceria de apertura.
+    """
+    prev = (before + text[:i]).rstrip("*_")[-1:]
+    nxt = text[i + 1:i + 2]
+    opens = (not prev or prev.isspace() or prev in _QUOTE_OPENERS or prev == '"') and not (
+        nxt and (nxt.isspace() or nxt in _AFTER_CLOSING))
+    return "``" if opens else "''"
+
+
+def _escape(text: str, table: Dict[str, str], before: str) -> str:
     text = _CONTROL_RE.sub("", text or "")
-    return "".join(_ESCAPES.get(ch, ch) for ch in text)
+    return "".join(_quote(text, i, before) if ch == '"' else table.get(ch, ch)
+                   for i, ch in enumerate(text))
+
+
+def escape_latex(text: str, *, before: str = "") -> str:
+    """Escapa todo caracter con significado especial en LaTeX y descarta los de control."""
+    return _escape(text, _ESCAPES, before)
 
 
 # BibTeX cuenta las llaves sin mirar la barra invertida: ``\{`` descuadraria el campo.
@@ -73,8 +96,7 @@ _BIB_ESCAPES = {**_ESCAPES, "{": r"\textbraceleft{}", "}": r"\textbraceright{}"}
 
 
 def _escape_bib(text: str) -> str:
-    text = _CONTROL_RE.sub("", text or "")
-    return "".join(_BIB_ESCAPES.get(ch, ch) for ch in text)
+    return _escape(text, _BIB_ESCAPES, "")
 
 
 def _safe_latex_url(url: str) -> Optional[str]:
@@ -204,12 +226,13 @@ def _inline(text: str, ctx: _Ctx, *, rich: bool = True) -> str:
             if m and (best is None or m.start() < best[0]):
                 best = (m.start(), "cite", m)
         if best is None:
-            out.append(escape_latex(text[pos:]))
+            out.append(escape_latex(text[pos:], before=text[:pos]))
             break
         start, kind, m = best
-        out.append(escape_latex(text[pos:start]))
+        out.append(escape_latex(text[pos:start], before=text[:pos]))
         if kind == "code":
-            out.append(f"\\texttt{{{escape_latex(m.group(1))}}}")
+            code = r"\textquotedbl{}".join(escape_latex(part) for part in m.group(1).split('"'))
+            out.append(f"\\texttt{{{code}}}")
         elif kind == "image":
             out.append(_figure(m.group(1), m.group(2), ctx) if rich else "")
         elif kind == "link":
@@ -224,7 +247,7 @@ def _inline(text: str, ctx: _Ctx, *, rich: bool = True) -> str:
             found = _citation_keys(m, ctx) or []
             gone = {cite_key(n) for n in ctx.unverified}
             keep = ",".join(k for k in found if k not in gone)
-            literal = escape_latex(m.group(0))
+            literal = escape_latex(m.group(0), before=text[:start])
             # Cita a una referencia fuera de la biblioteca verificada (T27.2): el texto se
             # conserva, no se inventa entrada y la marca queda visible en el PDF.
             cmd = "\\citeunv" if any(k in gone for k in found) else "\\citeas"

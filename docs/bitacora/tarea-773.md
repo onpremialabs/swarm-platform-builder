@@ -20,3 +20,22 @@ abreviatura, así que `"computational steering"` salía como `çomputational ste
 - Tests de exportación LaTeX: 250 passed, 1 skipped.
 - Paper real recompilado con MiKTeX: `"computational steering"` sale literal; «Resumen» e «Índice»
   se mantienen.
+
+## 2026-12-13 — Seguimiento: la comilla recta no es una comilla en LaTeX
+
+- **Rama:** `fix/773-comillas-latex` (desde `origin/develop`)
+- **Origen:** comentario en la issue #773 ([Errores frecuentes en LaTeX](https://www.texnia.com/latexerr.html)).
+
+### Qué faltaba
+`shorthands=off` evitó la `ç`, pero el `.tex` seguía llevando `"`, reservada en LaTeX.
+
+### Qué se hizo y por qué
+- `paper_latex.py`: `escape_latex` y `_escape_bib` convierten `"` en ` `` ` o `''` según el contexto,
+  también cuando negrita o cursiva parten el texto. En código en línea se emite `\textquotedbl{}`,
+  porque ahí la comilla recta es la correcta.
+- No se convierten a comillas latinas («»): sería cambiar la tipografía elegida por el autor.
+- `shorthands=off` se mantiene.
+
+### Verificación
+- Tests de exportación (LaTeX, PDF, DOCX): 362 passed, 1 skipped.
+- Documento de muestra compilado con `pdflatex` (MiKTeX): comillas tipográficas en título, resumen y cuerpo.
