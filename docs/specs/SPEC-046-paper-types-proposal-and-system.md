@@ -1,6 +1,6 @@
 # SPEC-046: Tipos de paper — propuesta de diseño y descripción de sistema
 
-- **Estado:** Draft
+- **Estado:** Ready
 - **Autor:** Equipo de la plataforma
 - **Fecha:** 2026-12-13
 - **Épica:** E34 (GitHub Project)
@@ -249,6 +249,7 @@ Manual: generar la propuesta de OPAAS con cada tipo nuevo y comparar con el pape
 - La traza de la ejecución registra el tipo.
 - Sin `paper_types` en la plantilla no cambia nada, así que se puede desplegar por proyecto.
 - Toca prompts de agentes: aplica la DoR de evaluación (`docs/governance/edd-discipline.md`).
+  Los datasets de AC11 corren en `replay`; la CI no exige `live`.
 
 ## 8. Backlog (sincronización SDD)
 
