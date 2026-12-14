@@ -187,7 +187,8 @@ export default function DashboardPage() {
               <img src="/ds/assets/logomark.svg" alt="Onprem Agent Factory" />
             </div>
             <span className="sidebar-logo-text">
-              Onprem <span>Agent Factory</span>
+              {t('auth.brandLine1')}<br />
+              <span>{t('auth.brandLine2')}</span>
             </span>
           </div>
         )}
