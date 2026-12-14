@@ -402,10 +402,11 @@ textarea.input { resize: vertical; min-height: 80px; line-height: var(--leading-
 }
 .sidebar-logo-icon img { width: 100%; height: 100%; object-fit: cover; }
 .sidebar-logo-text {
-  font-size: var(--font-size-base);
+  font-size: 0.82rem;
   font-weight: var(--weight-semibold);
   color: var(--text-heading);
   letter-spacing: var(--tracking-snug);
+  line-height: 1.15;
 }
 .sidebar-logo-text span { color: var(--brand); }
 

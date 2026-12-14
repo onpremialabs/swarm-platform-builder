@@ -23,7 +23,8 @@ const USE_CASES = [
     descriptionKey: 'projects.useCases.publicaciones.description',
     icon: <Newspaper size={22} />,
     color: 'var(--brand-primary)',
-    disabled: true, // this is the system project, handled separately
+    // La revista no se crea desde aquí: es la publicación, no un tipo de proyecto.
+    hidden: true,
   },
   {
     value: 'paper_cientifico',
@@ -85,7 +86,7 @@ function NewProjectModal({ onClose, onCreated, onGenerate }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
 
-  const options = USE_CASES;
+  const options = USE_CASES.filter(uc => !uc.hidden);
 
   const handleSelectType = (value) => {
     setSelectedType(value);
@@ -388,7 +389,8 @@ export default function ProjectSelectionPage() {
             <BookOpen size={15} color="white" />
           </div>
           <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '1rem' }}>
-            Onprem <span style={{ color: 'var(--brand-accent)' }}>Agent Factory</span>
+            {t('auth.brandLine1')}{' '}
+            <span style={{ color: 'var(--brand-accent)' }}>{t('auth.brandLine2')}</span>
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
