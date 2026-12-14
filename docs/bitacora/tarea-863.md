@@ -4,8 +4,8 @@
 - **Rama:** `feat/863-nombre-plataforma`
 
 ## Qué se hizo
-- La plataforma se llama «Swarm Platform Builder» en la configuración, la API, los títulos de la
-  app, la pantalla de acceso y README/CLAUDE.md. La revista pública conserva «AlejandrIA Magazine».
+- La plataforma se llama «Onprem Agent Factory» en la configuración, la API, los títulos de la
+  app, la pantalla de acceso y README/CLAUDE.md. La revista pública conserva «Publicaciones».
 - El proyecto de sistema es «Paper científico» (plantilla `paper-cientifico`).
 - Migración 0021 (solo datos): el proyecto de sistema anterior pasa a normal y conserva todo; se
   concede acceso a las cuentas que lo veían por ser de sistema.
@@ -13,7 +13,7 @@
 - `migrate_rag_namespaces.py` sigue asignando las colecciones heredadas al proyecto de la revista.
 
 ## Por qué
-AlejandrIA Magazine es la revista donde se publica, no la plataforma. Lo pidió el mantenedor, que
+Publicaciones es la revista donde se publica, no la plataforma. Lo pidió el mantenedor, que
 eligió conservar el proyecto anterior como proyecto normal.
 
 ## No cambia

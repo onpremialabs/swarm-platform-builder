@@ -19,7 +19,7 @@ from app.platform.projects import loader  # noqa: E402
 
 PERFILES = {"investigador": {"model_profile": "light"}, "redactor": {"model_profile": "writing"},
             "revisor": {"model_profile": "reasoning"}, "formateador": {"model_profile": "light"}}
-PAQUETE = loader.load("alejandria-magazine")
+PAQUETE = loader.load("publicaciones")
 PARES = pairs_from_loops(PAQUETE.graph.loops)
 PLAN = ["investigador", "redactor", "revisor", "formateador", "publicador"]
 # Caso de prueba del 2026-11-26: un 7B instruct y un 9B de prosa.

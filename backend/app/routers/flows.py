@@ -11,7 +11,7 @@ from app.models import (
 from app.core.database import get_session
 from app.routers.auth import get_current_user
 from app.core.config import settings
-from app.modules.agents.domain import alejandria
+from app.modules.agents.domain import pipeline_templates
 from app.platform.projects.resolution import DEFAULT_SLUG, slug_for_project
 from app.platform.flow_validation import blocking, relax_dependencies, validate_flow
 
@@ -23,7 +23,7 @@ def _reject_invalid(nodes: list, edges: list, flow_sequence: list[str] | None = 
     """422 con los problemas estructurados si el grafo trae errores bloqueantes.
 
     Las reglas son las de la plantilla del proyecto del flujo (T27.6c, #713)."""
-    issues = validate_flow(nodes, edges, alejandria.package(slug).flow_rules, flow_sequence)
+    issues = validate_flow(nodes, edges, pipeline_templates.package(slug).flow_rules, flow_sequence)
     if not settings.FLOW_RULES_ENFORCE:
         issues = relax_dependencies(issues)
     errors = blocking(issues)
@@ -46,13 +46,13 @@ async def flow_rules(
     """Reglas de dependencia del proyecto activo, para que el lienzo avise mientras se dibuja.
 
     El proyecto sale de `X-Project-Id` (el cliente lo adjunta solo). Son reglas de la
-    plantilla, no datos del proyecto: sin cabecera o con una inválida valen las de AlejandrIA."""
+    plantilla, no datos del proyecto: sin cabecera o con una inválida valen las de Publicaciones."""
     try:
         project_id = UUID(x_project_id) if x_project_id else None
     except ValueError:
         project_id = None
     slug = await slug_for_project(session, project_id)
-    return alejandria.package(slug).flow_rules.as_dict()
+    return pipeline_templates.package(slug).flow_rules.as_dict()
 
 
 @router.get("", response_model=list[SavedFlowResponse])

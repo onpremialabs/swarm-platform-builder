@@ -13,7 +13,7 @@
 `app/routers/health.py` con los dos endpoints, sacados de `main.py`:
 
 - **`GET /health`** — liveness. Mismo formato que antes (`{"status": "healthy",
-  "service": "alejandria_backend"}`), porque ya lo consumían compose y scripts.
+  "service": "agent_factory_backend"}`), porque ya lo consumían compose y scripts.
 - **`GET /health/ready`** — readiness. Comprueba base de datos, Qdrant y proveedor
   de LLM, y devuelve **`503` con el detalle por dependencia** cuando algo falla.
 

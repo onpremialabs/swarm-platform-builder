@@ -5,13 +5,13 @@ from pathlib import Path
 import pytest
 
 from app.modules.agents.adapters import publicador
-from app.modules.agents.domain import alejandria
+from app.modules.agents.domain import pipeline_templates
 from app.platform.engine.agents import uses_llm
 
 
 @pytest.fixture(autouse=True)
 def _registro():
-    alejandria.register()
+    pipeline_templates.register()
 
 
 def test_el_modulo_del_publicador_no_importa_ni_invoca_el_llm():

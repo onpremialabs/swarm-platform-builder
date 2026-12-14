@@ -35,7 +35,7 @@ Decisiones que la spec no fijaba:
 - [x] AC1 — se carga y valida cada campo; faltas, repeticiones, tipo por defecto inexistente o con
   secciones son `TemplateError`.
 - [x] AC3 — el grafo, la compuerta y `research` de «Paper científico» son iguales con y sin el
-  bloque (hay test); AlejandrIA no se toca. El caso de artículos y clientes de la API se vuelve a
+  bloque (hay test); Publicaciones no se toca. El caso de artículos y clientes de la API se vuelve a
   comprobar cuando exista el tipo en la ejecución (T34.2, T34.3).
 - [ ] AC12 — **parcial**: la plantilla declara `min_sources` por tipo y `min_sources_for` lo
   resuelve. El Investigador **todavía usa siempre `research.min_sources`**: el tipo no llega a la

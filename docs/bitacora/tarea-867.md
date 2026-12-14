@@ -9,6 +9,6 @@ Platform Builder». Excepciones de i18n para el nombre.
 
 ## Por qué
 #863 cambió títulos y textos de los catálogos, pero la marca estaba partida en dos fragmentos
-(`Alej<span>andrIA</span>`) y la búsqueda por «AlejandrIA» no la encontró. Lo detectó el usuario.
+(`Alej<span>andrIA</span>`) y la búsqueda por «Publicaciones» no la encontró. Lo detectó el usuario.
 
-La revista y la vista de lector conservan «AlejandrIA Magazine».
+La revista y la vista de lector conservan «Publicaciones».

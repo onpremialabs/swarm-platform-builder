@@ -186,12 +186,12 @@ tasks:
     depends_on: [T29.6]
     acceptance: [AC6]
   - id: T29.8
-    title: "Extraer cadenas de AlejandrIA Magazine (projects) al catálogo español"
+    title: "Extraer cadenas de Publicaciones (projects) al catálogo español"
     sev: high
     depends_on: [T29.6]
     acceptance: [AC6]
   - id: T29.9
-    title: "Catálogos en inglés del builder y de AlejandrIA Magazine con glosario"
+    title: "Catálogos en inglés del builder y de Publicaciones con glosario"
     sev: high
     depends_on: [T29.7, T29.8]
     acceptance: [AC6]

@@ -18,14 +18,14 @@ from httpx import ASGITransport, AsyncClient  # noqa: E402
 
 from app.core.database import Base, engine  # noqa: E402
 from app.main import app  # noqa: E402
-from app.modules.agents.domain import alejandria  # noqa: E402
+from app.modules.agents.domain import pipeline_templates  # noqa: E402
 from app.platform.flow_validation import (  # noqa: E402
     CYCLE, MISSING_DEPENDENCY, NO_RULES, ORPHAN, WRONG_ORDER,
     blocking, effective_order, relax_dependencies, validate_flow, validate_sequence,
 )
 from app.routers.auth import get_current_user  # noqa: E402
 
-REGLAS = alejandria.package().flow_rules
+REGLAS = pipeline_templates.package().flow_rules
 
 
 def _nodo(id_, agente):

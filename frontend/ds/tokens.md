@@ -1,4 +1,4 @@
-# Tokens & Design Patterns — AlejandrIA Magazine
+# Tokens & Design Patterns — Onprem Agent Factory
 
 The single source of truth is **`colors_and_type.css`**. Everything below documents how
 those CSS custom properties are organised and how to use them. The structure mirrors

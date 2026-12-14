@@ -26,7 +26,7 @@ import app.platform.llm as llm  # noqa: E402
 from app.core import config  # noqa: E402
 from app.modules.agents.adapters import generic  # noqa: E402
 
-PERFILES = ROOT_DIR / "projects" / "alejandria-magazine" / "agents"
+PERFILES = ROOT_DIR / "projects" / "publicaciones" / "agents"
 
 #: Un agente custom real del repo: tiene `model:` de Ollama y **no** tiene bloque
 #: `models:`. Es exactamente el caso que rompía.

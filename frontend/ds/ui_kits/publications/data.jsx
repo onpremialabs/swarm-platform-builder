@@ -1,5 +1,5 @@
 /* global React */
-// Magazine sample data + small shared bits.
+// Publicaciones sample data + small shared bits.
 const COVERS = {
   a: 'linear-gradient(135deg, #0b1b33, #014486)',
   b: 'linear-gradient(135deg, #014486, #0d9dda)',

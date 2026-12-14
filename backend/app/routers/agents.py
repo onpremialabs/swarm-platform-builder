@@ -38,7 +38,7 @@ from app.platform.audit import AuditAction, record_audit
 from app.routers.auth import get_current_user, require_redactor
 from app.core.config import settings
 from app.modules.agents.adapters.generic import review_settings
-from app.modules.agents.domain import alejandria
+from app.modules.agents.domain import pipeline_templates
 from app.platform.generator import get_catalog
 from app.platform.projects import generated
 from app.platform.projects.resolution import slug_for_project
@@ -546,7 +546,7 @@ async def _project_sources(session: AsyncSession, project: ProjectContext) -> li
     Un proyecto generado sin compuerta no tiene ninguna: no sale a internet (SPEC-045/AC10).
     """
     slug = await slug_for_project(session, project.project_id)
-    package = alejandria.package(slug)
+    package = pipeline_templates.package(slug)
     return list(package.research.sources) if literature_allowed(package) else []
 
 
@@ -1001,7 +1001,7 @@ async def _comprobar_modelos(session, project, secuencia, agent_settings, modelo
         if perfil.model:
             ajustes.setdefault(perfil.slug, {}).setdefault("model", perfil.model)
 
-    paquete = alejandria.package(await slug_for_project(session, project.project_id))
+    paquete = pipeline_templates.package(await slug_for_project(session, project.project_id))
     gate = paquete.gate
     juez = bool(
         "publicador" in secuencia and gate is not None and gate.citation_judge
@@ -1124,7 +1124,7 @@ async def run_agent_pipeline(
     if not resume and plan_row is None:
         issues = validate_sequence(
             req.flow_sequence,
-            alejandria.package(await slug_for_project(session, project.project_id)).flow_rules,
+            pipeline_templates.package(await slug_for_project(session, project.project_id)).flow_rules,
             existing_output=bool((article.body or "").strip()),
         )
         if not settings.FLOW_RULES_ENFORCE:
@@ -1337,7 +1337,7 @@ async def _rag_notes_for_context(session: AsyncSession, project: ProjectContext)
     """
     from app.platform.planner import build_catalog, check_rag_readiness
 
-    paquete = alejandria.package(await slug_for_project(session, project.project_id))
+    paquete = pipeline_templates.package(await slug_for_project(session, project.project_id))
     catalogo = build_catalog(paquete)
     investigan = [a.name for a in catalogo.agents
                   if "rag_results" in a.capabilities and a.name not in catalogo.writer_agents]
@@ -1390,7 +1390,7 @@ async def context_turn(
         respuesta = await context_service.handle_turn(
             session, article_id=article_id, project_id=project.project_id,
             user_id=UUID(token_data["user_id"]), message=mensaje,
-            config=alejandria.package(await slug_for_project(session, project.project_id)).planner,
+            config=pipeline_templates.package(await slug_for_project(session, project.project_id)).planner,
             article={"title": article.title}, rag_notes=notas, restart=req.restart,
         )
     except context_service.ContextConversationClosed:
@@ -1442,7 +1442,7 @@ async def _catalogo_y_rag(session, project, plan_agents):
     """Catálogo del proyecto y comprobación de RAG para `plan_agents` (sin LLM)."""
     from app.platform.planner import build_catalog, check_rag_readiness
 
-    paquete = alejandria.package(await slug_for_project(session, project.project_id))
+    paquete = pipeline_templates.package(await slug_for_project(session, project.project_id))
     catalogo = build_catalog(paquete)
     investigan = [a.name for a in catalogo.agents
                   if "rag_results" in a.capabilities and a.name not in catalogo.writer_agents]
@@ -1485,7 +1485,7 @@ async def propose_article_plan(
     claves = [plans.texto_cita(k) for k in (ctx.get("keywords") or [])]
     try:
         propuesta = await propose_plan(
-            build_catalog(alejandria.package(await slug_for_project(session, project.project_id))),
+            build_catalog(pipeline_templates.package(await slug_for_project(session, project.project_id))),
             {"title": article.title, "focus": foco, "keywords": claves, "existing_output": existente},
             context_hint=plans.context_hint(contexto, req.answers),
         )

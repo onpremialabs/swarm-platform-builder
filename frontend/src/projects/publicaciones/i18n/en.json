@@ -572,12 +572,12 @@
     "notifications": "Notifications",
     "notificationsUnreadAria": "Notifications ({count} unread)"
   },
-  "magazine": {
+  "publications": {
     "emptyDescription": "Come back soon: articles appear here as soon as they are published.",
     "emptyTitle": "No published articles yet",
     "goTo": "Go to article {n}",
-    "loadError": "The magazine could not be loaded",
-    "loading": "Loading the magazine…",
+    "loadError": "The publications could not be loaded",
+    "loading": "Loading publications…",
     "next": "Next article",
     "previous": "Previous article",
     "publishedOn": "Published on {date}"

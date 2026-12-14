@@ -12,13 +12,13 @@ import { setRunTarget } from '../src/platform/runTarget';
 import { I18nProvider, registerMessages } from '../src/platform/i18n';
 import platformEs from '../src/platform/i18n/es.json';
 import platformEn from '../src/platform/i18n/en.json';
-import { MESSAGES, NAMESPACE } from '../src/projects/alejandria-magazine/i18n';
+import { MESSAGES, NAMESPACE } from '../src/projects/publicaciones/i18n';
 import {
   AGENT_CATALOG, AGENTS_WITH_OWN_RAG, PROJECT_NAV_ITEMS, PUBLISHER, RAG_OWNER, RUN_TARGET, notificationRoute,
-} from '../src/projects/alejandria-magazine/catalog';
+} from '../src/projects/publicaciones/catalog';
 import { useAuthStore } from '../src/platform/store/authStore';
 import { useProjectStore } from '../src/platform/store/projectStore';
-import TraceabilityPage from '../src/projects/alejandria-magazine/pages/TraceabilityPage';
+import TraceabilityPage from '../src/projects/publicaciones/pages/TraceabilityPage';
 import '../src/index.css';
 
 setAgentCatalog(AGENT_CATALOG, AGENTS_WITH_OWN_RAG, RAG_OWNER, PUBLISHER);

@@ -9,8 +9,8 @@
 
 ## 1. Problema
 
-`swarm-platform-builder` quiere ser una plataforma **no-code**, pero AlejandrIA
-Magazine está incrustada en el núcleo y la estructura tiene inconsistencias que lo
+`onprem-agent-factory` quiere ser una plataforma **no-code**, pero Publicaciones
+Publicaciones está incrustada en el núcleo y la estructura tiene inconsistencias que lo
 impiden. Evidencia:
 
 - `modules/agents/adapters/` mezcla agentes de dominio (investigador, redactor,
@@ -19,7 +19,7 @@ impiden. Evidencia:
 - El orquestador mapea *slugs* a adapters concretos y el routing está hardcodeado
   (`application/use_cases.py`: registro de nodos y `route_after_revisor`).
 - Tipos de proyecto como `enum` + *seed* hardcodeado (`shared/agents_seed.py`,
-  `ProjectUseCaseType`); AlejandrIA no es un *template* reutilizable.
+  `ProjectUseCaseType`); Publicaciones no es un *template* reutilizable.
 - Duplicados *legacy*: `app/config.py` vs `app/core/config.py`; `app/database.py` vs
   `app/shared/database.py`.
 - `app/models.py` monolítico (todos los modelos juntos).
@@ -36,12 +36,12 @@ y cada proyecto nuevo seguiría exigiendo código.
 - **Objetivos:**
   - Separar el **motor** (`platform/`, genérico) de los **paquetes de proyecto**
     (`projects/<slug>/` en filesystem), según ADR-0005.
-  - Empaquetar AlejandrIA como `projects/alejandria-magazine/` (template + agentes),
+  - Empaquetar Publicaciones como `projects/publicaciones/` (template + agentes),
     de modo que el *seed* clone desde el paquete en vez de código hardcodeado.
   - Lograr **independencia de proyectos** en datos, RAG, runtime y capacidades.
   - Eliminar duplicados de `config`/`database`, partir `models.py` por módulo y
     unificar el HTTP en un único sitio.
-  - **Paridad de comportamiento**: AlejandrIA funciona igual antes y después.
+  - **Paridad de comportamiento**: Publicaciones funciona igual antes y después.
 - **No-objetivos:**
   - El editor no-code completo en el front (SPEC-011), el grafo/routing data-driven
     avanzado (SPEC-009), los canales de publicación nuevos (SPEC-012) y el registro
@@ -62,23 +62,23 @@ y cada proyecto nuevo seguiría exigiendo código.
   format/publish/llm) y la infraestructura (`rag`, `scraper`, `tools`, `llm`) vive
   bajo `platform/`, no bajo `modules/agents/adapters/`.
 - [x] **AC4** — *Given* la estructura de proyectos, *When* se arranca en limpio,
-  *Then* existe `projects/alejandria-magazine/` con `template.yaml` y `agents/*.agent.md`,
+  *Then* existe `projects/publicaciones/` con `template.yaml` y `agents/*.agent.md`,
   y un *loader* lo carga; `app/agents/` ya no se referencia por ruta relativa.
-  <br>*T8.4 (#210)*: `backend/projects/alejandria-magazine/` con su
+  <br>*T8.4 (#210)*: `backend/projects/publicaciones/` con su
   `template.yaml` (esquema v1) y los cinco perfiles.
   `platform/projects/loader.py` lo lee, **lo valida** y lo traduce a `GraphSpec` +
   `AgentSpec`. `app/agents/` ya no existe: las cuatro rutas relativas que lo
   buscaban —runner genérico, siembra, resolutor de modelos y router— se
   sustituyeron por una resolución basada en el paquete, y hay un test AST que
   impide que vuelvan.
-- [x] **AC5** — *Given* un proyecto nuevo creado desde el *template* AlejandrIA,
-  *When* se ejecuta su pipeline, *Then* produce el mismo resultado que el AlejandrIA
+- [x] **AC5** — *Given* un proyecto nuevo creado desde el *template* Publicaciones,
+  *When* se ejecuta su pipeline, *Then* produce el mismo resultado que el Publicaciones
   actual (test de **paridad** input→output sobre el flujo investigador→…→publicador).
   <br>*T8.3 (#209)*: el test de paridad sobre el flujo completo, comparando los
   dos caminos del motor.
   <br>*T8.4 (#210)*: el pipeline sale ya de la plantilla. La paridad se fija
   comparando el `GraphSpec` y las capacidades que produce `template.yaml` con los
-  que AlejandrIA tenía escritos en Python, y comprobando que la siembra clona lo
+  que Publicaciones tenía escritos en Python, y comprobando que la siembra clona lo
   que la plantilla declara con el modelo y la temperatura del perfil (no los del
   fallback).
 - [x] **AC6** — *Given* dos proyectos con documentos RAG distintos, *When* uno ejecuta
@@ -97,7 +97,7 @@ y cada proyecto nuevo seguiría exigiendo código.
   *builder* reutilizable vive en `platform/` separado de las vistas de consumo en
   `projects/`, y `npm run build` y `npm run build:public` siguen compilando.
   <br>*T8.6 (#212)*: `src/platform/` (api, stores, componentes y páginas de
-  construcción) y `src/projects/alejandria-magazine/` (artículos, revista, paper
+  construcción) y `src/projects/publicaciones/` (artículos, revista, paper
   y su catálogo de agentes). La dependencia va **en un solo sentido** y hay un
   test que lo comprueba. El catálogo de los cinco agentes estaba escrito
   **cuatro veces**, una de ellas dentro de un componente del builder: ahora el
@@ -107,7 +107,7 @@ y cada proyecto nuevo seguiría exigiendo código.
   adapter↔capacidades, *Then* ambos caminos producen el mismo resultado hasta retirar
   los adapters legacy.
   <br>*T8.3 (#209)*: el flag es `AGENT_ENGINE` (`adapters` por defecto |
-  `capabilities`). Cada agente declara en `alejandria.py` **qué capacidades
+  `capabilities`). Cada agente declara en `pipeline_templates.py` **qué capacidades
   compone**; en modo `capabilities` el motor las resuelve del registro y se las
   inyecta, y en modo `adapters` el agente usa sus imports de siempre. Nada del
   camino viejo se ha borrado. Hay un test de paridad sobre el flujo completo y
@@ -148,7 +148,7 @@ capacidades exponen un *schema* de entradas/salidas estable que el grafo conecta
 
 | Riesgo | Impacto | Mitigación |
 |--------|---------|------------|
-| Romper AlejandrIA al generalizar adapters | Alto | Tests de **paridad** por adapter antes de sustituir; *feature flag* adapter↔capacidades; nada se borra hasta pasar paridad (AC5, AC8). |
+| Romper Publicaciones al generalizar adapters | Alto | Tests de **paridad** por adapter antes de sustituir; *feature flag* adapter↔capacidades; nada se borra hasta pasar paridad (AC5, AC8). |
 | Migración RAG entre colecciones | Medio | Script de migración idempotente + *rollback*; *namespace* nuevo conviviendo con el viejo durante la transición (AC6). |
 | Refactor transversal de imports | Medio | Pasos pequeños y PRs independientes; CI verde en cada paso. |
 | Rutas de `.agent.md` rotas al mover | Bajo | *Loader* centralizado con ruta basada en el paquete; sin rutas relativas dispersas (AC4). |
@@ -157,7 +157,7 @@ capacidades exponen un *schema* de entradas/salidas estable que el grafo conecta
 
 - **Unitarias:** registro de capacidades (schema/contratos); *loader* de paquetes;
   `ProjectContext`; *project scoping* en repos.
-- **Integración / paridad:** ejecutar el flujo AlejandrIA actual y el reconstruido
+- **Integración / paridad:** ejecutar el flujo Publicaciones actual y el reconstruido
   desde `template.yaml` con el mismo input y comparar salida (AC5, AC8).
 - **Aislamiento:** dos proyectos con RAG distinto; verificar que no hay fuga (AC6) —
   reutiliza el escenario del bug del PR #202.
@@ -194,12 +194,12 @@ tasks:
     depends_on: [T8.1]
     acceptance: [AC3]
   - id: T8.3
-    title: "Reescribir adapters de AlejandrIA como composicion de capacidades con tests de paridad"
+    title: "Reescribir adapters de Publicaciones como composicion de capacidades con tests de paridad"
     sev: high
     depends_on: [T8.2]
     acceptance: [AC5, AC8]
   - id: T8.4
-    title: "projects/ en filesystem: empaquetar AlejandrIA (template.yaml + agents) y loader; seed clona"
+    title: "projects/ en filesystem: empaquetar Publicaciones (template.yaml + agents) y loader; seed clona"
     sev: high
     depends_on: [T8.3]
     acceptance: [AC4, AC5]

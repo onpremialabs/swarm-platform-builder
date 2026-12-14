@@ -18,7 +18,7 @@
   si `role == "admin"`; para otros roles sigue vigente. Compuerta y 409 intactos.
 - `routers/articles.py`: `_publish_through_the_gate` (común a `approve` y `publish`) pasa la opción en sus dos
   llamadas a `approval_denial`. `self_approved` ya se registraba por `autor == quien aprueba`.
-- `projects/paper-cientifico/template.yaml`: `admin_self_approval: true`. `alejandria-magazine` no cambia.
+- `projects/paper-cientifico/template.yaml`: `admin_self_approval: true`. `publicaciones` no cambia.
 - SPEC-032 (AC8 y AC18) y ADR-0013 (decisión 5): documentan la excepción por rol.
 - `tests/test_admin_self_approval.py`: validación y las cuatro combinaciones, por `/approve` y `/publish`.
 

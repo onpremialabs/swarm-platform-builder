@@ -26,7 +26,7 @@ y dos sinónimos son ortogonales. Cuatro consecuencias, todas verificadas en el
 código antes de tocar nada:
 
 1. **Escribía donde leen los agentes.** `project.collection(QDRANT_COLLECTION)` da
-   `p_<proyecto>__rag_docs`, y los tres perfiles de `alejandria-magazine` declaran
+   `p_<proyecto>__rag_docs`, y los tres perfiles de `publicaciones` declaran
    `rag_collection: rag_docs`, que `collection_for_state` compone igual. El
    Investigador buscaba con embeddings reales en un índice contaminado de hashes.
 2. **Y lo que escribía era irrecuperable.** El payload iba **sin `agent_name`**, y

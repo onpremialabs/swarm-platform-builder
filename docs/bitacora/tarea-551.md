@@ -8,7 +8,7 @@
 - **Dependencias:** ninguna
 
 ### Dónde estaba el problema
-`gate.placeholders` (`backend/projects/alejandria-magazine/template.yaml`) solo admitía
+`gate.placeholders` (`backend/projects/publicaciones/template.yaml`) solo admitía
 literales y `platform/publication_gate/placeholders.py::_pattern` los escapaba todos. No
 había forma de cubrir «[Su Nombre/Autoría]» ni de detectar «Fecha: Octubre 2023
 (Borrador)» en un artículo creado el 15-sep-2026.
@@ -43,13 +43,13 @@ había forma de cubrir «[Su Nombre/Autoría]» ni de detectar «Fecha: Octubre 
   `article.created_at`. La compuerta no nombra agentes: el dato llega por el servicio.
 - `template.yaml`: regex de autoría sin rellenar (`[Su Nombre/Autoría]`, `[Your Name]`,
   `[Autor]`; no casa con enlaces `[Autor](url)`) y `gate.dates` con las etiquetas de
-  AlejandrIA.
+  Publicaciones.
 - `tests/test_gate_marker_regex_dates.py` (nuevo).
 
 ### Definition of Done
 - [x] **AC2** — La compuerta admite `regex:` además de literales; «[Su Nombre/Autoría]» y
   «Fecha: Octubre 2023» en un artículo creado en sept-2026 dan `placeholders` `failed`
-  (bloqueante), probado con la plantilla real de AlejandrIA y por `evaluate_gate`.
+  (bloqueante), probado con la plantilla real de Publicaciones y por `evaluate_gate`.
 - [x] Regex inválida o catastrófica → error al cargar (`TemplateError`), no en ejecución.
 - [x] Compatibilidad: la lista de literales actual funciona igual (test de regresión).
 - [x] Falsos positivos: citas «(García, 2019)», años en el cuerpo y fechas válidas no bloquean.
@@ -61,7 +61,7 @@ Desde `backend/`, con `DEBUG=true SECRET_KEY=ci-secret-not-for-prod`:
 - `python -m pytest -q tests/test_gate_marker_regex_dates.py tests/test_gate_placeholders.py
   tests/test_publication_gate.py` → 86 passed (una primera pasada dio 1 fallo en
   `gate.dates: []`, que `or {}` tragaba; corregido).
-- `tests/test_publication_gate.py::test_la_plantilla_de_alejandria_declara_la_compuerta`
+- `tests/test_publication_gate.py::test_la_plantilla_de_publicaciones_declara_la_compuerta`
   comparaba la lista entera con los literales; ahora compara los literales y exige que
   haya `regex:`.
 - Suite completa (`python -m pytest -q`, tras los últimos cambios) → 1542 passed,

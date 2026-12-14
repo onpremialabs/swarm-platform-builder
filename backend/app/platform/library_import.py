@@ -208,7 +208,7 @@ async def import_dois(
 ) -> List[Dict[str, Any]]:
     resultados: List[Dict[str, Any]] = []
     sess = rr.open_session(UPLOAD_RESOLVER, fetch=fetch or rr.fetch_for(QUIEN_LITERATURA),
-                           metrics=rr.NO_METRICS, user_agent="AlejandrIA-LibraryImport/1.0")
+                           metrics=rr.NO_METRICS, user_agent="OnpremAgentFactory-LibraryImport/1.0")
     for doi in parse_dois(text)[:MAX_ENTRIES]:
         if await library.find_by_doi(session, project_id, doi) is not None:
             resultados.append(_result(doi, DUPLICATE, "ya está en la biblioteca del proyecto"))

@@ -1,12 +1,12 @@
-# Guía para colaboradores: «AlejandrIA por dentro»
+# Guía para colaboradores: «Onprem Agent Factory por dentro»
 
 Página interactiva para quien se incorpora al proyecto: qué es, su arquitectura, las
 tareas abiertas en un Gantt sin fechas con sus dependencias y cómo trabajar (ejecutar
 una tarea con `/resolve-task`, añadir tareas o épicas, regenerar la página).
 
-- **Página generada:** `docs/public/onboarding/alejandria-por-dentro.html`. Se abre
+- **Página generada:** `docs/public/onboarding/agent-factory-por-dentro.html`. Se abre
   directamente en el navegador, y la web de documentación la sirve en
-  `/onboarding/alejandria-por-dentro.html` (`cd docs && npm run dev`).
+  `/onboarding/agent-factory-por-dentro.html` (`cd docs && npm run dev`).
 - **Generador:** `scripts/build_onboarding.py`.
 
 ## Regenerar

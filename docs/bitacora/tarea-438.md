@@ -60,4 +60,4 @@ Migración probada en SQLite (paridad con `create_all`). **No se ha ejecutado co
 
 - La reevaluación por API depende de las fuentes del último informe; para una primera evaluación de un
   artículo sin informe llamará al pipeline (T20.9), no a este endpoint.
-- El proyecto de la compuerta es el de AlejandrIA (`alejandria.package().gate`), igual que `GET /flows/rules`.
+- El proyecto de la compuerta es el de Publicaciones (`pipeline_templates.package().gate`), igual que `GET /flows/rules`.

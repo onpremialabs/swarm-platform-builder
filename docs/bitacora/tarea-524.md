@@ -35,7 +35,7 @@ qué bases bibliográficas usa un proyecto.
   de la compuerta a un mapa `quien -> hosts` (`_HOSTS_POR_QUIEN`). Con
   `EGRESS_ALLOWED_DOMAINS` definida los hosts solo se suman para ese `quien`; la
   compuerta conserva los suyos y `fetch_url` no gana ninguno.
-- `projects/loader.py` + `projects/alejandria-magazine/template.yaml`: bloque
+- `projects/loader.py` + `projects/publicaciones/template.yaml`: bloque
   `research.sources` (por defecto `[openalex, crossref]`), validado al cargar; base
   desconocida, lista vacía/repetida o clave desconocida -> `TemplateError`. No se añade
   `research.min_sources` (T22.5): hasta entonces se rechaza como clave desconocida.

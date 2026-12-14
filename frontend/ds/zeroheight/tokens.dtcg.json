@@ -1,26 +1,26 @@
 {
   "$schema": "https://tr.designtokens.org/format/",
   "meta": {
-    "name": "AlejandrIA Magazine Design System",
+    "name": "Onprem Agent Factory Design System",
     "version": "1.0.0",
-    "description": "Design tokens for AlejandrIA Magazine — a scientific content-creation and publishing platform. Built on SLDS2 token structure with an editorial publishing layer.",
+    "description": "Design tokens for Onprem Agent Factory — a scientific content-creation and publishing platform. Built on SLDS2 token structure with an editorial publishing layer.",
     "source": "colors_and_type.css"
   },
 
   "color": {
-    "$description": "Color primitives and semantic tokens for AlejandrIA Magazine",
+    "$description": "Color primitives and semantic tokens for Onprem Agent Factory",
 
     "primitive": {
       "$description": "Raw palette stops. Do not reference directly in product UI — use semantic tokens.",
 
       "blue": {
-        "$description": "AlejandrIA Blue (SLDS2 brand blue family)",
+        "$description": "Factory Blue (SLDS2 brand blue family)",
         "05":  { "$value": "#eaf4ff", "$type": "color", "$description": "Lightest blue tint — selected/active state backgrounds" },
         "10":  { "$value": "#d6eaff", "$type": "color", "$description": "Light blue tint" },
         "20":  { "$value": "#aad5fb", "$type": "color", "$description": "Mid-light blue" },
         "40":  { "$value": "#4ea0ee", "$type": "color", "$description": "Accent azure" },
         "50":  { "$value": "#1b96ff", "$type": "color", "$description": "Azure accent" },
-        "60":  { "$value": "#0176d3", "$type": "color", "$description": "PRIMARY — AlejandrIA Blue, SLDS2 brand blue" },
+        "60":  { "$value": "#0176d3", "$type": "color", "$description": "PRIMARY — Factory Blue, SLDS2 brand blue" },
         "70":  { "$value": "#005fb2", "$type": "color", "$description": "Brand hover state" },
         "80":  { "$value": "#014486", "$type": "color", "$description": "Brand active / deep state" },
         "95":  { "$value": "#022a52", "$type": "color", "$description": "Deep navy" }
@@ -95,7 +95,7 @@
       "$description": "Semantic tokens — build product UI with these. Override in dark theme by pointing at lifted primitives.",
 
       "brand": {
-        "default":  { "$value": "{color.primitive.blue.60}", "$type": "color", "$description": "Primary brand action color — AlejandrIA Blue" },
+        "default":  { "$value": "{color.primitive.blue.60}", "$type": "color", "$description": "Primary brand action color — Factory Blue" },
         "hover":    { "$value": "{color.primitive.blue.70}", "$type": "color", "$description": "Brand button / link hover state" },
         "active":   { "$value": "{color.primitive.blue.80}", "$type": "color", "$description": "Brand button / link active/pressed state" },
         "tint":     { "$value": "{color.primitive.blue.05}", "$type": "color", "$description": "Brand tint background — selected rows, active nav items" },
@@ -198,7 +198,7 @@
   },
 
   "typography": {
-    "$description": "Type system for AlejandrIA Magazine — three typefaces, two registers",
+    "$description": "Type system for Onprem Agent Factory — three typefaces, two registers",
 
     "font-family": {
       "serif": {
@@ -224,14 +224,14 @@
       "xs":   { "$value": "0.75rem",   "$type": "dimension", "$description": "12px — captions, overlines" },
       "sm":   { "$value": "0.8125rem", "$type": "dimension", "$description": "13px — small labels, secondary metadata" },
       "base": { "$value": "0.875rem",  "$type": "dimension", "$description": "14px — UI body text (Studio)" },
-      "md":   { "$value": "1rem",      "$type": "dimension", "$description": "16px — reading body minimum (Magazine)" },
+      "md":   { "$value": "1rem",      "$type": "dimension", "$description": "16px — reading body minimum (Publicaciones)" },
       "lg":   { "$value": "1.125rem",  "$type": "dimension", "$description": "18px — UI subheadings, lead text" },
       "xl":   { "$value": "1.25rem",   "$type": "dimension", "$description": "20px — section titles" },
       "2xl":  { "$value": "1.5rem",    "$type": "dimension", "$description": "24px — page headings (UI)" },
       "3xl":  { "$value": "1.75rem",   "$type": "dimension", "$description": "28px — empty state headings, article h2" },
       "4xl":  { "$value": "2rem",      "$type": "dimension", "$description": "32px — hero titles (UI)" },
       "5xl":  { "$value": "2.625rem",  "$type": "dimension", "$description": "42px — article h1 in .prose" },
-      "6xl":  { "$value": "3.5rem",    "$type": "dimension", "$description": "56px — editorial hero / magazine cover" }
+      "6xl":  { "$value": "3.5rem",    "$type": "dimension", "$description": "56px — editorial hero / publication cover" }
     },
 
     "font-weight": {

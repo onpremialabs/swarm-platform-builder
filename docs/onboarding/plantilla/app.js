@@ -1,4 +1,4 @@
-// Comportamiento de «AlejandrIA por dentro». Los datos llegan en DATA, que genera
+// Comportamiento de «Onprem Agent Factory por dentro». Los datos llegan en DATA, que genera
 // scripts/build_onboarding.py a partir de las specs, GitHub y docs/onboarding/*.yaml.
 (() => {
   const T = DATA.tareas;

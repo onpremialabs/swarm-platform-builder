@@ -15,7 +15,7 @@ a dos capas:
 - **`platform/`** — el *builder* reutilizable: cliente HTTP, stores de sesión y
   proyectos, componentes, y las páginas de construcción (Flow Designer, Agentes,
   Flujos, Documentos, Usuarios, Configuración, selección de proyecto).
-- **`projects/alejandria-magazine/`** — las vistas de consumo: artículos, la
+- **`projects/publicaciones/`** — las vistas de consumo: artículos, la
   revista, la maquetación de paper, y el catálogo de agentes del proyecto.
 
 Y, sobre todo: **la dependencia va en un solo sentido**. Hay un test que lo
@@ -23,7 +23,7 @@ comprueba, porque un import al revés no rompe nada visible.
 
 ## Lo que había
 
-**El catálogo de los cinco agentes de AlejandrIA, escrito cuatro veces:**
+**El catálogo de los cinco agentes de Publicaciones, escrito cuatro veces:**
 
 | Dónde | Qué llevaba |
 |---|---|
@@ -41,7 +41,7 @@ componente compartido.
 **Y cinco dependencias más del builder hacia el proyecto**, todas del mismo tipo:
 
 - `FlowDesignerPage` importaba `articleStore` y llamaba a `createArticle`: el
-  botón «Ejecutar» del builder creaba el objeto de dominio de AlejandrIA.
+  botón «Ejecutar» del builder creaba el objeto de dominio de Publicaciones.
 - `FlowDesignerPage` subía las fuentes RAG a `'investigador'`, por nombre.
 - `FlowsPage` decidía si un flujo publica solo con
   `flow_sequence.includes('publicador')`.
@@ -82,16 +82,16 @@ necesita un dato nuevo del proyecto, se añade un registro; no se importa.
   si este se arregla y nadie actualiza la lista**. Como en los lints de E7: una
   excepción escrita es revisable; una tolerancia silenciosa en el umbral, no.
 - **`AgentsPage` conserva los agentes de los otros cuatro tipos de proyecto**
-  (desarrollo, marketing, tiqueting, diseño). No son de AlejandrIA y todavía no
+  (desarrollo, marketing, tiqueting, diseño). No son de Publicaciones y todavía no
   tienen `template.yaml`: viven como listas en `backend/app/shared/agents_seed.py`.
-  Cuando se empaqueten, esa lista se vacía igual que se vació la de AlejandrIA.
+  Cuando se empaqueten, esa lista se vacía igual que se vació la de Publicaciones.
 - **`services/api.js` se borra.** Era código muerto —nadie lo importaba— con su
   propio cliente axios sin el interceptor de sesión ni la cabecera `X-Project-Id`
   de T8.5. Quien lo hubiera importado habría hecho peticiones sin autenticar y sin
   proyecto.
 - **`catalog.js` pasa a `catalog.jsx`**: lleva JSX (el icono de cada agente y el
   panel de ayuda), y Vite necesita la extensión para transformarlo.
-- **El entry público se mueve con su proyecto** (`projects/alejandria-magazine/public/`)
+- **El entry público se mueve con su proyecto** (`projects/publicaciones/public/`)
   y `index.public.html` apunta ahí: la revista es una vista de consumo.
 
 ## Test nuevo

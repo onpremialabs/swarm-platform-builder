@@ -4,12 +4,12 @@
 
 - **Rama:** `fix/bug-005-volver-un-clic`
 - **PR:** [#418](https://github.com/onpremialabs/swarm-platform-builder/pull/418) → `develop` (`Closes #413`)
-- **Origen:** informe de pruebas funcionales; plan `plan_fix_alejandria_magazine.md`
+- **Origen:** informe de pruebas funcionales; plan `plan_fix_publicaciones.md`
 - **Dependencias:** ninguna.
 
 ### Dónde estaba el problema
 
-`frontend/src/projects/alejandria-magazine/pages/PaperDesignPage.jsx`. «Volver» hacía
+`frontend/src/projects/publicaciones/pages/PaperDesignPage.jsx`. «Volver» hacía
 `navigate(-1)`, que depende del historial de sesión. La vista previa es un
 `<iframe srcDoc={html}>` que se repinta tras cada edición (con debounce). Cambiar el
 `srcdoc` de un iframe ya cargado es una navegación del iframe y puede añadir entradas

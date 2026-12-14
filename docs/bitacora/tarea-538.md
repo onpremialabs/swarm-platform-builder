@@ -12,7 +12,7 @@
 - **Falla cerrada (ADR-0011):** red, 5xx, 429, JSON inválido, forma inesperada o tiempo agotado dejan la referencia `not_verified` (bloquea). En la evidencia solo se guarda un código fijo (`crossref_unavailable` / `crossref_bad_response`), nunca el texto de la excepción, que puede llevar la URL. Un 404 de Crossref, una referencia sin DOI o un DOI de DataCite (`10.48550/`) no se juzgan aquí: lo cubre `reference_existence`.
 - **Severidad configurable** (`gate.retractions` en `template.yaml`): `retracted: block|warn` (por defecto `block`) y `concern: block|warn` (por defecto `warn`). Con `warn` el criterio pasa pero el aviso queda en la evidencia (`severity: warn`). Declarar el bloque activa el criterio; sin él la compuerta no cambia (así no se alteran otros proyectos ni tests).
 - `config.py`: `GateConfig.retractions` y validación al cargar. `gate.py`: ejecuta el criterio tras los demás sobre las fuentes ya enriquecidas, con el mismo `fetch`/`sleep`/`clock` (cambio mínimo; no toca `citations.py` ni el criterio de soporte de T23.3). `explain.py`: resumen (`retracted`, `concern`, `unchecked`, `warnings`).
-- `template.yaml` de AlejandrIA: activa el criterio y lo asigna a `investigador` en `gate.responsible`.
+- `template.yaml` de Publicaciones: activa el criterio y lo asigna a `investigador` en `gate.responsible`.
 - Frontend `gate.js`: etiqueta y líneas de resumen del criterio (sin esto el informe mostraba el código crudo).
 - `docs/governance/data-retention.md`: qué sale a Crossref (solo el DOI), sin tabla nueva ni caché persistente.
 - Tests: `backend/tests/test_gate_retractions.py` (20 casos, `fetch` simulado) y ajuste de `test_publication_gate.py` (la plantilla ahora declara un criterio más).

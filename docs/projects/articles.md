@@ -8,7 +8,7 @@ El flujo de revisión humana complementa la revisión automática del agente Rev
 2. El autor pulsa **Enviar a revisión** → estado pasa a `in_review`.
 3. El **admin** accede a **Artículos en revisión** y abre el artículo.
 4. El admin puede:
-   - **Aprobar** → el artículo pasa a `published` y aparece en la revista pública.
+   - **Aprobar** → el artículo pasa a `published` y aparece en Publicaciones.
    - **Rechazar** → vuelve a `draft` con un comentario visible para el autor.
 5. El autor recibe una **notificación** con el resultado.
 

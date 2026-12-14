@@ -118,7 +118,7 @@ diferencia entre informar y decorar.
 **Ficheros afectados:** `backend/app/platform/engine/` (variante de `GraphSpec`),
 `backend/app/platform/capabilities/rag.py` (alcance por documento),
 `backend/app/routers/agents.py` (parámetros de ejecución), el emisor SSE,
-`frontend/src/platform/` y `frontend/src/projects/alejandria-magazine/pages/ExecutionPage.jsx`.
+`frontend/src/platform/` y `frontend/src/projects/publicaciones/pages/ExecutionPage.jsx`.
 
 ## 5. Riesgos y mitigaciones
 

@@ -27,7 +27,7 @@ estructura mínima propia ni etiqueta en Referencias.
 - Tipo de documento: `library_documents.document_type` (migración Alembic `0016`, relleno `other`
   para lo ya declarado); `library.declare_author_provided(document_type=...)` y endpoint lo
   registran; `investigador.py` lo pasa en `sources` junto con `author_provided_by`.
-- `projects/alejandria-magazine/template.yaml`: `author_supplied: warn` (ADR-0013).
+- `projects/publicaciones/template.yaml`: `author_supplied: warn` (ADR-0013).
 - `frontend/.../gate.js`: líneas del informe para la clase. SPEC-032 AC17: nota de implementación.
 
 ### Definition of Done

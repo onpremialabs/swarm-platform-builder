@@ -14,7 +14,7 @@ conocía esos tres. El backend ya servía además `paper.zip`, `paper.csl.json`,
 en `/exports` y las cabeceras de aviso; la UI no ofrecía nada de eso.
 
 ### Qué se hizo y por qué
-- **`projects/alejandria-magazine/exportMenu.js` (nuevo, puro):** qué acciones ofrecer según `/exports`, parámetros de
+- **`projects/publicaciones/exportMenu.js` (nuevo, puro):** qué acciones ofrecer según `/exports`, parámetros de
   consulta (`draft=true` en borrador; `template=<id>` solo si no es la por defecto y solo en `.tex`/`.zip`/`.pdf`),
   validación de la plantilla elegida contra el catálogo, URL de plantillas oficiales (solo `https`), avisos a partir de
   cabeceras y clasificación de errores de descarga (409/422 plantilla/403/404). Sin React ni red: se prueba con `node`.
@@ -33,7 +33,7 @@ en `/exports` y las cabeceras de aviso; la UI no ofrecía nada de eso.
   accesibilidad por construcción y la capa).
 
 ### Decisiones
-- **Capa:** el menú vive en `projects/alejandria-magazine/`, no en `platform/`. Habla del artículo de AlejandrIA y de su
+- **Capa:** el menú vive en `projects/publicaciones/`, no en `platform/`. Habla del artículo de Publicaciones y de su
   API (`articlesApi`); moverlo a `platform/` obligaría a un registro nuevo sin otro consumidor. `platform/` no se toca.
 - **Un solo flujo de descarga:** no se creó otro cliente; se amplió el existente.
 - **Sin selector si solo hay `generic`** (`hasTemplateChoice`). La opción por defecto la manda el backend (`default: true`).
@@ -58,7 +58,7 @@ en `/exports` y las cabeceras de aviso; la UI no ofrecía nada de eso.
 - [x] Menú que unifica la tarjeta «Descargas» (sin mantener las dos) y selector de plantilla con licencia y enlaces oficiales.
 
 ### Verificación (desde `C:\Proyectos\wt-574`, con junction a `node_modules` del repo principal)
-- `node --test frontend/src/projects/alejandria-magazine/exportMenu.test.mjs` → 10 passed.
+- `node --test frontend/src/projects/publicaciones/exportMenu.test.mjs` → 10 passed.
 - `npm run build` y `npm run build:public` (en `frontend/`) → OK.
 - `python scripts/check_i18n.py` → OK (paridad; deuda en línea base sin aumentar: 2). `check_async_states.py` → OK.
   `check_design_tokens.py` → OK. `validate_specs.py` → OK.

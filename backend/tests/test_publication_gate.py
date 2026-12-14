@@ -13,7 +13,7 @@ from app.platform.publication_gate.gate import evaluate_gate
 from app.platform.publication_gate.placeholders import DEFAULT_PLACEHOLDERS
 from app.platform.publication_gate.structure import check_structure
 
-GATE = load("alejandria-magazine").gate
+GATE = load("publicaciones").gate
 
 IMRAD_ES = """# Título
 
@@ -94,7 +94,7 @@ def test_texto_sin_encabezados_falla_y_sin_diccionario_no_se_verifica():
 # ── Configuración y validación al cargar ────────────────────────────────────
 
 
-def test_la_plantilla_de_alejandria_declara_la_compuerta():
+def test_la_plantilla_de_publicaciones_declara_la_compuerta():
     assert GATE is not None
     # AC1: los literales son la lista cerrada, sin deriva; los `regex:` los añade SPEC-037/AC2.
     literales = tuple(m for m in GATE.placeholders if not m.startswith("regex:"))
@@ -107,7 +107,7 @@ def test_la_plantilla_de_alejandria_declara_la_compuerta():
 
 def _plantilla(tmp_path, cambio):
     raiz = tmp_path / "proyecto"
-    origen = loader.PROJECTS_ROOT / "alejandria-magazine"
+    origen = loader.PROJECTS_ROOT / "publicaciones"
     import shutil
 
     shutil.copytree(origen, raiz)

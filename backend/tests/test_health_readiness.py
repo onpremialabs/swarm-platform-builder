@@ -60,7 +60,7 @@ async def test_liveness_is_200_and_keeps_its_shape(client):
     async with client as ac:
         response = await ac.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "healthy", "service": "alejandria_backend"}
+    assert response.json() == {"status": "healthy", "service": "agent_factory_backend"}
 
 
 @pytest.mark.asyncio

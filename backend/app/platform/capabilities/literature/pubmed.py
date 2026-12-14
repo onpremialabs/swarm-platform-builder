@@ -14,7 +14,7 @@ from app.platform.capabilities.literature.transport import ApiSession, json_then
 
 ESEARCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 EFETCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
-HERRAMIENTA = "AlejandrIA-LiteratureDiscovery"
+HERRAMIENTA = "OnpremAgentFactory-LiteratureDiscovery"
 _MESES = {m: f"{i:02d}" for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 

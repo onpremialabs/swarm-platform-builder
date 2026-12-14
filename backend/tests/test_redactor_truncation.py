@@ -65,8 +65,8 @@ def test_el_motivo_de_parada_del_proveedor_manda_sobre_el_texto():
 
 
 def _secciones():
-    from app.modules.agents.domain import alejandria
-    return draft_integrity.required_sections(alejandria.package().gate)
+    from app.modules.agents.domain import pipeline_templates
+    return draft_integrity.required_sections(pipeline_templates.package().gate)
 
 
 def test_un_stop_normal_ya_no_exculpa_al_texto_cortado():
@@ -261,7 +261,7 @@ def test_un_perfil_con_limite_invalido_no_carga(tmp_path):
 def test_el_perfil_del_redactor_carga_con_su_limite():
     from app.platform.projects import loader
 
-    perfil = ROOT_DIR / "projects" / "alejandria-magazine" / "agents" / "redactor.agent.md"
+    perfil = ROOT_DIR / "projects" / "publicaciones" / "agents" / "redactor.agent.md"
     loader._validar_limites_perfil("redactor", perfil)
 
 

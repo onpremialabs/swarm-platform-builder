@@ -1,8 +1,8 @@
-# AlejandrIA Magazine — Design System
+# Onprem Agent Factory — Design System
 
 > *Where rigorous science meets calm, modern publishing.*
 
-**AlejandrIA Magazine** (AlejandrIA Magazine) is an agentic editorial platform for
+**Onprem Agent Factory** (Onprem Agent Factory) is an agentic editorial platform for
 researchers and editors: a personal workspace where authors design multi-agent AI
 flows (the **Flow Designer**) to research, draft, review, format, and publish
 technical and scientific articles, with a controlled `draft → in_review → approved →
@@ -25,7 +25,7 @@ recorded so you can explore further and improve fidelity.
 
 | Source | Location | What it gave us |
 |---|---|---|
-| **AlejandrIA codebase** | `alejandria-magazine/` (local mount) | Product domain, page structure, the existing `index.css` token set, agent metadata, editorial workflow |
+| **Onprem Agent Factory codebase** | `publicaciones/` (local mount) | Product domain, page structure, the existing `index.css` token set, agent metadata, editorial workflow |
 | ↳ key files | `frontend/src/index.css`, `pages/*.jsx`, `components/flow/AgentNode.jsx`, `DESIGN.md`, `README.md` | Foundations & component behaviour |
 | **Salesforce Lightning Design System** | https://github.com/salesforce-ux/design-system | Token *structure* + values: `design-tokens/aliases/{colors,spacing,font-size,border-radius,font-family}.yml`. Explore this repo to deepen any SLDS-aligned work. |
 | **SLDS reference** | https://www.lightningdesignsystem.com | Live component patterns & SLDS2 guidance |
@@ -39,7 +39,7 @@ recorded so you can explore further and improve fidelity.
 
 ---
 
-## Content fundamentals — how AlejandrIA writes
+## Content fundamentals — how Onprem Agent Factory writes
 
 The product and its content are **bilingual, Spanish-first**. Product chrome (nav,
 buttons, toasts, empty states) is written in **Spanish**; scientific content itself is
@@ -91,7 +91,7 @@ ink-navy type, one confident blue for action, restraint everywhere else. The rea
 layer is generous and typographic — serif body at a comfortable measure, lots of air.
 
 **Color** (see `colors_and_type.css`, `preview/colors-*`)
-- **Primary — AlejandrIA Blue `#0176D3`** (SLDS2 brand blue). Hover `#005FB2`, active
+- **Primary — Factory Blue `#0176D3`** (SLDS2 brand blue). Hover `#005FB2`, active
   `#014486`. Used for primary actions, links, selection, focus rings. Tint `#EAF4FF`
   backs selected/active states.
 - **Neutrals — SLDS "cloud" ramp.** Canvas `#F4F6F9` (Link Water), surfaces `#FFFFFF`,
@@ -178,8 +178,8 @@ sans + Lucide icons. No gradient fills, no colored left-border-only cards.
 - **No emoji** in shipped UI or content. **No Unicode dingbats** as icons. Arrows in
   flows use Lucide `arrow-right`, not `→` glyphs (except in code/payload samples).
 - **Logo**: `assets/logomark.svg` (pediment "A" monogram in a blue tile) and
-  `assets/wordmark.svg` (mark + "Alexandria" serif + "MAGAZINE" eyebrow). The monogram
-  reads as the classical façade of the Library of Alexandria. Min mark size 24px; keep
+  `assets/wordmark.svg` (mark + "Onprem" serif + "AGENT FACTORY" eyebrow). The monogram
+  reads as a classical façade. Min mark size 24px; keep
   ½-tile clear space. On dark/photo backgrounds use the white-on-blue tile.
 
 ---
@@ -197,11 +197,11 @@ sans + Lucide icons. No gradient fills, no colored left-border-only cards.
 | `assets/` | `logomark.svg`, `wordmark.svg` |
 | `preview/` | 30+ Design-System cards (foundations + components) shown in the DS tab |
 | `ui_kits/studio/` | **Studio** UI kit — the authoring app (auth, Flow Designer, execution, articles, review). `index.html` is an interactive click-through. |
-| `ui_kits/magazine/` | **Magazine** UI kit — the public reading layer (home grid + long-form reader). The Content System in action. |
+| `ui_kits/publications/` | **Publicaciones** UI kit — the public reading layer (home grid + long-form reader). The Content System in action. |
 
 **Theming:** every artifact supports **light & dark** — add `data-theme="dark"` (or
 class `.dark`) to any ancestor and the semantic tokens flip. See `tokens.md`.
 
 **Products / surfaces covered:** (1) **Studio** — the agentic authoring workspace;
-(2) **Magazine** — the reader-facing publication. No slide template was provided, so no
+(2) **Publicaciones** — the reader-facing publication. No slide template was provided, so no
 sample slides are included.

@@ -27,7 +27,7 @@ que acompaña. Evidencia:
   pero **nada las conecta**. `save_citation_map` y `to_citation_inputs`
   (`platform/citations.py`) no tienen ningún llamador fuera de ese módulo, así que el mapa
   de AC1 no se guarda en ninguna ejecución. Consecuencias: el criterio `citation_support`
-  (T23.3) no puede declararse en `projects/alejandria-magazine/template.yaml` sin bloquear
+  (T23.3) no puede declararse en `projects/publicaciones/template.yaml` sin bloquear
   toda publicación por `no_citations`; la pestaña Fuentes (T23.6) muestra siempre el estado
   vacío; y el juez (T23.4) no tendría fragmentos que juzgar fuera de los tests. Además, el
   enlace «documento/página» de la pestaña apunta a `/dashboard/documents?doc=…&page=…` y
@@ -75,7 +75,7 @@ que acompaña. Evidencia:
 - [ ] **AC8** — *Given* el harness EDD *When* se añaden los datasets *Then* una
   métrica `citation_support` distingue casos golden y regressions y se ejecuta en
   modo `live` además de `replay`.
-- [ ] **AC9** — *Given* una ejecución completa de AlejandrIA en la que el Redactor produce
+- [ ] **AC9** — *Given* una ejecución completa de Publicaciones en la que el Redactor produce
   un borrador con citas *When* termina el flujo y el texto final está fijado *Then* el mapa
   cita→fragmento se guarda con `save_citation_map` **versionado con la huella del texto
   final** (el que evalúa la compuerta, no el de salida del Redactor si el Formateador lo

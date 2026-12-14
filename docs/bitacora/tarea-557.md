@@ -29,7 +29,7 @@ veraz: un flujo sin Publicador no revisa nada, simplemente no publica.
      asignación directa, `setattr(..., "status", PUBLISHED)`, `status=PUBLISHED` en
      constructores/`.values()`/`dict(...)`, `{"status": PUBLISHED}` o SQL crudo
      `UPDATE ... SET status = 'published'`. Verificado por mutación: un `setattr` y un
-     `dict(status=...)` añadidos a `routers/magazine.py` lo hicieron fallar.
+     `dict(status=...)` añadidos a `routers/publications.py` lo hicieron fallar.
   2. `assign_published` solo se llama desde tres sitios declarados (siembra de desarrollo,
      Publicador con proyecto sin `gate:`, `routers/articles.py`) y con la decisión
      prevista; en `articles.py` la decisión sale de `can_publish` (409 si no permitida) o
@@ -50,7 +50,7 @@ veraz: un flujo sin Publicador no revisa nada, simplemente no publica.
   `ENABLE_DEV_SEED`.
 - Dos excepciones **deliberadas** y ahora fijadas por test: `legacy_decision()` (un proyecto
   que no declara `gate:` publica sin compuerta, tanto en el Publicador como en
-  `approve`/`publish`) y `dev_seed_decision()`. AlejandrIA declara `gate:`, por lo que no
+  `approve`/`publish`) y `dev_seed_decision()`. Publicaciones declara `gate:`, por lo que no
   le afectan; un proyecto nuevo sin `gate:` sí publicaría sin control (fuera de alcance).
 
 ### Definition of Done

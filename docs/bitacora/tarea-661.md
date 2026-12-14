@@ -25,7 +25,7 @@ en «(HarnessDev, 2024» sin Discusión, el proveedor dijo parada normal y el te
 - `references` no se exige al Redactor (`SECCIONES_FUERA_DEL_REDACTOR`): el Formateador construye la
   lista en código y el prompt del Redactor no la pide.
 - `adapters/redactor.py` (bloque de truncado únicamente): resuelve las secciones desde
-  `alejandria.package().gate`; si el corte es solo heurístico y no hay más presupuesto que dar, igual se
+  `pipeline_templates.package().gate`; si el corte es solo heurístico y no hay más presupuesto que dar, igual se
   reintenta una vez con el mismo presupuesto (antes fallaba sin reintentar). Si persiste, el paso falla
   con motivo y no avanza al Revisor. No se tocó el prompt ni el manejo de citas.
 - **Plantilla propia y esquema del autor (`article_outline`)**: decisión — no se exigen secciones

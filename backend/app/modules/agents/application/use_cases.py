@@ -24,7 +24,7 @@ from app.models import (
     AgentProfileModel, AgentRunModel, AgentRunStepModel, ArticleModel, ArticleStatus,
 )
 from app.modules.agents.domain.entities import AgentState
-from app.modules.agents.domain import alejandria
+from app.modules.agents.domain import pipeline_templates
 from app.platform.projects import generated, profiles as project_profiles
 from app.platform.projects.resolution import slug_for_project_id, slug_from_state
 from app.platform.engine.agents import (
@@ -516,17 +516,17 @@ def make_node_wrapper(agent_name: str, run_fn):
 #: Compatibilidad: el bucle de revisión es un dato de la plantilla del proyecto
 #: (`template.yaml`) y el enrutado lo fabrica el motor. Se mantienen estos nombres
 #: porque hay código y tests que los importan, pero delegan.
-MAX_REVIEW_LOOPS = alejandria.review_loop().max_loops
+MAX_REVIEW_LOOPS = pipeline_templates.review_loop().max_loops
 
 
 def _next_after_revisor(flow: List[str]) -> str:
     """Nodo que sigue al revisor en el flujo, o el final."""
-    return next_after(flow, alejandria.review_loop().reviewer)
+    return next_after(flow, pipeline_templates.review_loop().reviewer)
 
 
 def route_after_revisor(state: AgentState) -> str:
     """Arista condicional tras el revisor, construida desde el bucle del proyecto."""
-    return make_review_router(alejandria.review_loop(slug_from_state(state)))(state)
+    return make_review_router(pipeline_templates.review_loop(slug_from_state(state)))(state)
 
 
 async def _load_project_agents(
@@ -571,7 +571,7 @@ def _loops_for_flow(
     def profile_of(name: str) -> Dict[str, Any]:
         return project_agents.get(name) or load_agent_profile(name) or {}
 
-    loops = list(alejandria.loops(project_slug))
+    loops = list(pipeline_templates.loops(project_slug))
     declared = {loop.reviewer for loop in loops}
     for position, name in enumerate(flow):
         if name in declared or get_agent(name) is not None:
@@ -745,7 +745,7 @@ class Orchestrator:
     ) -> Any:
         """Compila el grafo del flujo pedido (SPEC-013 / T8.3).
 
-        El motor ya no conoce a los agentes ni al bucle de AlejandrIA: la forma
+        El motor ya no conoce a los agentes ni al bucle de Publicaciones: la forma
         del pipeline sale de `GraphSpec` y los nodos del registro de agentes. Lo
         que antes eran tres condiciones con el nombre `"revisor"` escrito dentro
         del orquestador es ahora la declaración del proyecto.
@@ -762,7 +762,7 @@ class Orchestrator:
         project_slug: Optional[str],
         project_agents: Optional[Dict[str, Dict[str, Any]]],
     ) -> Any:
-        alejandria.register_project(project_slug)
+        pipeline_templates.register_project(project_slug)
         project_agents = project_agents or {}
         # La secuencia la pide quien lanza el pipeline (puede ser un subconjunto:
         # reejecutar solo revisor+formateador); los bucles los pone la plantilla.
@@ -815,7 +815,7 @@ class Orchestrator:
         """
         # Plantilla del proyecto del artículo (T27.6c): bucle, compuerta, abstención...
         project_slug = await slug_for_project_id(project.project_id if project else None)
-        alejandria.register_project(project_slug)
+        pipeline_templates.register_project(project_slug)
         project_agents = await _load_project_agents(
             project.project_id if project else None, flow_sequence,
         )

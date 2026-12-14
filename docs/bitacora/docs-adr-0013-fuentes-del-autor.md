@@ -23,7 +23,7 @@
   clases de fuente citable (identificada / aportada por el autor, declarada por una persona); un
   DOI declarado que no resuelve **sigue bloqueando**; el DOI se comprueba en la compuerta tras el
   Formateador y no frena la generación; `min_sources` cuenta fuentes citables; severidad por
-  proyecto `gate.references.author_supplied` (`block` por defecto, AlejandrIA `warn`);
+  proyecto `gate.references.author_supplied` (`block` por defecto, Publicaciones `warn`);
   autoaprobación por proyecto `approval.allow_self_approval` con registro `self_approved`.
 - `docs/adr/0011-…md`: puntero de cabecera y sección «Enmienda 2026-11-23».
   `docs/adr/README.md`: fila de ADR-0013.

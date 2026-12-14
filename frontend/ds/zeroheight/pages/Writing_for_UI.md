@@ -1,6 +1,6 @@
 # Writing for UI
 
-Guía práctica de copy para la interfaz de Alexandria Magazine. Sentence case, verb-first, español, sin adornos.
+Guía práctica de copy para la interfaz de Onprem Agent Factory. Sentence case, verb-first, español, sin adornos.
 
 ---
 

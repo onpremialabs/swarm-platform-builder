@@ -4,8 +4,8 @@
 
 - **Rama:** `docs/specs-paper-cientifico`
 - **PR:** la de esta rama → `develop` (sin issue que cerrar: petición directa del mantenedor)
-- **Origen:** análisis de AlejandrIA Magazine como asistente para escribir un paper
-  científico (informe `docs/reports/analisis-alejandria-paper-cientifico.html`), con
+- **Origen:** análisis de Publicaciones como asistente para escribir un paper
+  científico (informe `docs/reports/analisis-publicaciones-paper-cientifico.html`), con
   capturas de la app local, lectura del código y del repositorio PaperOrchestra
   (Google Research, arXiv 2604.05018).
 
@@ -24,7 +24,7 @@
   | SPEC-039 | E27 | Exportación del manuscrito y plantilla «Paper científico» |
   | SPEC-040 | E28 | Second brain de investigación |
   | SPEC-041 | E29 | Tema claro/oscuro e idioma de la interfaz (es/en) |
-- **Informe de análisis** (`docs/reports/analisis-alejandria-paper-cientifico.html`):
+- **Informe de análisis** (`docs/reports/analisis-publicaciones-paper-cientifico.html`):
   HTML autocontenido con las capturas incrustadas.
 - **Backlog sembrado con `/sdd-sync --apply`** en el Project «Roadmap: calidad,
   evaluación y vistas agénticas»: 9 épicas (#515, #523, #533, #541, #549, #559,

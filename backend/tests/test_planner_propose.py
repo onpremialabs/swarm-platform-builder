@@ -22,7 +22,7 @@ ARTICULO = {"title": "Aerogeles", "focus": "Aislamiento térmico", "keywords": [
 
 @pytest.fixture(scope="module")
 def catalogo():
-    return build_catalog(loader.load("alejandria-magazine"))
+    return build_catalog(loader.load("publicaciones"))
 
 
 def plan_json(nombres, **extra):

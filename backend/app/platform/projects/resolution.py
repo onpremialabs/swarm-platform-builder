@@ -1,15 +1,15 @@
 """A qué plantilla pertenece un proyecto (T27.6c, #713).
 
-Hasta T27.6 el motor leía `alejandria.package()` en todas partes: la compuerta, el
+Hasta T27.6 el motor leía `pipeline_templates.package()` en todas partes: la compuerta, el
 bucle de revisión, la abstención del Investigador, las reglas del Flow Designer, el
 planificador y la exportación. Un proyecto «Paper científico» tenía sus perfiles y su
-flujo, pero esas piezas seguían siendo las de AlejandrIA.
+flujo, pero esas piezas seguían siendo las de Publicaciones.
 
 Aquí se resuelve la pregunta una sola vez: dado un proyecto (o un artículo, que
 siempre pertenece a uno), **¿qué plantilla le toca?** La respuesta sale de su
 `use_case_type`, que casa con el `use_case_type` que declara cada `template.yaml`.
 Los proyectos sin plantilla propia (custom, desarrollo…) y los artículos sin proyecto
-caen en AlejandrIA: es lo que hacían antes, y no cambia nada para ellos.
+caen en Publicaciones: es lo que hacían antes, y no cambia nada para ellos.
 
 Un proyecto **generado** (SPEC-045) tiene su plantilla en la base y no cae en ninguna: si no
 se puede cargar, se lanza `GeneratedTemplateError`.
@@ -27,12 +27,12 @@ from app.platform.projects import generated, loader
 logger = logging.getLogger(__name__)
 
 #: Plantilla por defecto: la que se aplicaba a todos antes de #713.
-DEFAULT_SLUG = "alejandria-magazine"
+DEFAULT_SLUG = "publicaciones"
 _GENERATED = "generated"
 
 
 def slug_for_use_case(use_case_type: Any) -> str:
-    """Slug de la plantilla de un `use_case_type`, con AlejandrIA como respaldo."""
+    """Slug de la plantilla de un `use_case_type`, con Publicaciones como respaldo."""
     valor = getattr(use_case_type, "value", use_case_type)
     if valor is None:
         return DEFAULT_SLUG

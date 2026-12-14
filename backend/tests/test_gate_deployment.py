@@ -155,7 +155,7 @@ def test_el_texto_del_manuscrito_nunca_sale_hacia_crossref_ni_openalex():
                 "container-title": ["Nature"]}})
         return _Resp({"message": {"items": []}, "results": []})
 
-    from app.modules.agents.domain import alejandria
+    from app.modules.agents.domain import pipeline_templates
 
     async def nosleep(_):
         pass
@@ -165,7 +165,7 @@ def test_el_texto_del_manuscrito_nunca_sale_hacia_crossref_ni_openalex():
         {"title": "Sin DOI", "authors": "Alguien", "year": "", "journal": "", "doi": ""},
     ]
     texto = f"## Introducción\n{SECRETO}\n"
-    asyncio.run(evaluate_gate(texto, fuentes, alejandria.package().gate, fetch=fetch, sleep=nosleep))
+    asyncio.run(evaluate_gate(texto, fuentes, pipeline_templates.package().gate, fetch=fetch, sleep=nosleep))
     assert vistas, "el test no ejercitó ninguna consulta"
     assert not any(SECRETO in v for v in vistas)
 
@@ -201,10 +201,10 @@ def test_se_registran_metricas_por_criterio_y_por_resultado_de_referencia():
     async def nosleep(_):
         pass
 
-    from app.modules.agents.domain import alejandria
+    from app.modules.agents.domain import pipeline_templates
 
     asyncio.run(evaluate_gate("## Introducción\nx", [{"title": "T", "authors": "A", "doi": "10.1/z"}],
-                              alejandria.package().gate, fetch=fetch, sleep=nosleep))
+                              pipeline_templates.package().gate, fetch=fetch, sleep=nosleep))
     despues = metrics.render_metrics()[0].decode()
     assert 'publication_gate_criterion_total{criterion="reference_existence",status="not_verified"}' in despues
     assert 'publication_gate_reference_total{outcome="not_verified"}' in despues

@@ -44,9 +44,9 @@ Word tenía que rehacer el texto a mano. No había exportador `.docx` ni un valo
 - **`output.formats`: `docx` es un valor nuevo** (`platform/projects/output.py`, `FORMATOS_SOPORTADOS`), validado al cargar
   con el mismo esquema. A diferencia de `zip`/CSL (derivados de `latex`), el `.docx` no depende de LaTeX ni de motor TeX, así
   que un proyecto puede ofrecerlo solo; derivarlo de `latex` lo habría hecho depender de algo que no usa.
-  `backend/projects/alejandria-magazine/template.yaml` pasa a `formats: [html, latex, docx]` (Python puro, sin motor, misma
+  `backend/projects/publicaciones/template.yaml` pasa a `formats: [html, latex, docx]` (Python puro, sin motor, misma
   regla de borradores). README y SPEC-039/SPEC-044 actualizados.
-- Tests: `tests/test_docx_export.py` (nuevo), `test_project_output_block.py` (docx válido, `odt` como desconocido, Alejandría
+- Tests: `tests/test_docx_export.py` (nuevo), `test_project_output_block.py` (docx válido, `odt` como desconocido, Publicaciones
   declara docx), `test_article_latex_export_api.py` (`/exports` incluye `docx`).
 - `data-retention.md` no cambia: se genera bajo demanda, no se guarda nada. Frontend: sin cambios (menú «Exportar» es T27.7).
 

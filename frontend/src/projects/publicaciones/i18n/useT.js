@@ -1,5 +1,5 @@
 // Atajos para el código del proyecto: `t(clave)` ya ligado al espacio de
-// AlejandrIA Magazine (las claves se escriben sin el prefijo `alejandria-magazine:`).
+// Publicaciones (las claves se escriben sin el prefijo `publicaciones:`).
 import { translate, useTranslation } from '../../../platform/i18n';
 import { NAMESPACE } from './index';
 

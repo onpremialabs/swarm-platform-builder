@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera la guía para colaboradores «AlejandrIA por dentro».
+"""Genera la guía para colaboradores «Onprem Agent Factory por dentro».
 
 La página es un HTML autocontenido: proyecto, arquitectura explorable, tareas abiertas
 en un Gantt sin fechas con sus dependencias, y cómo trabajar.
@@ -21,7 +21,7 @@ Uso (desde la raíz del repo):
     python scripts/build_onboarding.py --sin-github    # usa docs/onboarding/issues.json
     python scripts/build_onboarding.py --estricto      # avisos de coherencia = error
 
-Salida por defecto: docs/public/onboarding/alejandria-por-dentro.html
+Salida por defecto: docs/public/onboarding/agent-factory-por-dentro.html
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SPECS = ROOT / "docs" / "specs"
 ONB = ROOT / "docs" / "onboarding"
 CACHE = ONB / "issues.json"
-SALIDA = ROOT / "docs" / "public" / "onboarding" / "alejandria-por-dentro.html"
+SALIDA = ROOT / "docs" / "public" / "onboarding" / "agent-factory-por-dentro.html"
 REPO = "onpremialabs/swarm-platform-builder"
 REPO_URL = f"https://github.com/{REPO}"
 SPEC_URL = f"{REPO_URL}/blob/develop/docs/specs/"
@@ -252,7 +252,7 @@ def pipeline_svg(agentes) -> str:
     xs = [16 + i * 188 for i in range(len(agentes))]
     y, w, h = 62, 152, 54
     ancho = xs[-1] + w + 16
-    p = [f'<svg viewBox="0 0 {ancho} 170" role="img" aria-label="Pipeline de AlejandrIA: '
+    p = [f'<svg viewBox="0 0 {ancho} 170" role="img" aria-label="Pipeline de Publicaciones: '
          + ", ".join(a["nombre"] for a in agentes)
          + ' en secuencia; el revisor devuelve el borrador al redactor si la nota es menor que 80, como mucho tres veces.">',
          '<defs><marker id="pflecha" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto">'
@@ -319,7 +319,7 @@ def pagina(modelo, arq, hoy: str) -> str:
         + "</div>" for b in modelo["borradores"])
     n_ep = len(modelo["epicas"])
 
-    return f'''<title>AlejandrIA por dentro</title>
+    return f'''<title>Onprem Agent Factory por dentro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -329,7 +329,7 @@ def pagina(modelo, arq, hoy: str) -> str:
 
 <header class="barra">
   <div class="barra-in">
-    <a class="marca" href="#inicio">Alejandr<span>IA</span> <em>por dentro</em></a>
+    <a class="marca" href="#inicio">Onprem <span>Agent Factory</span> <em>por dentro</em></a>
     <nav aria-label="Secciones">
       <a href="#proyecto">Proyecto</a><a href="#arquitectura">Arquitectura</a><a href="#tareas">Tareas</a><a href="#trabajar">Cómo trabajar</a>
     </nav>
@@ -358,15 +358,15 @@ def pagina(modelo, arq, hoy: str) -> str:
   </div>
   <div class="proyecto-grid">
     <div class="prosa">
-      <p><strong>swarm-platform-builder</strong> es una plataforma para definir y ejecutar equipos de agentes de IA. Cada agente tiene un perfil, unas capacidades (buscar en documentos, llamar a un modelo, dar formato…) y un lugar en un grafo. El grafo no está escrito en Python: es un <strong>dato</strong>, un <code>template.yaml</code> por proyecto.</p>
-      <p>El proyecto de referencia es <strong>AlejandrIA Magazine</strong>: cinco agentes que investigan, redactan, revisan, formatean y publican artículos científicos. Es a la vez producto y banco de pruebas: lo que la plataforma promete (aislamiento entre proyectos, trazabilidad, evaluación) se demuestra sobre él.</p>
+      <p><strong>onprem-agent-factory</strong> es una plataforma para definir y ejecutar equipos de agentes de IA. Cada agente tiene un perfil, unas capacidades (buscar en documentos, llamar a un modelo, dar formato…) y un lugar en un grafo. El grafo no está escrito en Python: es un <strong>dato</strong>, un <code>template.yaml</code> por proyecto.</p>
+      <p>El primer caso de uso es <strong>Paper científico</strong>: cinco agentes que investigan, redactan, revisan, formatean y publican artículos científicos. Es a la vez producto y banco de pruebas: lo que la plataforma promete (aislamiento entre proyectos, trazabilidad, evaluación) se demuestra sobre él.</p>
       <div class="aviso-doble">
         <p class="aviso-tit">Dos sentidos de «agente» conviven en el repo</p>
         <p><strong>Agentes de producto</strong>: los del pipeline, perfiles en base de datos y en <code>*.agent.md</code>. Son la funcionalidad.<br><strong>Agentes de desarrollo</strong>: <code>.claude/agents/</code> (<code>task-runner</code>, <code>sdd-sync</code>), que implementan y sincronizan el backlog. Son herramientas del repo.</p>
       </div>
     </div>
     <div class="pipeline">
-      <p class="mini-tit">El pipeline de AlejandrIA · pulsa un agente</p>
+      <p class="mini-tit">El pipeline de Publicaciones · pulsa un agente</p>
       <div class="pipeline-svg">{pipeline_svg(arq["agentes"])}</div>
       <div class="agente-info" id="agente-info" aria-live="polite"></div>
     </div>
@@ -541,8 +541,8 @@ def pagina(modelo, arq, hoy: str) -> str:
             {cmd("python scripts/build_onboarding.py")}</li>
           <li>Sin red o sin <code>gh</code>, usa la última copia guardada del estado:
             {cmd("python scripts/build_onboarding.py --sin-github")}</li>
-          <li>Ábrela en el navegador: <code>docs/public/onboarding/alejandria-por-dentro.html</code>. También la sirve la web de documentación:
-            {cmd("cd docs && npm install && npm run dev", "luego")}<span class="nota">y entra en <code>http://localhost:5174/onboarding/alejandria-por-dentro.html</code></span></li>
+          <li>Ábrela en el navegador: <code>docs/public/onboarding/agent-factory-por-dentro.html</code>. También la sirve la web de documentación:
+            {cmd("cd docs && npm install && npm run dev", "luego")}<span class="nota">y entra en <code>http://localhost:5174/onboarding/agent-factory-por-dentro.html</code></span></li>
           <li>Guarda el cambio en una rama <code>docs/</code> con su PR, como cualquier otro.</li>
         </ol>
         <h3>Cuándo regenerarla</h3>
@@ -566,7 +566,7 @@ def pagina(modelo, arq, hoy: str) -> str:
         </table>
         <p class="nota">El generador avisa de lo que no cuadra: fichas de tareas que ya no existen, componentes desconocidos, criterios que faltan en la spec o tareas sin ficha. Con <code>--estricto</code>, esos avisos son error; así lo ejecuta el test <code>test_onboarding_page.py</code>.</p>
         <h3>Si está publicada como artifact</h3>
-        <p>Pide a Claude Code que la republique en el mismo enlace, pasándole la URL: «republica el artifact &lt;URL&gt; con <code>docs/public/onboarding/alejandria-por-dentro.html</code>». Los que ya la tengan abierta verán la versión nueva.</p>
+        <p>Pide a Claude Code que la republique en el mismo enlace, pasándole la URL: «republica el artifact &lt;URL&gt; con <code>docs/public/onboarding/agent-factory-por-dentro.html</code>». Los que ya la tengan abierta verán la versión nueva.</p>
       </div>
     </div>
   </div>

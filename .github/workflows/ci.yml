@@ -56,7 +56,7 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: alejandria
+          POSTGRES_DB: agent_factory
         ports:
           - 5432:5432
         options: >-
@@ -70,7 +70,7 @@ jobs:
     env:
       DEBUG: "true"
       SECRET_KEY: "ci-secret-not-for-prod"
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/alejandria
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/agent_factory
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v5

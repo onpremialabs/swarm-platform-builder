@@ -43,7 +43,7 @@ perezosa del entrypoint (`"módulo:atributo"`, import absoluto) y funciones
   `routers/ai.py` y `tests/test_qdrant_auth.py`. Moverlo no aporta a AC3.
 - `doc_metadata.py` y los adapters de agente (investigador/redactor/revisor/
   formateador/publicador/generic/paper_layout) **no se mueven**: son la
-  composición de AlejandrIA y corresponden a T8.3.
+  composición de Publicaciones y corresponden a T8.3.
 - `scrape` se declara como tipo **sin proveedor activo** (`available=False`):
   no se recrea el scraper eliminado; el registro es honesto con el estado real.
 - Nombre `platform`: es subpaquete (`app.platform`) y no colisiona con el

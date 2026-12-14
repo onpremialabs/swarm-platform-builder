@@ -76,7 +76,7 @@ cd frontend && npm run dev          # http://localhost:5173
 
 ## 7. Verificaciones que ya estaban pendientes de las correcciones anteriores
 
-Del plan de hallazgos de AlejandrIA Magazine (bitácoras [410](../bitacora/tarea-410.md)–[414](../bitacora/tarea-414.md)), sin validar aún en navegador por QA:
+Del plan de hallazgos de Publicaciones (bitácoras [410](../bitacora/tarea-410.md)–[414](../bitacora/tarea-414.md)), sin validar aún en navegador por QA:
 
 - [ ] **BUG-003** — flujo de extremo a extremo con el diseñador de flujos (ver la bitácora para el caso exacto).
 - [ ] **BUG-005** — causa raíz marcada como **hipótesis**: confirmar o descartar.

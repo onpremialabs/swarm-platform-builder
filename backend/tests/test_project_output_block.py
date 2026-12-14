@@ -67,7 +67,7 @@ def test_parse_directo_lanza_output_config_error():
         parse_output({"template": "otra"})
 
 
-def test_alejandria_declara_html_latex_y_docx():
-    p = loader.load_from(loader.PROJECTS_ROOT / "alejandria-magazine")
+def test_publicaciones_declara_html_latex_y_docx():
+    p = loader.load_from(loader.PROJECTS_ROOT / "publicaciones")
     assert p.output.formats == ("html", "latex", "docx")
     assert p.output.template == "generic"

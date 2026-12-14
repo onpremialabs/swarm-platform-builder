@@ -7,7 +7,7 @@
 | **admin** | Gestión completa: usuarios, proyectos, agentes, aprobar/rechazar artículos |
 | **redactor** | Crear y editar artículos, ejecutar pipelines, ver todos los artículos del proyecto |
 | **lector** | Solo lectura del proyecto que le asigne el admin |
-| **publico** | Solo el endpoint público de la revista (sin autenticación) |
+| **publico** | Solo el endpoint público de Publicaciones (sin autenticación) |
 
 ## Tokens JWT
 

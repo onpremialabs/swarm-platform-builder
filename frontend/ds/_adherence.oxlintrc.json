@@ -16,7 +16,7 @@
         "patterns": [
           {
             "group": [
-              "ui_kits/magazine/**",
+              "ui_kits/publications/**",
               "ui_kits/studio/**"
             ],
             "message": "Import design-system components from 'index.js', not component internals."

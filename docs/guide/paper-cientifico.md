@@ -90,7 +90,7 @@ motivo, recházalo y vuelve a ejecutar.
   «BORRADOR». Necesita el motor TeX instalado en el servidor.
 - **LaTeX y bibliografía**: menú **Exportar** (`.zip`, `.tex`, `.bib`).
 
-Los artículos publicados aparecen en la revista pública **AlejandrIA Magazine**.
+Los artículos publicados aparecen en la página pública de **Publicaciones**.
 
 ## Problemas frecuentes
 

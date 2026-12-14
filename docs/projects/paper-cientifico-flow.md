@@ -82,5 +82,5 @@ DRAFT ──submit──► IN_REVIEW ──approve──► PUBLISHED
 |---|---|
 | `draft` | Borrador, editable por el autor |
 | `in_review` | Enviado a revisión humana |
-| `published` | Aprobado y visible en la revista |
+| `published` | Aprobado y visible en Publicaciones |
 | `rejected` | Rechazado, vuelve a borrador con comentario |

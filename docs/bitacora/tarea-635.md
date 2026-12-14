@@ -33,7 +33,7 @@ mapa es el Publicador, justo antes de evaluar; hacerlo en el Redactor lo dejarí
   `citation_support` declarado nada cambia (parámetro por defecto `True` = comportamiento anterior).
 - `core/config.py`, `config.yaml` (raíz y `backend/`), `.env.example` y `backend/.env.example`: nuevo interruptor
   `CITATION_SUPPORT_ENFORCE` (apagado por defecto; yaml `publication.citation_support_enforce`). No existía antes.
-- `projects/alejandria-magazine/template.yaml`: `gate.citation_support: {min_overlap: 0.25}` y
+- `projects/publicaciones/template.yaml`: `gate.citation_support: {min_overlap: 0.25}` y
   `responsible.citation_support: redactor`.
 - `docs/governance/publication-gate-rollout.md`: sección del despliegue en modo aviso y de cuándo pasar a bloqueo.
 - Frontend: `platform/pages/DocumentsPage.jsx` lee `doc` y `page` (`useSearchParams`), desplaza el documento a la vista,

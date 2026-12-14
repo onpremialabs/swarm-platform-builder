@@ -1,6 +1,6 @@
 # Error Messages
 
-Los mensajes de error de Alexandria Magazine son directos, sin culpar al usuario, y siempre accionables. El formato es consistente: qué pasó + qué puede hacer el usuario.
+Los mensajes de error de Onprem Agent Factory son directos, sin culpar al usuario, y siempre accionables. El formato es consistente: qué pasó + qué puede hacer el usuario.
 
 ---
 

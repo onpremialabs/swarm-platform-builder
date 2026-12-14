@@ -54,7 +54,7 @@ aquí como tal, con sus costes, y no como un ajuste de implementación.
    - Aportada por el autor: no se resuelve en servicios externos. Su estado en el informe es
      `author_supplied` y su severidad la fija `gate.references.author_supplied: block | warn` en
      `template.yaml`. **Por defecto `block`**, de modo que ningún proyecto cambia de
-     comportamiento sin declararlo; AlejandrIA declara `warn`.
+     comportamiento sin declararlo; Publicaciones declara `warn`.
    - Con `warn`: no bloquea, el informe las lista una a una, Referencias las etiqueta
      («documento aportado por el autor, sin identificador») y el informe dice que **no se pudo
      comprobar su retractación**. La estructura mínima exigida a esta clase sustituye al
@@ -73,7 +73,7 @@ aquí como tal, con sus costes, y no como un ajuste de implementación.
    `false`, validado igual) levanta ese mismo 403 **solo si quien aprueba tiene el rol `admin`**
    (flujo de una sola persona). Redactor y revisor asignado que son autores siguen recibiendo
    `owner_cannot_approve` aunque esté activa, a diferencia de `allow_self_approval`, que no distingue
-   rol. Es opt-in por proyecto (activa en `paper-cientifico`; `alejandria-magazine` no), deja el mismo
+   rol. Es opt-in por proyecto (activa en `paper-cientifico`; `publicaciones` no), deja el mismo
    rastro (`self_approved=true`, «sin revisión independiente») y no toca la compuerta: un artículo con
    bloqueantes o con texto cambiado sigue en 409.
 

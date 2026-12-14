@@ -30,8 +30,8 @@ componentes:
     como: sesión y proyecto activo en X-Project-Id
 - id: fe-project
   capa: 0
-  nombre: AlejandrIA
-  ruta: frontend/src/projects/alejandria-magazine/
+  nombre: Publicaciones
+  ruta: frontend/src/projects/publicaciones/
   que: >-
     Las vistas de consumo de este proyecto: artículos, seguimiento de la ejecución (<code>ExecutionPage</code>),
     revista y maquetación del paper. <code>catalog.jsx</code> declara sus agentes y su navegación.
@@ -96,7 +96,7 @@ componentes:
 - id: api-articles
   capa: 1
   nombre: Artículos, flujos y revista
-  ruta: routers/articles.py · flows.py · magazine.py
+  ruta: routers/articles.py · flows.py · publications.py
   que: CRUD de artículos, flujos guardados del Flow Designer y la API de la revista pública.
   reglas:
   - >-
@@ -422,7 +422,7 @@ agentes:
   - rag_results
   - llm
   entry: modules/agents/adapters/investigador.py
-  perfil: projects/alejandria-magazine/agents/investigador.agent.md
+  perfil: projects/publicaciones/agents/investigador.agent.md
   pie: RAG · Qdrant
 - id: redactor
   nombre: Redactor
@@ -433,7 +433,7 @@ agentes:
   - llm
   - llm_stream
   entry: modules/agents/adapters/redactor.py
-  perfil: projects/alejandria-magazine/agents/redactor.agent.md
+  perfil: projects/publicaciones/agents/redactor.agent.md
   pie: RAG · streaming SSE
 - id: revisor
   nombre: Revisor
@@ -442,19 +442,19 @@ agentes:
   requires:
   - llm
   entry: modules/agents/adapters/revisor.py
-  perfil: projects/alejandria-magazine/agents/revisor.agent.md
+  perfil: projects/publicaciones/agents/revisor.agent.md
 - id: formateador
   nombre: Formateador
   desc: Aplica el formato científico elegido (APA, IEEE, Vancouver…) y construye las referencias.
   requires:
   - llm
   entry: modules/agents/adapters/formateador.py
-  perfil: projects/alejandria-magazine/agents/formateador.agent.md
+  perfil: projects/publicaciones/agents/formateador.agent.md
 - id: publicador
   nombre: Publicador
   desc: Persiste el artículo final y genera la maquetación imprimible del paper.
   requires:
   - format
   entry: modules/agents/adapters/publicador.py
-  perfil: projects/alejandria-magazine/agents/publicador.agent.md
+  perfil: projects/publicaciones/agents/publicador.agent.md
   pie: artículo + paper maquetado

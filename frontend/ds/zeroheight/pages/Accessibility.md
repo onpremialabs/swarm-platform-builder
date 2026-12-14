@@ -1,6 +1,6 @@
 # Accessibility
 
-Alexandria Magazine está comprometido con **WCAG 2.1 Level AA** en toda la interfaz de producto y en la capa de lectura editorial. La accesibilidad no es un apartado separado del diseño — es un valor fundacional integrado en los tokens, los patrones y el sistema tipográfico.
+Onprem Agent Factory está comprometido con **WCAG 2.1 Level AA** en toda la interfaz de producto y en la capa de lectura editorial. La accesibilidad no es un apartado separado del diseño — es un valor fundacional integrado en los tokens, los patrones y el sistema tipográfico.
 
 ---
 
@@ -21,7 +21,7 @@ Una plataforma para investigadores y científicos debe ser utilizable por cualqu
 ## Tres áreas de enfoque
 
 ### Normas y criterios
-Los criterios WCAG 2.1 AA que aplican a Alexandria, con los valores concretos de ratio de contraste, tamaño de target, y requisitos de semántica. → Ver **Accessibility Standards**.
+Los criterios WCAG 2.1 AA que aplican a Onprem Agent Factory, con los valores concretos de ratio de contraste, tamaño de target, y requisitos de semántica. → Ver **Accessibility Standards**.
 
 ### Diseño accesible
 Cómo aplicar el sistema de tokens para que los componentes sean accesibles por construcción, sin trabajo extra. → Ver **Designing for Accessibility**.
@@ -35,7 +35,7 @@ Herramientas y checklist para verificar accesibilidad antes de cada release. →
 
 La accesibilidad no debe ser un post-proceso. Si construyes con los tokens semánticos (`--bg-surface`, `--text-body`, `--brand`), con los patrones documentados (labels en inputs, error text + icon, toast con aria-live), y con los componentes del sistema, estás cumpliendo WCAG 2.1 AA sin esfuerzo adicional.
 
-Las violaciones de accesibilidad en Alexandria casi siempre provienen de:
+Las violaciones de accesibilidad en Onprem Agent Factory casi siempre provienen de:
 1. No usar los tokens semánticos (hardcodear colores con mal contraste)
 2. Crear controles custom sin los atributos ARIA correctos
 3. Omitir labels en inputs

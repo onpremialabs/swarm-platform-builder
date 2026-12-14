@@ -1,14 +1,14 @@
-/* @ds-bundle: {"format":3,"namespace":"AlexandriaMagazineDesignSystem_f6284e","components":[],"sourceHashes":{"ui_kits/magazine/app.jsx":"c0b76075dfbc","ui_kits/magazine/data.jsx":"92c58d5454df","ui_kits/studio/Articles.jsx":"edf1c5ab6a6c","ui_kits/studio/Auth.jsx":"f938882ad421","ui_kits/studio/Execution.jsx":"47ba36b971dc","ui_kits/studio/FlowDesigner.jsx":"b7d35ef405f8","ui_kits/studio/app.jsx":"15966cad8b73","ui_kits/studio/components.jsx":"4217e331e90e","ui_kits/studio/icons.jsx":"fb4d396b2255"},"inlinedExternals":[],"unexposedExports":[]} */
+/* @ds-bundle: {"format":3,"namespace":"OnpremAgentFactoryDesignSystem_f6284e","components":[],"sourceHashes":{"ui_kits/publications/app.jsx":"c0b76075dfbc","ui_kits/publications/data.jsx":"92c58d5454df","ui_kits/studio/Articles.jsx":"edf1c5ab6a6c","ui_kits/studio/Auth.jsx":"f938882ad421","ui_kits/studio/Execution.jsx":"47ba36b971dc","ui_kits/studio/FlowDesigner.jsx":"b7d35ef405f8","ui_kits/studio/app.jsx":"15966cad8b73","ui_kits/studio/components.jsx":"4217e331e90e","ui_kits/studio/icons.jsx":"fb4d396b2255"},"inlinedExternals":[],"unexposedExports":[]} */
 
 (() => {
 
-const __ds_ns = (window.AlexandriaMagazineDesignSystem_f6284e = window.AlexandriaMagazineDesignSystem_f6284e || {});
+const __ds_ns = (window.OnpremAgentFactoryDesignSystem_f6284e = window.OnpremAgentFactoryDesignSystem_f6284e || {});
 
 const __ds_scope = {};
 
 (__ds_ns.__errors = __ds_ns.__errors || []);
 
-// ui_kits/magazine/app.jsx
+// ui_kits/publications/app.jsx
 try { (() => {
 /* global React, COVERS, SCRIMS, AUTHORS, POSTS, TOPICS, Avatar, lucide */
 
@@ -61,9 +61,9 @@ function Nav({
     alt: ""
   }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "nm"
-  }, "AlejandrIA"), /*#__PURE__*/React.createElement("div", {
+  }, "Onprem Agent Factory"), /*#__PURE__*/React.createElement("div", {
     className: "sub"
-  }, "MAGAZINE"))), /*#__PURE__*/React.createElement("div", {
+  }, "AGENT FACTORY"))), /*#__PURE__*/React.createElement("div", {
     className: "links"
   }, /*#__PURE__*/React.createElement("a", {
     className: "active",
@@ -205,7 +205,7 @@ function Home({
     alt: ""
   }), /*#__PURE__*/React.createElement("span", {
     className: "nm"
-  }, "AlejandrIA Magazine")), /*#__PURE__*/React.createElement("p", null, "Ciencia y tecnolog\xEDa redactada con rigor, revisada por personas, publicada con IA.")), /*#__PURE__*/React.createElement("div", {
+  }, "Onprem Agent Factory")), /*#__PURE__*/React.createElement("p", null, "Ciencia y tecnolog\xEDa redactada con rigor, revisada por personas, publicada con IA.")), /*#__PURE__*/React.createElement("div", {
     className: "col"
   }, /*#__PURE__*/React.createElement("h4", null, "Secciones"), /*#__PURE__*/React.createElement("a", null, "Inteligencia artificial"), /*#__PURE__*/React.createElement("a", null, "Sistemas"), /*#__PURE__*/React.createElement("a", null, "Metodolog\xEDa"), /*#__PURE__*/React.createElement("a", null, "\xC9tica")), /*#__PURE__*/React.createElement("div", {
     className: "col"
@@ -294,7 +294,7 @@ function Reader({
     className: "prose"
   }, /*#__PURE__*/React.createElement("p", {
     className: "has-dropcap"
-  }, /*#__PURE__*/React.createElement("strong", null, "Researchers"), " lack an integrated environment that combines AI-assisted writing over private sources, structured scientific formatting, and a controlled review-and-publish workflow. AlejandrIA addresses this with a multi-agent graph compiled at runtime from a visual flow."), /*#__PURE__*/React.createElement("h2", null, "Grounding generation in evidence"), /*#__PURE__*/React.createElement("p", null, "Before composition, the redactor agent retrieves context from the author\\u2019s indexed corpus. Retrieval-augmented generation keeps each claim traceable to ", /*#__PURE__*/React.createElement("a", {
+  }, /*#__PURE__*/React.createElement("strong", null, "Researchers"), " lack an integrated environment that combines AI-assisted writing over private sources, structured scientific formatting, and a controlled review-and-publish workflow. Onprem Agent Factory addresses this with a multi-agent graph compiled at runtime from a visual flow."), /*#__PURE__*/React.createElement("h2", null, "Grounding generation in evidence"), /*#__PURE__*/React.createElement("p", null, "Before composition, the redactor agent retrieves context from the author\\u2019s indexed corpus. Retrieval-augmented generation keeps each claim traceable to ", /*#__PURE__*/React.createElement("a", {
     href: "#"
   }, "cited evidence"), " rather than model priors \u2014 the difference between a draft you can submit and one you must rewrite."), /*#__PURE__*/React.createElement("blockquote", null, /*#__PURE__*/React.createElement("p", null, "The orchestrator never publishes autonomously \u2014 a human reviewer approves every article.")), /*#__PURE__*/React.createElement("h3", null, "The review agent"), /*#__PURE__*/React.createElement("p", null, "A dedicated ", /*#__PURE__*/React.createElement("code", null, "revisor"), " evaluates quality and surfaces methodological or citation bias, emitting a calibrated approval score on a 0\u2013100 scale. Articles below the configured threshold route back for revision automatically."), /*#__PURE__*/React.createElement("figure", null, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -399,12 +399,12 @@ function App() {
   }));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(App, null));
-})(); } catch (e) { __ds_ns.__errors.push({ path: "ui_kits/magazine/app.jsx", error: String((e && e.message) || e) }); }
+})(); } catch (e) { __ds_ns.__errors.push({ path: "ui_kits/publications/app.jsx", error: String((e && e.message) || e) }); }
 
-// ui_kits/magazine/data.jsx
+// ui_kits/publications/data.jsx
 try { (() => {
 /* global React */
-// Magazine sample data + small shared bits.
+// Publicaciones sample data + small shared bits.
 const COVERS = {
   a: 'linear-gradient(135deg, #0b1b33, #014486)',
   b: 'linear-gradient(135deg, #014486, #0d9dda)',
@@ -534,7 +534,7 @@ Object.assign(window, {
   TOPICS,
   Avatar
 });
-})(); } catch (e) { __ds_ns.__errors.push({ path: "ui_kits/magazine/data.jsx", error: String((e && e.message) || e) }); }
+})(); } catch (e) { __ds_ns.__errors.push({ path: "ui_kits/publications/data.jsx", error: String((e && e.message) || e) }); }
 
 // ui_kits/studio/Articles.jsx
 try { (() => {
@@ -907,9 +907,9 @@ function Auth({
     alt: ""
   }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "name"
-  }, "AlejandrIA"), /*#__PURE__*/React.createElement("div", {
+  }, "Onprem Agent Factory"), /*#__PURE__*/React.createElement("div", {
     className: "sub"
-  }, "MAGAZINE"))), /*#__PURE__*/React.createElement("h1", {
+  }, "AGENT FACTORY"))), /*#__PURE__*/React.createElement("h1", {
     className: "auth-head"
   }, "Redacta ciencia con rigor, publ\xEDcala con confianza."), /*#__PURE__*/React.createElement("p", {
     className: "auth-tag"
@@ -946,7 +946,7 @@ function Auth({
       color: 'var(--text-muted)',
       marginTop: 4
     }
-  }, tab === 'login' ? 'Accede a tu espacio de trabajo' : 'Únete a AlejandrIA Magazine')), /*#__PURE__*/React.createElement("div", {
+  }, tab === 'login' ? 'Accede a tu espacio de trabajo' : 'Únete a Onprem Agent Factory')), /*#__PURE__*/React.createElement("div", {
     className: "tabs",
     style: {
       alignSelf: 'flex-start'
@@ -1159,7 +1159,7 @@ function Execution({
       fontSize: 13,
       color: 'var(--text-secondary)'
     }
-  }, "Borrador generado \xB7 ", RUN_SEQ.length, " agentes \xB7 formato APA"), /*#__PURE__*/React.createElement("h2", null, "Abstract"), /*#__PURE__*/React.createElement("p", null, done ? 'We present a reproducible editorial pipeline in which generated drafts are grounded in an author\u2019s own indexed corpus. By retrieving evidence before composition, the system preserves citation traceability and reduces unsupported claims.' : 'Generando resumen…'), done && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("h2", null, "1 \xB7 Introduction"), /*#__PURE__*/React.createElement("p", null, "Researchers lack an integrated environment that combines AI-assisted writing over private sources, structured scientific formatting, and a controlled review-and-publish workflow. AlejandrIA addresses this with a multi-agent graph compiled at runtime from a visual flow."), /*#__PURE__*/React.createElement("blockquote", null, /*#__PURE__*/React.createElement("p", null, "The orchestrator never publishes autonomously \u2014 a human reviewer must approve every article.")), /*#__PURE__*/React.createElement("p", null, "The remainder of this article describes the retrieval design, the review agent\\u2019s scoring, and an evaluation against an ungrounded baseline."))))));
+  }, "Borrador generado \xB7 ", RUN_SEQ.length, " agentes \xB7 formato APA"), /*#__PURE__*/React.createElement("h2", null, "Abstract"), /*#__PURE__*/React.createElement("p", null, done ? 'We present a reproducible editorial pipeline in which generated drafts are grounded in an author\u2019s own indexed corpus. By retrieving evidence before composition, the system preserves citation traceability and reduces unsupported claims.' : 'Generando resumen…'), done && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("h2", null, "1 \xB7 Introduction"), /*#__PURE__*/React.createElement("p", null, "Researchers lack an integrated environment that combines AI-assisted writing over private sources, structured scientific formatting, and a controlled review-and-publish workflow. Onprem Agent Factory addresses this with a multi-agent graph compiled at runtime from a visual flow."), /*#__PURE__*/React.createElement("blockquote", null, /*#__PURE__*/React.createElement("p", null, "The orchestrator never publishes autonomously \u2014 a human reviewer must approve every article.")), /*#__PURE__*/React.createElement("p", null, "The remainder of this article describes the retrieval design, the review agent\\u2019s scoring, and an evaluation against an ungrounded baseline."))))));
 }
 window.Execution = Execution;
 })(); } catch (e) { __ds_ns.__errors.push({ path: "ui_kits/studio/Execution.jsx", error: String((e && e.message) || e) }); }
@@ -1907,9 +1907,9 @@ function Sidebar({
     className: "wm"
   }, /*#__PURE__*/React.createElement("span", {
     className: "name"
-  }, "AlejandrIA"), /*#__PURE__*/React.createElement("span", {
+  }, "Onprem Agent Factory"), /*#__PURE__*/React.createElement("span", {
     className: "sub"
-  }, "MAGAZINE"))), /*#__PURE__*/React.createElement("nav", {
+  }, "AGENT FACTORY"))), /*#__PURE__*/React.createElement("nav", {
     className: "side-nav"
   }, items.map((it, i) => it.sec ? /*#__PURE__*/React.createElement("div", {
     className: "nav-sec",

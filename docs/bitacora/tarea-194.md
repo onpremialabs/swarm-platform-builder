@@ -39,7 +39,7 @@ lo que ocurre es que **no ha podido preguntarlo**, y no ofrece reintentar. La
 
 Los sitios donde más duele:
 
-- **`MagazinePage`** es la portada **pública**, la que ve alguien que llega de
+- **`PublicationsPage`** es la portada **pública**, la que ve alguien que llega de
   fuera. Su carga era `.catch(() => {})`: un backend caído se leía como «no hay
   artículos publicados aún». Peor mentira, y al público.
 - **`ArticleDetailPage`** enseñaba «**Artículo no encontrado**» ante cualquier

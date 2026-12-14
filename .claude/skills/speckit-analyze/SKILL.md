@@ -4,7 +4,7 @@ description: "Análisis de consistencia (solo lectura) de un SPEC de docs/specs/
 argument-hint: "SPEC objetivo (ruta docs/specs/… o id SPEC-XXX) + focos opcionales de análisis"
 compatibility: "Adaptado a este repo: cruza SPEC ↔ ADR ↔ bloque sdd-sync; NO requiere el andamiaje .specify/"
 metadata:
-  author: "github-spec-kit (adaptado para swarm-platform-builder)"
+  author: "github-spec-kit (adaptado para onprem-agent-factory)"
   source: "templates/commands/analyze.md"
 user-invocable: true
 disable-model-invocation: false

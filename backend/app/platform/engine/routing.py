@@ -3,7 +3,7 @@
 Antes, el bucle de revisión estaba escrito en el código del orquestador: la
 condición miraba `if node_name == "revisor"`, el destino del rechazo era la
 cadena `"redactor"`, y el umbral y el máximo de vueltas eran constantes de módulo.
-Eso funciona mientras el único proyecto sea AlejandrIA. En una plataforma donde
+Eso funciona mientras el único proyecto sea Publicaciones. En una plataforma donde
 cada proyecto trae sus propios agentes, un revisor que se llame `qa` o `editor`
 no tiene bucle, y nadie se entera: el grafo se compila igual y el flujo
 simplemente sigue recto.

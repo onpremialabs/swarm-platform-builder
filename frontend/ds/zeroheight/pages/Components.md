@@ -1,6 +1,6 @@
 # Components
 
-Los componentes de Alexandria Magazine son bloques reutilizables construidos sobre los fundamentos del sistema. Cada componente referencia exclusivamente variables semánticas CSS para garantizar compatibilidad con light y dark mode automáticamente.
+Los componentes de Onprem Agent Factory son bloques reutilizables construidos sobre los fundamentos del sistema. Cada componente referencia exclusivamente variables semánticas CSS para garantizar compatibilidad con light y dark mode automáticamente.
 
 ---
 

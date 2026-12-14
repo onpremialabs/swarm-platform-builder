@@ -18,7 +18,7 @@ from app.models import (  # noqa: E402
 )
 from app.modules.agents.adapters import generic  # noqa: E402
 from app.modules.agents.application import use_cases  # noqa: E402
-from app.modules.agents.domain import alejandria  # noqa: E402
+from app.modules.agents.domain import pipeline_templates  # noqa: E402
 from app.platform.engine.agents import get_agent  # noqa: E402
 from app.platform.project_context import ProjectContext  # noqa: E402
 from app.platform.projects import generated, profiles, resolution  # noqa: E402
@@ -113,19 +113,19 @@ def test_cada_proyecto_ejecuta_su_redactor_y_no_el_de_otro(sesiones, monkeypatch
     assert "SOY-EL-DOS" in llamadas[1][0] and "SOY-EL-UNO" not in llamadas[1][0]
 
 
-def test_su_slug_y_su_plantilla_no_son_los_de_alejandria(sesiones):
+def test_su_slug_y_su_plantilla_no_son_los_de_publicaciones(sesiones):
     project_id = _proyecto(sesiones, _plantilla("resumidor"), {"resumidor": _perfil("x", "m:1b")})
 
     slug = _slug(sesiones, project_id)
 
     assert slug == f"db:{project_id}"
-    paquete = alejandria.package(slug)
+    paquete = pipeline_templates.package(slug)
     assert [a.name for a in paquete.agents] == ["resumidor"]
     assert paquete.gate is None and paquete.graph.loops == ()
 
 
 def test_dentro_de_su_ambito_no_se_ve_nada_de_otro_proyecto(sesiones):
-    alejandria.register()
+    pipeline_templates.register()
     project_id = _proyecto(
         sesiones, _plantilla("redactor", entrypoint=REDACTOR_DE_SERIE),
         {"redactor": _perfil("PROPIO", "m:1b")},
@@ -144,11 +144,11 @@ def test_dentro_de_su_ambito_no_se_ve_nada_de_otro_proyecto(sesiones):
 
 
 def test_registrarlo_no_pisa_los_agentes_de_serie(sesiones):
-    alejandria.register()
+    pipeline_templates.register()
     antes = get_agent("redactor")
     project_id = _proyecto(sesiones, _plantilla("redactor"), {"redactor": _perfil("x", "m:1b")})
 
-    alejandria.register_project(_slug(sesiones, project_id))
+    pipeline_templates.register_project(_slug(sesiones, project_id))
 
     assert get_agent("redactor") is antes
 
@@ -191,7 +191,7 @@ def test_no_se_acepta_una_plantilla_no_utilizable(plantilla, perfiles, motivo):
         generated.build(uuid.uuid4(), plantilla, perfiles)
 
 
-def test_el_tipo_generado_nunca_cae_en_alejandria():
+def test_el_tipo_generado_nunca_cae_en_publicaciones():
     with pytest.raises(generated.GeneratedTemplateError):
         resolution.slug_for_use_case(ProjectUseCaseType.GENERATED)
 

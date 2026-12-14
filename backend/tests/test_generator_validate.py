@@ -297,7 +297,7 @@ def test_una_plantilla_generada_que_los_cumple_se_carga(plantilla):
 def test_solo_con_compuerta_busca_literatura_un_proyecto_generado(compuerta, permitido):
     paquete = generated.build(uuid.uuid4(), _plantilla(compuerta=compuerta), PERFILES)
     assert minimums.literature_allowed(paquete) is permitido
-    assert minimums.literature_allowed(loader.load("alejandria-magazine"))
+    assert minimums.literature_allowed(loader.load("publicaciones"))
 
 
 def test_la_api_de_busqueda_no_sale_a_internet_desde_un_proyecto_generado(monkeypatch):

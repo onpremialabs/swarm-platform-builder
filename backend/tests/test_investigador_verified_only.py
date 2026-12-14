@@ -23,7 +23,7 @@ from app.core.database import AsyncSessionLocal, Base, engine  # noqa: E402
 from app.core.security import hash_password  # noqa: E402
 from app.models import ProjectModel, UserModel, UserRole  # noqa: E402
 from app.modules.agents.adapters import investigador, redactor  # noqa: E402
-from app.modules.agents.domain import alejandria  # noqa: E402
+from app.modules.agents.domain import pipeline_templates  # noqa: E402
 from app.platform import explainability, library  # noqa: E402
 from app.platform.capabilities.literature.research import (  # noqa: E402
     DEFAULT_MIN_SOURCES, ResearchConfig, ResearchConfigError, parse_research,
@@ -127,7 +127,7 @@ def test_min_sources_por_defecto_es_3_y_la_plantilla_lo_declara():
     assert ResearchConfig().min_sources == 3
     assert parse_research(None).min_sources == 3
     assert parse_research({"sources": ["openalex"]}).min_sources == 3
-    assert alejandria.package().research.min_sources == 3
+    assert pipeline_templates.package().research.min_sources == 3
 
 
 @pytest.mark.parametrize("valor", [0, -1, 2.5, "3", True, [3], {"n": 3}])
@@ -142,8 +142,8 @@ def test_min_sources_valido_se_respeta():
 
 
 def test_una_plantilla_con_min_sources_invalido_no_carga(tmp_path):
-    origen = ROOT_DIR / "projects" / "alejandria-magazine"
-    destino = tmp_path / "alejandria-magazine"
+    origen = ROOT_DIR / "projects" / "publicaciones"
+    destino = tmp_path / "publicaciones"
     shutil.copytree(origen, destino)
     plantilla = destino / "template.yaml"
     texto = plantilla.read_text(encoding="utf-8")
@@ -506,14 +506,14 @@ def test_los_prompts_del_redactor_distinguen_citable_de_contexto():
 # ── Perfil alineado con el código ───────────────────────────────────────────
 
 def test_el_perfil_no_promete_lo_que_el_codigo_no_hace():
-    ruta = ROOT_DIR / "projects" / "alejandria-magazine" / "agents" / "investigador.agent.md"
+    ruta = ROOT_DIR / "projects" / "publicaciones" / "agents" / "investigador.agent.md"
     texto = ruta.read_text(encoding="utf-8")
     for falso in ("EuropePMC", "datos simulados", "Consulta a APIs científicas públicas"):
         assert falso not in texto, falso
     for verdadero in ("DOI verificado", "se abstiene", "research.min_sources"):
         assert verdadero in texto, verdadero
     # La plantilla y todos los perfiles siguen cargando (los localiza el loader).
-    paquete = alejandria.package()
+    paquete = pipeline_templates.package()
     assert set(paquete.profiles) >= {"investigador", "redactor", "revisor", "formateador", "publicador"}
     assert all(Path(p).is_file() for p in paquete.profiles.values())
 

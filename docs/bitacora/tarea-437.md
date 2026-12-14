@@ -18,7 +18,7 @@ de T20.4 fallaría siempre con un texto generado así.
 - Plantillas por defecto ES/EN: secciones `Resultados` y `Discusión` / `Results` y `Discussion`,
   con la instrucción explícita de no interpretar en Resultados.
 - Reparto de palabras por sección: Resultados 25 % y Discusión 15 % (antes 40 % juntas; el total no cambia).
-- Prompts de ampliación ES/EN y el perfil `projects/alejandria-magazine/agents/redactor.agent.md`
+- Prompts de ampliación ES/EN y el perfil `projects/publicaciones/agents/redactor.agent.md`
   nombran las dos secciones.
 - **EDD (misma PR, GOVERNANCE §6):** `redactor-golden.jsonl` se actualiza —salida grabada con
   `## Resultados` y `## Discusión`, y `required_sections` con las cinco secciones.

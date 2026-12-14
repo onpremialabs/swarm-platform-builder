@@ -198,7 +198,7 @@ def test_misma_cuenta_que_el_investigador():
 
 
 def test_mismos_minimos_que_la_plantilla_que_lee_el_investigador():
-    research = loader.load("alejandria-magazine").research
+    research = loader.load("publicaciones").research
     assert investigador._min_sources() == research.min_sources
     assert investigador._min_substantive_fragments() == research.min_substantive_fragments
 

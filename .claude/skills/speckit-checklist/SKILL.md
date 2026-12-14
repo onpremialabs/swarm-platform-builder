@@ -4,7 +4,7 @@ description: "Genera un checklist de calidad de requisitos para un SPEC de docs/
 argument-hint: "SPEC objetivo (ruta docs/specs/… o id SPEC-XXX) + dominio/foco del checklist"
 compatibility: "Adaptado a este repo: opera sobre docs/specs/SPEC-XXX; NO requiere el andamiaje .specify/"
 metadata:
-  author: "github-spec-kit (adaptado para swarm-platform-builder)"
+  author: "github-spec-kit (adaptado para onprem-agent-factory)"
   source: "templates/commands/checklist.md"
 user-invocable: true
 disable-model-invocation: false

@@ -1,6 +1,6 @@
 # Patterns
 
-Los patrones de UX de Alexandria Magazine son soluciones recurrentes a problemas de diseño específicos del producto: un workspace de autoría agentica donde el estado de los artículos, los errores de pipeline y las confirmaciones de flujo son interacciones de primera clase.
+Los patrones de UX de Onprem Agent Factory son soluciones recurrentes a problemas de diseño específicos del producto: un workspace de autoría agentica donde el estado de los artículos, los errores de pipeline y las confirmaciones de flujo son interacciones de primera clase.
 
 ---
 
@@ -18,7 +18,7 @@ Los patrones de UX de Alexandria Magazine son soluciones recurrentes a problemas
 
 ## Patrón: Estado del artículo
 
-El artículo científico en Alexandria pasa por un ciclo de vida estricto. Este ciclo se representa visualmente en toda la interfaz.
+El artículo científico en Onprem Agent Factory pasa por un ciclo de vida estricto. Este ciclo se representa visualmente en toda la interfaz.
 
 ```
 Borrador → En revisión → Aprobado → Publicado

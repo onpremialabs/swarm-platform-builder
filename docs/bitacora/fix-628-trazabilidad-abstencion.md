@@ -14,7 +14,7 @@ artículo» activo y los demás pasos «PENDIENTE», aunque el backend había re
 T22.12 había verificado la abstención en `ExecutionPage` y en el historial, no en esta segunda pantalla.
 
 ### Dónde estaba el problema
-`frontend/src/projects/alejandria-magazine/pages/TraceabilityPage.jsx` tiene **su propio** manejador
+`frontend/src/projects/publicaciones/pages/TraceabilityPage.jsx` tiene **su propio** manejador
 `evtSource.onmessage`, duplicado del de `ExecutionPage.jsx`. T22.12 solo actualizó este último. En
 `TraceabilityPage` no había rama para el evento `abstained` y la rama `done` ignoraba `outcome`; el backend sí emite
 bien `abstained` y luego `done` con `outcome: "abstained"`, `message`, `verified_sources` y `min_sources`. Resultado:
@@ -22,7 +22,7 @@ el `agent_end` marcaba el paso «completed», el `done` ponía `done=true` sin m
 «Completado», se ofrecía «Ver artículo» y los pasos sin ejecutar se quedaban en «waiting» («Pendiente»).
 
 ### Qué se hizo y por qué
-- `frontend/src/projects/alejandria-magazine/pipelineEvents.js` (nuevo): funciones **puras** que interpretan los
+- `frontend/src/projects/publicaciones/pipelineEvents.js` (nuevo): funciones **puras** que interpretan los
   eventos de cierre (`isAbstainedEvent`, `isAbstainedDone`, `abstentionNotice`, `settleUnrunSteps`). Es la lógica
   que antes estaba copiada; ahora la usan las dos pantallas. Sin React ni i18n, para probarla con `node --test`.
   Extracción de bajo riesgo: solo mueve las condiciones y la transformación de pasos; los manejadores siguen en cada
@@ -49,7 +49,7 @@ el `agent_end` marcaba el paso «completed», el `done` ponía `done=true` sin m
   `.jsx` con `new EventSource(` debe tratar `abstained` y el `outcome` de `done`, tener estado propio, pasos
   `not_run`, `!abstained` en los controles de «completado» y un aviso `alert`. Verificado en rojo: con la
   `TraceabilityPage.jsx` anterior el test falla (1 failed); con el arreglo pasa. También ejecuta el test de node.
-- `frontend/src/projects/alejandria-magazine/pipelineEvents.test.mjs` (`node --test`, 4 tests).
+- `frontend/src/projects/publicaciones/pipelineEvents.test.mjs` (`node --test`, 4 tests).
 - `backend/tests/test_traceability_abstention.py` + banco `frontend/a11y/trace.jsx` / `trace.html` (navegador real
   con Playwright, se salta sin Chromium): monta la pantalla real con un `EventSource` guionizado y le inyecta
   `agent_start, log, agent_end, abstained, done{outcome:'abstained'}`; comprueba que no hay «Completado» ni
@@ -74,7 +74,7 @@ estructural protege entretanto contra una tercera divergencia en el cierre.
 ### Verificación
 - `npm run build` y `npm run build:public` (frontend): OK.
 - `python scripts/check_i18n.py`: OK (paridad; deuda de literales en línea base: 2, sin ampliar).
-- `node --test frontend/src/projects/alejandria-magazine/pipelineEvents.test.mjs`: 4 de 4.
+- `node --test frontend/src/projects/publicaciones/pipelineEvents.test.mjs`: 4 de 4.
 - Navegador real (Chromium + Playwright, banco `frontend/a11y/trace.jsx`):
   `python -m pytest -q tests/test_traceability_abstention.py` desde `backend/`: 3 de 3. Contra la
   `TraceabilityPage.jsx` anterior fallan 2 de 3 (abstención y corte del stream), con la nueva pasan.

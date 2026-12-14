@@ -76,8 +76,8 @@ def _agents_from_template(slug: str) -> list[dict]:
     return agentes
 
 
-def _alejandria_magazine_agents() -> list[dict]:
-    return _agents_from_template("alejandria-magazine")
+def _publicaciones_agents() -> list[dict]:
+    return _agents_from_template("publicaciones")
 
 
 def _paper_cientifico_agents() -> list[dict]:
@@ -168,7 +168,7 @@ def _diseno_agents() -> list[dict]:
 
 
 _AGENTS_BY_TYPE = {
-    ProjectUseCaseType.ALEJANDRIA_MAGAZINE: _alejandria_magazine_agents,
+    ProjectUseCaseType.PUBLICACIONES: _publicaciones_agents,
     ProjectUseCaseType.PAPER_CIENTIFICO:    _paper_cientifico_agents,
     ProjectUseCaseType.DESARROLLO:          _desarrollo_agents,
     ProjectUseCaseType.MARKETING:           _marketing_agents,

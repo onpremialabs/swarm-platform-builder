@@ -2,12 +2,12 @@
 
 ---
 
-## v1.0.0 — Primera versión del Design System Alexandria
+## v1.0.0 — Primera versión del Design System Onprem Agent Factory
 
 **Fecha:** Junio 2025  
 **Tipo:** Release inicial
 
-Esta es la primera versión del Design System de Alexandria Magazine. Establece la fuente única de verdad visual para el producto — reemplazando el CSS ad-hoc disperso por un sistema de tokens coherente, escalable, y con soporte de dark mode.
+Esta es la primera versión del Design System de Onprem Agent Factory. Establece la fuente única de verdad visual para el producto — reemplazando el CSS ad-hoc disperso por un sistema de tokens coherente, escalable, y con soporte de dark mode.
 
 ---
 
@@ -19,7 +19,7 @@ El producto original usaba un tema oscuro con violeta `#7c3aed` como brand y cya
 
 | Antes | Ahora |
 |---|---|
-| Brand: `#7c3aed` (purple) | Brand: `#0176D3` (Alexandria Blue, SLDS2) |
+| Brand: `#7c3aed` (purple) | Brand: `#0176D3` (Factory Blue, SLDS2) |
 | Accent: `#06b6d4` (cyan) | Accent: `#6B4FE3` (violet, IA-only) |
 | Tema por defecto: dark | Tema por defecto: light |
 | Sin sistema de tokens | Sistema completo de tokens CSS (3 capas) |
@@ -50,7 +50,7 @@ Nuevo stack tipográfico de código abierto (OFL), cargado desde Google Fonts:
 | **Source Sans 3** | UI del producto (.ax) | System font stack |
 | **JetBrains Mono** | Código y metadatos | Menlo / monospace genérico |
 
-Dos registros tipográficos con clases CSS: `.ax` (Studio UI) y `.prose` (Magazine editorial).
+Dos registros tipográficos con clases CSS: `.ax` (Studio UI) y `.prose` (Publicaciones editorial).
 
 ---
 
@@ -111,6 +111,6 @@ Si tu componente usaba las variables antiguas del `index.css` original:
 
 - [ ] Biblioteca de componentes React documentada (Storybook o equivalente)
 - [ ] Figma library sincronizada con Variables vía Tokens Studio
-- [ ] UI kit de Magazine (lector de artículos) en Figma
+- [ ] UI kit de Publicaciones (lector de artículos) en Figma
 - [ ] Tokens de dataviz en Figma
 - [ ] Motion library (Framer Motion) alineada con `--dur-*` y `--ease-*`

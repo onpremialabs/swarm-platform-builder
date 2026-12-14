@@ -51,19 +51,19 @@ def test_el_nucleo_i18n_pasa_con_node():
 
 def test_selector_en_la_interfaz_principal_y_en_la_revista_publica():
     assert "<LanguageSelector />" in (SRC / "platform" / "pages" / "DashboardPage.jsx").read_text(encoding="utf-8")
-    revista = SRC / "projects" / "alejandria-magazine" / "pages" / "MagazinePage.jsx"
+    revista = SRC / "projects" / "publicaciones" / "pages" / "PublicationsPage.jsx"
     assert "<LanguageSelector />" in revista.read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("entrada", [
     SRC / "main.jsx",
-    SRC / "projects" / "alejandria-magazine" / "public" / "main.jsx",
+    SRC / "projects" / "publicaciones" / "public" / "main.jsx",
 ])
 def test_las_dos_entradas_registran_el_catalogo_en(entrada):
     fuente = entrada.read_text(encoding="utf-8")
     assert "en: platformEn" in fuente
     assert "I18nProvider" in fuente
-    assert "en" in (SRC / "projects" / "alejandria-magazine" / "i18n" / "index.js").read_text(encoding="utf-8")
+    assert "en" in (SRC / "projects" / "publicaciones" / "i18n" / "index.js").read_text(encoding="utf-8")
 
 
 def test_cadenas_del_selector_en_es_y_en():
@@ -135,14 +135,14 @@ def _abrir(navegador, ruta, locale="es-CL"):
 def test_ac1_idioma_inicial_segun_el_navegador(navegador):
     esperado = {"en-US": "en", "es-CL": "es", "fr-FR": "es", "de-DE": "es"}
     for locale, lang in esperado.items():
-        ctx, pg = _abrir(navegador, "/magazine", locale)
+        ctx, pg = _abrir(navegador, "/publications", locale)
         assert pg.get_attribute("html", "lang") == lang, locale
         assert pg.get_attribute(f".lang-switch-btn[lang={lang}]", "aria-pressed") == "true"
         ctx.close()
 
 
 def test_ac12_teclado_nombre_accesible_y_anuncio(navegador):
-    ctx, pg = _abrir(navegador, "/magazine", "es-CL")
+    ctx, pg = _abrir(navegador, "/publications", "es-CL")
     assert pg.get_attribute(".lang-switch", "aria-label") == "Idioma"
     assert pg.text_content("[role=status]") == ""
     pg.focus(".lang-switch-btn[lang=es]")
@@ -164,7 +164,7 @@ def test_ac12_teclado_nombre_accesible_y_anuncio(navegador):
 
 
 def test_ac6_la_preferencia_persiste_al_recargar(navegador):
-    ctx, pg = _abrir(navegador, "/magazine", "es-CL")
+    ctx, pg = _abrir(navegador, "/publications", "es-CL")
     pg.click(".lang-switch-btn[lang=en]")
     assert pg.evaluate("localStorage.getItem('ui.locale')") == "en"
     pg.reload()

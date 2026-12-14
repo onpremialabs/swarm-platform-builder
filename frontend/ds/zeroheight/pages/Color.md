@@ -1,12 +1,12 @@
 # Color
 
-El sistema de color de Alexandria Magazine está construido sobre la arquitectura de tokens de **Salesforce Lightning Design System 2 (SLDS2)** — neutrales cloud, un azul de marca seguro, y color semántico sistemático — extendido con una paleta editorial de cinco agentes y estados de flujo de trabajo. El resultado es una UI limpia y espaciosa con color que comunica función, nunca decoración.
+El sistema de color de Onprem Agent Factory está construido sobre la arquitectura de tokens de **Salesforce Lightning Design System 2 (SLDS2)** — neutrales cloud, un azul de marca seguro, y color semántico sistemático — extendido con una paleta editorial de cinco agentes y estados de flujo de trabajo. El resultado es una UI limpia y espaciosa con color que comunica función, nunca decoración.
 
 ---
 
-## Alexandria Blue — el color primario
+## Factory Blue — el color primario
 
-**Alexandria Blue `#0176D3`** es el color de acción y confianza del sistema. Aparece en acciones primarias, enlaces, selecciones y anillos de foco. Procede del ramp azul de SLDS2 (brand blue family).
+**Factory Blue `#0176D3`** es el color de acción y confianza del sistema. Aparece en acciones primarias, enlaces, selecciones y anillos de foco. Procede del ramp azul de SLDS2 (brand blue family).
 
 | Token CSS | Hex | Uso |
 |---|---|---|

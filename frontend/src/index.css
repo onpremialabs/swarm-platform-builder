@@ -2,7 +2,7 @@
 
 /* ============================================================
    COMPAT SHIMS
-   Map legacy token names → Alexandria DS values so all
+   Map legacy token names → Onprem Agent Factory DS values so all
    existing component classes resolve to the new light theme
    without touching every JSX file.
    ============================================================ */

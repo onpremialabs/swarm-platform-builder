@@ -69,13 +69,13 @@ def resumir(resultados: list[dict]) -> dict:
 async def medir(filas: list[dict], contacto: str) -> list[dict]:
     from dataclasses import replace
 
-    from app.modules.agents.domain import alejandria
+    from app.modules.agents.domain import pipeline_templates
     from app.platform.publication_gate.reference_resolver import (
         PositiveCache, check_reference_existence,
     )
 
     # La configuración del proyecto, no una inventada para la medición.
-    config = alejandria.package().gate.references
+    config = pipeline_templates.package().gate.references
     if contacto:
         config = replace(config, contact_email=contacto)
     cache = PositiveCache(config.cache_ttl_days)

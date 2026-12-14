@@ -1,14 +1,14 @@
-"""AlejandrIA Magazine: puente hacia su plantilla (SPEC-013 / T8.4).
+"""Puente hacia las plantillas de proyecto (SPEC-013 / T8.4).
 
 En T8.3 este módulo **era** la definición del proyecto: sus cinco agentes, sus
 capacidades y su bucle, escritos en Python. T8.4 los mueve a
-`backend/projects/alejandria-magazine/template.yaml`, que es donde tienen que
+`backend/projects/<slug>/template.yaml`, que es donde tienen que
 estar para que crear un proyecto sea copiar un directorio y no editar código.
 
 Lo que queda aquí es la lectura de esa plantilla, con los mismos nombres que
 antes para que nada de lo que ya la usaba tenga que cambiar. Con más de un
 proyecto, `register_project(slug)` y el parámetro `slug` de cada función eligen la plantilla
-del proyecto del artículo (T27.6c); sin `slug`, la de AlejandrIA.
+del proyecto del artículo (T27.6c); sin `slug`, la de Publicaciones.
 """
 from __future__ import annotations
 
@@ -21,13 +21,13 @@ from app.platform.projects import generated, loader
 
 logger = logging.getLogger(__name__)
 
-SLUG = "alejandria-magazine"
+SLUG = "publicaciones"
 
 
 def package(slug: Optional[str] = None):
     """Plantilla cargada y validada (se cachea en el *loader*).
 
-    Sin `slug`, la de AlejandrIA. Quien conoce el proyecto de lo que está haciendo
+    Sin `slug`, la de Publicaciones. Quien conoce el proyecto de lo que está haciendo
     (un artículo, una ejecución) pasa el suyo: T27.6c.
     """
     if generated.is_generated(slug):
@@ -62,5 +62,5 @@ def register_project(slug: Optional[str] = None) -> None:
 
 
 def register() -> None:
-    """Alias histórico: da de alta los agentes de AlejandrIA."""
+    """Alias histórico: da de alta los agentes de la plantilla por defecto."""
     register_project(SLUG)

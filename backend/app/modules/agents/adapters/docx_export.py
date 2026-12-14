@@ -409,7 +409,7 @@ def _core_xml(title: str, authors: List[str], draft: bool, draft_label: str) -> 
 
 
 _APP_XML = (_XML_DECL + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">'
-            "<Application>swarm-platform-builder</Application></Properties>")
+            "<Application>onprem-agent-factory</Application></Properties>")
 
 
 def _custom_xml(version: str, draft: bool, template: str) -> str:
@@ -421,7 +421,7 @@ def _custom_xml(version: str, draft: bool, template: str) -> str:
             + prop(2, "ExportVersionSha256", version)
             + prop(3, "ExportMode", "draft" if draft else "final")
             + prop(4, "ExportTemplate", template)
-            + prop(5, "ExportFormat", "swarm-manuscript-docx/1")
+            + prop(5, "ExportFormat", "onprem-manuscript-docx/1")
             + "</Properties>")
 
 

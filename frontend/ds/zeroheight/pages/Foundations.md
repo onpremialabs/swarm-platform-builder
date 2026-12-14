@@ -1,13 +1,13 @@
 # Foundations
 
-Los fundamentos visuales de Alexandria Magazine son el vocabulario compartido del que parten todos los componentes y patrones. Están definidos exclusivamente en `colors_and_type.css` como custom properties CSS — la fuente única de verdad.
+Los fundamentos visuales de Onprem Agent Factory son el vocabulario compartido del que parten todos los componentes y patrones. Están definidos exclusivamente en `colors_and_type.css` como custom properties CSS — la fuente única de verdad.
 
 ---
 
 ## Los seis pilares
 
 ### Color
-Una paleta editorial construida sobre SLDS2: Alexandria Blue `#0176D3` como color de acción confiado, cloud neutrals para superficies limpias, violet `#6B4FE3` restringido a momentos IA, y una paleta de cinco agentes con identidad propia. El color siempre comunica función, nunca decoración.
+Una paleta editorial construida sobre SLDS2: Factory Blue `#0176D3` como color de acción confiado, cloud neutrals para superficies limpias, violet `#6B4FE3` restringido a momentos IA, y una paleta de cinco agentes con identidad propia. El color siempre comunica función, nunca decoración.
 
 → Ver página **Color** para la paleta completa y tablas de tokens.
 

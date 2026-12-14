@@ -1,6 +1,6 @@
 # Accessibility Standards
 
-Alexandria Magazine cumple **WCAG 2.1 Level AA** en toda la interfaz de producto y en la capa de lectura editorial. Estas normas son vinculantes para todo lo que se construya con este sistema.
+Onprem Agent Factory cumple **WCAG 2.1 Level AA** en toda la interfaz de producto y en la capa de lectura editorial. Estas normas son vinculantes para todo lo que se construya con este sistema.
 
 ---
 

@@ -109,7 +109,7 @@ class TemplateEntry:
 
 
 GENERIC = TemplateEntry(id="generic", name="Generic (article)", license="Apache-2.0",
-                        source="swarm-platform-builder", builtin=True)
+                        source="onprem-agent-factory", builtin=True)
 
 
 @dataclass(frozen=True)

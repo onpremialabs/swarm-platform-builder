@@ -1,11 +1,11 @@
 <?php
 /**
- * Endpoint público de la revista (reemplaza a GET /api/v1/magazine de FastAPI).
+ * Endpoint público de la revista (reemplaza a GET /api/v1/publications de FastAPI).
  *
  * Devuelve los artículos publicados como JSON, con la misma forma que espera
- * el frontend (frontend/src/pages/MagazinePage.jsx).
+ * el frontend (frontend/src/pages/PublicationsPage.jsx).
  *
- * El .htaccess reescribe /api/v1/magazine -> este archivo, así el frontend no
+ * El .htaccess reescribe /api/v1/publications -> este archivo, así el frontend no
  * necesita cambios.
  */
 require __DIR__ . '/_pdo.php';

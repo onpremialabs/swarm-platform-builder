@@ -21,7 +21,7 @@ rechazado tres veces se formateaba y se publicaba (matriz de la Fase 0).
 - **`needs_rework` incluye `coherent = false`**, no solo la puntuación: era la definición de bloqueante
   de juicio (T20.7) pero el enrutador solo miraba la nota. El Revisor cuenta ahora la vuelta también por
   incoherencia (`loop_count`), o un revisor incoherente con nota alta habría girado sin tope.
-- **Plantilla:** `on_exhausted: stop` en el bucle de AlejandrIA; el loader valida los valores.
+- **Plantilla:** `on_exhausted: stop` en el bucle de Publicaciones; el loader valida los valores.
 - **Orquestador** (`use_cases._halt_for_human_review`): al terminar la ejecución detenida, el artículo
   pasa a **`requires_human_review`**, se guarda el último borrador en `body` y los comentarios del
   revisor (sin repetidos; el feedback se acumula entre vueltas) en `rejection_comment`, y se emite el

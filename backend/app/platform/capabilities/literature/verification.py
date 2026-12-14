@@ -379,7 +379,7 @@ async def verify_candidates(
         kwargs["clock"] = clock
     sess = open_session(
         cfg, fetch=fetch or fetch_for(QUIEN_LITERATURA), cache=cache, metrics=NO_METRICS,
-        user_agent="AlejandrIA-LiteratureDiscovery/1.0", **kwargs,
+        user_agent="OnpremAgentFactory-LiteratureDiscovery/1.0", **kwargs,
     )
     limite = asyncio.Semaphore(max(1, concurrency))
 

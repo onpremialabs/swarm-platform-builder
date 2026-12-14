@@ -124,7 +124,7 @@ async def metrics() -> Response:
 @router.get("/health")
 async def liveness() -> dict:
     """¿Vive el proceso? Sin tocar dependencias (ver docstring del módulo)."""
-    return {"status": "healthy", "service": "alejandria_backend"}
+    return {"status": "healthy", "service": "agent_factory_backend"}
 
 
 @router.get("/health/ready")

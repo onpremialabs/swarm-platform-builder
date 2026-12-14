@@ -6,7 +6,7 @@
     "references.bib": "34faae9684923a5ea4c9fd522ac165957593ff41986a1c322b29a81e575473d8",
     "references.csl.json": "a03f35eec0c7e1a140df21ce32ff716e4fc0882eafafa4ded4b573353b3f4ca6"
   },
-  "format": "swarm-manuscript-package/1",
+  "format": "onprem-manuscript-package/1",
   "main": "main.tex",
   "mode": "final",
   "omitted_references": [],

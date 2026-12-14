@@ -1,6 +1,6 @@
 # Empty States
 
-Los empty states de Alexandria Magazine son minimalistas, directos, y siempre orientados a la siguiente acción. Sin ilustraciones generadas, sin ilustraciones de stock, sin decoración excesiva.
+Los empty states de Onprem Agent Factory son minimalistas, directos, y siempre orientados a la siguiente acción. Sin ilustraciones generadas, sin ilustraciones de stock, sin decoración excesiva.
 
 ---
 

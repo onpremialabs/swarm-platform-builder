@@ -15,8 +15,8 @@ from httpx import ASGITransport, AsyncClient
 from app import main as app_main
 
 REPO = Path(__file__).resolve().parents[2]
-EXPORT_MENU_JS = REPO / "frontend" / "src" / "projects" / "alejandria-magazine" / "exportMenu.js"
-ARTICLES_API_JS = REPO / "frontend" / "src" / "projects" / "alejandria-magazine" / "api" / "articles.js"
+EXPORT_MENU_JS = REPO / "frontend" / "src" / "projects" / "publicaciones" / "exportMenu.js"
+ARTICLES_API_JS = REPO / "frontend" / "src" / "projects" / "publicaciones" / "api" / "articles.js"
 ARTICLES_PY = REPO / "backend" / "app" / "routers" / "articles.py"
 
 

@@ -18,7 +18,7 @@ revista, **no para estimar tasas**. Las expectativas (`expect`) son criterio del
 | Lin et al., la misma, como la guardó la compuerta | + DOI de arXiv, año 2026 | ✅ pasa (DataCite) |
 | Lee, Chae, Park, *Harness Engineering for Physical AI…* | título y 3 autores, sin año ni DOI | ✅ pasa |
 | *Lost in the Middle: How Language Models Use Long Contexts* | **solo el título** | ⚠️ `not_verified`: «sin DOI ni título y autores con los que buscar» |
-| «Bienvenida Alejandria Magazine.» | **no es un trabajo científico** | ✅ bloqueada (`not_verified`), como debe |
+| «Bienvenida Publicaciones.» | **no es un trabajo científico** | ✅ bloqueada (`not_verified`), como debe |
 
 Válidas con DOI: 1/1. Válidas sin DOI: 2/3. Negativos bloqueados: 1/1. (Cifras con muestra de 5; no son una tasa.)
 

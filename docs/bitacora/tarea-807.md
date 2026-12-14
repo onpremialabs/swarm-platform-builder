@@ -7,7 +7,7 @@
 
 ## Qué se hizo
 
-En `frontend/src/projects/alejandria-magazine/pages/ArticleDetailPage.jsx`:
+En `frontend/src/projects/publicaciones/pages/ArticleDetailPage.jsx`:
 
 - «Acciones» queda con tres botones: **Vista previa** (la pantalla de maquetación con vista en
   vivo), **Ver trazabilidad** y **Pipeline**.

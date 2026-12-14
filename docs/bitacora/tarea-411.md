@@ -4,7 +4,7 @@
 
 - **Rama:** `fix/val-004-pipeline-order` (apilada sobre `fix/bug-001-self-loop`)
 - **PR:** [#416](https://github.com/onpremialabs/swarm-platform-builder/pull/416) → `develop` (`Closes #411`)
-- **Origen:** informe de pruebas funcionales; plan `plan_fix_alejandria_magazine.md`
+- **Origen:** informe de pruebas funcionales; plan `plan_fix_publicaciones.md`
 - **Dependencias:** #410 (comparte la capa de validación). Mergear después de #415.
 
 ### Dónde estaba el problema
@@ -24,7 +24,7 @@
   longitud, sin marcar los nodos que solo cuelgan de uno), `orphan` y reglas de
   dependencia `missing_dependency` / `wrong_order`. «Antes» = orden de ejecución:
   topológico por aristas y, en los empates, orden del lienzo.
-- **Reglas como datos:** `backend/projects/alejandria-magazine/template.yaml`
+- **Reglas como datos:** `backend/projects/publicaciones/template.yaml`
   (`graph.flow_rules`) y `backend/app/platform/projects/loader.py` (lectura y
   validación al cargar). Hoy: Publicador sin Redactor → error; sin Revisor/Formateador
   → aviso; agente suelto → aviso. El módulo no nombra agentes concretos.

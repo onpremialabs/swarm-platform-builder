@@ -44,7 +44,7 @@ export function flowAutoPublishes(flowSequence) {
 /**
  * Agente al que pertenecen las fuentes que se suben desde el lienzo.
  *
- * En AlejandrIA es el investigador. El builder tenía ese nombre escrito en la
+ * En Publicaciones es el investigador. El builder tenía ese nombre escrito en la
  * llamada de subida.
  */
 export function ragOwner() {
@@ -82,7 +82,7 @@ export function agentIds() {
  * Importa para la interfaz: un agente con adapter propio decide por su cuenta si
  * consulta el RAG, así que enseñarle a la persona usuaria un interruptor de RAG
  * que no hace nada es mentirle. Antes esto era un `Set` con los cinco nombres de
- * AlejandrIA escrito dentro del editor de agentes.
+ * Publicaciones escrito dentro del editor de agentes.
  */
 export function hasOwnAdapter(agentId) {
   return Object.prototype.hasOwnProperty.call(catalogo, agentId);

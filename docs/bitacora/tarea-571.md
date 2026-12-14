@@ -15,7 +15,7 @@ exigía tocar Python y no había dónde declarar su nombre, licencia ni proceden
 ### Qué se hizo y por qué
 - **Forma del catálogo (decisión): un bloque `templates:` dentro de `output:`**, no un esquema aparte. `output.template`
   sigue siendo un id; los válidos pasan a ser `generic` (incorporada, siempre) más los ids de `output.templates`.
-  Sin catálogo, nada cambia: `alejandria-magazine` y `paper-cientifico` cargan igual.
+  Sin catálogo, nada cambia: `publicaciones` y `paper-cientifico` cargan igual.
   ```yaml
   output:
     formats: [html, latex]

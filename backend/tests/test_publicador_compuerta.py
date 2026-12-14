@@ -10,7 +10,7 @@ from app.core.config import settings
 from app.core.database import AsyncSessionLocal
 from app.models import ArticleModel, ArticleStatus, PublicationGateReportModel, UserRole
 from app.modules.agents.adapters import publicador
-from app.modules.agents.domain import alejandria
+from app.modules.agents.domain import pipeline_templates
 from app.platform.publication_gate import gate as gate_module
 from app.platform.publication_gate.types import CriterionResult, CriterionStatus
 
@@ -160,8 +160,8 @@ async def test_reejecutar_un_articulo_publicado_exige_aprobar_de_nuevo(db):
 async def test_un_proyecto_sin_compuerta_conserva_el_comportamiento_anterior(db, monkeypatch):
     from dataclasses import replace
 
-    sin_gate = replace(alejandria.package(), gate=None)
-    monkeypatch.setattr(alejandria, "package", lambda slug=None: sin_gate)
+    sin_gate = replace(pipeline_templates.package(), gate=None)
+    monkeypatch.setattr(pipeline_templates, "package", lambda slug=None: sin_gate)
     _, art = await _articulo()
     res = await _publicar(art, "Texto sin más")
     a, informes = await _leer(art.id)
@@ -190,7 +190,7 @@ def test_gate_responsible_debe_nombrar_un_agente_declarado(tmp_path):
     from app.platform.projects import loader
 
     raiz = tmp_path / "p"
-    shutil.copytree(loader.PROJECTS_ROOT / "alejandria-magazine", raiz)
+    shutil.copytree(loader.PROJECTS_ROOT / "publicaciones", raiz)
     ruta = raiz / loader.PLANTILLA
     datos = yaml.safe_load(ruta.read_text(encoding="utf-8"))
     datos["gate"]["responsible"]["placeholders"] = "agente-fantasma"

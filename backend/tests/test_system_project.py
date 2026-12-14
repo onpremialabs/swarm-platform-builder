@@ -46,9 +46,11 @@ def test_la_migracion_conserva_el_proyecto_anterior_y_su_acceso(tmp_path):
     _alembic(url, "upgrade", "head")
 
     with motor.connect() as conn:
-        nombre, sistema = conn.execute(sa.text("select name, is_system from projects")).one()
+        nombre, sistema, tipo = conn.execute(
+            sa.text("select name, is_system, use_case_type from projects")
+        ).one()
         concedidos = [r[0] for r in conn.execute(sa.text("select user_id from user_project_access"))]
-    assert nombre == "AlejandrIA Magazine"
+    assert (nombre, tipo) == ("Publicaciones", "PUBLICACIONES")
     assert not sistema
     assert concedidos == [redactor]
 

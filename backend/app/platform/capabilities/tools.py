@@ -173,7 +173,7 @@ async def _fetch_url(url: str) -> str:
     aquí no se repite para que haya **un** sitio que decide.
     """
     try:
-        headers = {"User-Agent": "Mozilla/5.0 (compatible; AlejandrIA/1.0; +research)"}
+        headers = {"User-Agent": "Mozilla/5.0 (compatible; OnpremAgentFactory/1.0; +research)"}
         resp = await safe_get(url, quien="fetch_url", headers=headers, timeout=15.0)
         if resp.status_code != 200:
             return f"No se pudo obtener la URL (HTTP {resp.status_code})."
@@ -260,7 +260,7 @@ async def ddg_search_with_urls(query: str, max_results: int = 5) -> List[Dict[st
             }
             # Wikipedia ToS requires a descriptive User-Agent with contact info
             wiki_headers = {
-                "User-Agent": "AlejandrIA-Magazine/0.1 (scientific article generation; contact@alejandria.local)"
+                "User-Agent": "OnpremAgentFactory/0.1 (scientific article generation; contact@agentfactory.local)"
             }
             r = await safe_get(
                 wiki_url, quien="wikipedia", params=wiki_params,

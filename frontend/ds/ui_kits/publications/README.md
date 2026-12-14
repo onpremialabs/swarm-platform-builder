@@ -1,6 +1,6 @@
-# Magazine — UI Kit
+# Publicaciones — UI Kit
 
-**Magazine** is the public, reader-facing publication — the consumption layer that sits
+**Publicaciones** is the public, reader-facing publication — the consumption layer that sits
 on top of Studio's authoring. It's where the **Content System** (`.prose`) lives in the
 wild: editorial, serif-forward, generous, calm. No login; this is the open reading
 experience for technology readers.
@@ -18,7 +18,7 @@ Open `index.html`:
 | File | Role |
 |---|---|
 | `index.html` | Entry — loads Lucide + React/Babel, mounts `<App>` |
-| `magazine.css` | Reading-layer styles (consumes `../../colors_and_type.css` + `.prose`) |
+| `publications.css` | Reading-layer styles (consumes `../../colors_and_type.css` + `.prose`) |
 | `data.jsx` | Sample posts, authors, cover gradients, topics, `Avatar` |
 | `app.jsx` | `Nav`, `Home`, `Reader`, `App` (+ inline Lucide renderer) |
 

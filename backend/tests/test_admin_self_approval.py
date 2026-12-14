@@ -9,7 +9,7 @@ from test_approval import (  # noqa: F401  (fixtures y escenario)
 from test_project_isolation import _cabeceras, _proyecto, _token, _usuario
 from app.core.database import AsyncSessionLocal
 from app.models import ArticleModel, ArticleStatus, PublicationGateReportModel, UserRole
-from app.modules.agents.domain import alejandria
+from app.modules.agents.domain import pipeline_templates
 from app.platform.projects import loader
 from app.platform.publication_gate.approval_config import (
     ApprovalConfig, ApprovalConfigError, parse_approval,
@@ -18,12 +18,12 @@ from app.platform.publication_gate.service import text_sha256
 
 
 def _opcion(monkeypatch, valor):
-    real = alejandria.package
+    real = pipeline_templates.package
 
     def falso(slug=None):
         return dataclasses.replace(real(slug), approval=ApprovalConfig(admin_self_approval=valor))
 
-    monkeypatch.setattr(alejandria, "package", falso)
+    monkeypatch.setattr(pipeline_templates, "package", falso)
 
 
 async def _autor(rol, informe="vigente"):
@@ -77,7 +77,7 @@ def test_la_plantilla_con_valor_roto_no_carga():
 
 def test_solo_paper_cientifico_lo_activa():
     assert loader.load("paper-cientifico").approval.admin_self_approval is True
-    assert loader.load("alejandria-magazine").approval.admin_self_approval is False
+    assert loader.load("publicaciones").approval.admin_self_approval is False
     assert loader.load("paper-cientifico").approval.allow_self_approval is False
 
 

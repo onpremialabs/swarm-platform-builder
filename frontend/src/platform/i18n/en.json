@@ -35,8 +35,8 @@
     "nameRequired": "Name is required",
     "welcomeBack": "Welcome back!",
     "accountCreated": "Account created!",
-    "brandLine1": "Swarm",
-    "brandLine2": "Platform Builder",
+    "brandLine1": "Onprem",
+    "brandLine2": "Agent Factory",
     "taglineProject": "Sign in to return to {project}.",
     "taglineDefault": "Automate workflows with artificial intelligence agents.",
     "features": {
@@ -80,7 +80,7 @@
       },
       "publico": {
         "label": "Public",
-        "desc": "Access to the public magazine only"
+        "desc": "Access to the public publications only"
       }
     },
     "loadError": "The users could not be loaded",
@@ -115,9 +115,9 @@
   },
   "projects": {
     "useCases": {
-      "alejandria_magazine": {
-        "label": "AlejandrIA Magazine",
-        "description": "Complete editorial flow for a scientific magazine."
+      "publicaciones": {
+        "label": "Publications",
+        "description": "Complete editorial flow for scientific articles."
       },
       "paper_cientifico": {
         "label": "Scientific paper",
@@ -214,7 +214,7 @@
   },
   "dashboard": {
     "useCase": {
-      "alejandria_magazine": "Scientific magazine",
+      "publicaciones": "Publications",
       "paper_cientifico": "Scientific paper",
       "desarrollo": "Software development",
       "marketing": "Marketing",

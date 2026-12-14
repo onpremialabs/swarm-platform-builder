@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 SRC = Path(__file__).resolve().parents[2] / "frontend" / "src"
-PROYECTO = SRC / "projects" / "alejandria-magazine"
+PROYECTO = SRC / "projects" / "publicaciones"
 
 
 def _fuentes_con_stream() -> list[Path]:

@@ -1,4 +1,4 @@
-# Tarea #209 — T8.3 Adapters de AlejandrIA como composición de capacidades
+# Tarea #209 — T8.3 Adapters de Publicaciones como composición de capacidades
 
 ## 2026-09-03 — Completada ✅
 
@@ -10,7 +10,7 @@
 
 ## Lo que había
 
-El orquestador conocía a AlejandrIA de tres formas distintas, todas escritas
+El orquestador conocía a Publicaciones de tres formas distintas, todas escritas
 dentro del motor:
 
 ```python
@@ -22,7 +22,7 @@ if node_name == "revisor": workflow.add_conditional_edges(…)         # (3)
 Más el enrutado, con el umbral (`< 80`), el máximo de vueltas (`3`) y el destino
 del rechazo (`"redactor"`) como constantes de módulo.
 
-Mientras el único proyecto sea AlejandrIA, esto funciona. En una plataforma donde
+Mientras el único proyecto sea Publicaciones, esto funciona. En una plataforma donde
 cada proyecto trae sus agentes, el problema no es que falle: es que **no falla**.
 Un proyecto cuyo revisor se llame `qa` compila un grafo perfectamente válido, sin
 bucle de revisión y sin ningún aviso. La revisión simplemente no ocurre.
@@ -47,8 +47,8 @@ nombre → *entrypoint* + capacidades que compone. El motor resuelve nombres con
 él, con los perfiles `.agent.md` como reserva. Un nombre desconocido ya no falla
 con un `KeyError` mudo: dice cuáles hay.
 
-**AlejandrIA se declara como proyecto**, en
-`modules/agents/domain/alejandria.py`: sus cinco agentes, lo que compone cada uno
+**Publicaciones se declara como proyecto**, en
+`modules/agents/domain/pipeline_templates.py`: sus cinco agentes, lo que compone cada uno
 y su bucle editorial. Es literalmente el contenido del futuro `template.yaml`.
 
 **Las capacidades se inyectan (AC8).** El flag `AGENT_ENGINE` conmuta:
@@ -100,14 +100,14 @@ cambiar es la señal de que la indirección se movió al sitio previsto.
 
 `backend/tests/test_engine_capability_parity.py` (24 casos):
 
-- **Enrutado con agentes que no son los de AlejandrIA** (`recopilar`, `escribir`,
+- **Enrutado con agentes que no son los de Publicaciones** (`recopilar`, `escribir`,
   `qa`, `publicar`): el bucle funciona, y el umbral (70) y el máximo de vueltas
-  (2) son los del proyecto y no los de AlejandrIA. Es el test que el motor
+  (2) son los del proyecto y no los de Publicaciones. Es el test que el motor
   anterior no podía pasar.
 - **Forma del grafo**: el destino del rechazo se registra aunque no esté en la
   secuencia; un bucle cuyo revisor no está en el flujo no arrastra nodos; una
   secuencia vacía es un error.
-- **Registro de agentes**: los cinco de AlejandrIA están; un nombre desconocido
+- **Registro de agentes**: los cinco de Publicaciones están; un nombre desconocido
   dice cuáles hay; un agente `.agent.md` se resuelve por la reserva.
 - **Capacidades**: cada agente declara las suyas y todas resuelven; una sin
   proveedor (`scrape`) y una inexistente fallan **al construir el bundle**; sin
@@ -152,7 +152,7 @@ python3 scripts/validate_specs.py         # → [OK]
 ## Seguimiento
 
 - **Esta tarea desbloquea T8.4 (#210)**, que sustituye
-  `modules/agents/domain/alejandria.py` por `projects/alejandria-magazine/template.yaml`
+  `modules/agents/domain/pipeline_templates.py` por `projects/publicaciones/template.yaml`
   y un *loader*. El `GraphSpec`, el `ReviewLoop` y el `AgentSpec` son el esquema
   que ese YAML tiene que rellenar.
 - **El flag sigue en `adapters` por defecto.** Cambiarlo a `capabilities` es una
@@ -161,6 +161,6 @@ python3 scripts/validate_specs.py         # → [OK]
 - **Retirar los `fallback` de `provider(...)`** es el paso que cierra la migración
   y permite borrar los imports directos. No se hace aquí a propósito: la spec pide
   explícitamente que nada se borre hasta que la paridad esté rodada.
-- **`capabilities/registry.py` sigue apuntando a los adapters de AlejandrIA** para
+- **`capabilities/registry.py` sigue apuntando a los adapters de Publicaciones** para
   `format` y `publish`. Generalizarlos del todo va con T8.4, cuando exista el
   concepto de proyecto en el filesystem.

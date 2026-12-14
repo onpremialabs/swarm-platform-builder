@@ -1,15 +1,15 @@
 ---
-name: alexandria-design
-description: Use this skill to generate well-branded interfaces and assets for AlejandrIA Magazine, either for production or throwaway prototypes/mocks/etc. Contains essential design guidelines, colors, type, fonts, assets, light & dark themes, dataviz, WCAG 2.1 rules, and UI kit components for prototyping a scientific content-creation & publishing product.
+name: onprem-agent-factory-design
+description: Use this skill to generate well-branded interfaces and assets for Onprem Agent Factory, either for production or throwaway prototypes/mocks/etc. Contains essential design guidelines, colors, type, fonts, assets, light & dark themes, dataviz, WCAG 2.1 rules, and UI kit components for prototyping a scientific content-creation & publishing product.
 user-invocable: true
 ---
 
-# AlejandrIA Magazine — design skill
+# Onprem Agent Factory — design skill
 
-AlejandrIA Magazine is an agentic platform for writing, reviewing, and publishing
+Onprem Agent Factory is an agentic platform for writing, reviewing, and publishing
 technical & scientific articles. This skill lets you design on-brand for it: a modern,
 light, SLDS-blue product surface (**Studio**) plus an editorial serif reading layer
-(**Magazine**), with a Content System for long-form scientific content.
+(**Publicaciones**), with a Content System for long-form scientific content.
 
 ## How to use this skill
 1. **Read `README.md` first** — it carries the full context: content fundamentals (voice,
@@ -21,7 +21,7 @@ light, SLDS-blue product surface (**Studio**) plus an editorial serif reading la
 3. **Consult `tokens.md`** for the token architecture and design patterns, and
    **`ACCESSIBILITY.md`** for the binding **WCAG 2.1 AA** rules (contrast, focus,
    targets, forms, semantics, motion).
-4. **Reuse the UI kits** in `ui_kits/studio/` and `ui_kits/magazine/` — they recreate the
+4. **Reuse the UI kits** in `ui_kits/studio/` and `ui_kits/publications/` — they recreate the
    real product UI with Lucide icons. Lift components/screens rather than reinventing.
 5. **Browse `preview/`** for component specimens (buttons, fields, badges, alerts, toasts,
    avatars, selection controls, charts, stat tiles, etc.).
@@ -40,6 +40,6 @@ questions, then act as an expert designer who outputs HTML artifacts _or_ produc
 as the need dictates.
 
 ## Sources (explore for higher fidelity)
-- Product codebase: `alejandria-magazine/` (React + Vite; `@xyflow/react`, `lucide-react`)
+- Product codebase: `publicaciones/` (React + Vite; `@xyflow/react`, `lucide-react`)
 - Salesforce Lightning Design System (token structure): https://github.com/salesforce-ux/design-system
 - SLDS reference: https://www.lightningdesignsystem.com

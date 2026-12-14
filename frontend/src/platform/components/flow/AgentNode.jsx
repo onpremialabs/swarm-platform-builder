@@ -1,6 +1,6 @@
 // Nodo de agente del lienzo — pieza **del builder** (SPEC-013 / T8.6 / AC7).
 //
-// Aquí vivía el catálogo de los cinco agentes de AlejandrIA, con sus iconos, sus
+// Aquí vivía el catálogo de los cinco agentes de Publicaciones, con sus iconos, sus
 // colores y sus descripciones. Es el equivalente en el frontend de lo que T8.3
 // quitó del motor: la pieza reutilizable conociendo por su nombre a los agentes
 // de un proyecto concreto. Con eso, el lienzo de otro proyecto pintaba todos sus

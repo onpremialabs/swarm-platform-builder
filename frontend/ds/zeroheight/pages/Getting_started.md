@@ -1,6 +1,6 @@
 # Getting Started
 
-Cómo empezar a trabajar con el Design System de Alexandria Magazine, tanto si eres diseñador como desarrollador.
+Cómo empezar a trabajar con el Design System de Onprem Agent Factory, tanto si eres diseñador como desarrollador.
 
 ---
 
@@ -30,7 +30,7 @@ Una vez importados:
 Diseña siempre sabiendo en qué superficie trabajas:
 
 - **Studio** — interfaz de autoría: sans, compacta, funcional
-- **Magazine** — lectura editorial: serif, generosa, académica
+- **Publicaciones** — lectura editorial: serif, generosa, académica
 
 No mezcles tipografías de registro entre superficies.
 
@@ -148,7 +148,7 @@ frontend/ds/
 ├── SKILL.md               ← Entry point para el agente de diseño
 ├── assets/
 │   ├── logomark.svg       ← Monograma "A" en tile azul
-│   └── wordmark.svg       ← Mark + "Alexandria" + "MAGAZINE"
+│   └── wordmark.svg       ← Mark + "Onprem" + "AGENT FACTORY"
 └── preview/               ← 30+ specimens HTML de componentes
 ```
 

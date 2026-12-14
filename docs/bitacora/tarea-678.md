@@ -17,7 +17,7 @@ pequeño inventara respuestas que la persona no dio.
 - `backend/app/platform/planner/config.py` (nuevo): `parse_planner` valida el bloque `planner:`
   de `template.yaml` (`context_max_turns`, `context_ttl_minutes`; enteros >= 1; claves
   desconocidas rechazadas). `loader.py` lo carga en `ProjectPackage.planner` y lo convierte en
-  `TemplateError` al cargar. `projects/alejandria-magazine/template.yaml` declara 8 turnos y 60 min.
+  `TemplateError` al cargar. `projects/publicaciones/template.yaml` declara 8 turnos y 60 min.
 - `backend/app/platform/planner/context_agent.py` (nuevo): `validate_context` (esquema +
   literalidad) y `run_turn` (un turno por LLM, con la cascada `resolve_agent_model` /
   `resolve_agent_temperature` bajo el nombre `context`). El modelo propone un cierre; el código

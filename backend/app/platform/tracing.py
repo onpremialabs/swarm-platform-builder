@@ -34,7 +34,7 @@ _initialised = False
 
 
 def _resource_attributes() -> dict:
-    return {"service.name": settings.OTEL_SERVICE_NAME or "alejandria-backend"}
+    return {"service.name": settings.OTEL_SERVICE_NAME or "agent-factory-backend"}
 
 
 def setup_tracing() -> bool:
@@ -75,7 +75,7 @@ def setup_tracing() -> bool:
             )
 
         trace.set_tracer_provider(provider)
-        _tracer = trace.get_tracer("alejandria")
+        _tracer = trace.get_tracer("agent_factory")
         logger.info(
             "Tracing OpenTelemetry activo",
             extra={"event": "tracing_enabled", "endpoint": endpoint or "sin exportador"},

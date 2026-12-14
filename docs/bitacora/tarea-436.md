@@ -26,7 +26,7 @@ no se comprobaba en ningún sitio.
   desconocidos, títulos por sección, entradas de `pending`).
 - `platform/projects/loader.py`: `ProjectPackage.gate`; una compuerta mal escrita falla **al cargar**
   la plantilla con `TemplateError`, igual que `flow_rules`. Un proyecto sin `gate:` carga con `gate = None`.
-- `projects/alejandria-magazine/template.yaml`: bloque `gate:` con los marcadores de AC1, los
+- `projects/publicaciones/template.yaml`: bloque `gate:` con los marcadores de AC1, los
   parámetros de `references` (AC3/AC4), la estructura IMRaD en es/en y los criterios `pending`
   (V01, V05–V08, V12–V14, V16, cada uno con la fase que lo construye, según la matriz de la Fase 0).
   Un test comprueba que la lista de marcadores de la plantilla coincide con la del módulo.

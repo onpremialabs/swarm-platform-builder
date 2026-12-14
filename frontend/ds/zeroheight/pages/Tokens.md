@@ -1,6 +1,6 @@
 # Tokens
 
-El sistema de tokens de Alexandria Magazine sigue la arquitectura de **tres capas** de SLDS2: Primitivo → Escala/Alias → Semántico. Esta separación permite theming sin reescribir estilos de componentes.
+El sistema de tokens de Onprem Agent Factory sigue la arquitectura de **tres capas** de SLDS2: Primitivo → Escala/Alias → Semántico. Esta separación permite theming sin reescribir estilos de componentes.
 
 ---
 
@@ -21,7 +21,7 @@ PRIMITIVO                  ESCALA / ALIAS              SEMÁNTICO (usa estos)
 Los valores brutos de la paleta. Nunca los referencias directamente en componentes UI. Existen para que la capa semántica y los temas puedan apuntar a ellos.
 
 **Grupos de primitivos:**
-- `--blue-05` → `--blue-95` — Ramp Alexandria Blue
+- `--blue-05` → `--blue-95` — Ramp Factory Blue
 - `--ink-100`, `--ink-90`, `--ink-80` — Navy editorial
 - `--neutral-00` → `--neutral-90` — Cloud ramp SLDS
 - `--violet-05`, `--violet-40`, `--violet-60`, `--violet-70` — Accent violeta
@@ -127,7 +127,7 @@ Los tokens también están disponibles en formato W3C Design Token Community Gro
         "default": {
           "$value": "#0176d3",
           "$type": "color",
-          "$description": "Primary brand action color — Alexandria Blue"
+          "$description": "Primary brand action color — Factory Blue"
         }
       }
     }

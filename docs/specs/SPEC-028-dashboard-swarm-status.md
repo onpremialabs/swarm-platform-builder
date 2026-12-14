@@ -133,7 +133,7 @@ configuración junto a los demás, no dentro de la consulta: es el mismo patrón
 
 **Ficheros afectados:** `backend/app/routers/dashboard.py` (nuevo),
 `backend/app/platform/summary.py` (nuevo, las consultas),
-`frontend/src/projects/alejandria-magazine/pages/MetricsDashboardPage.jsx` (nuevo),
+`frontend/src/projects/publicaciones/pages/MetricsDashboardPage.jsx` (nuevo),
 `App.jsx` (el `index` deja de redirigir), `frontend/src/platform/api/dashboard.js`.
 
 La portada quedó en `projects/`, no en `platform/pages/OverviewPage.jsx` como se

@@ -82,10 +82,10 @@ def test_el_revisor_cuenta_la_vuelta_tambien_por_incoherencia():
     assert out["loop_count"] == 2 and out["coherent"] is False
 
 
-def test_la_plantilla_de_alejandria_se_detiene_al_agotar():
-    from app.modules.agents.domain import alejandria
+def test_la_plantilla_de_publicaciones_se_detiene_al_agotar():
+    from app.modules.agents.domain import pipeline_templates
 
-    assert alejandria.review_loop().on_exhausted == "stop"
+    assert pipeline_templates.review_loop().on_exhausted == "stop"
 
 
 def test_on_exhausted_invalido_falla_al_cargar(tmp_path):
@@ -96,7 +96,7 @@ def test_on_exhausted_invalido_falla_al_cargar(tmp_path):
     from app.platform.projects import loader
 
     raiz = tmp_path / "p"
-    shutil.copytree(loader.PROJECTS_ROOT / "alejandria-magazine", raiz)
+    shutil.copytree(loader.PROJECTS_ROOT / "publicaciones", raiz)
     ruta = raiz / loader.PLANTILLA
     datos = yaml.safe_load(ruta.read_text(encoding="utf-8"))
     datos["graph"]["review_loops"][0]["on_exhausted"] = "explotar"

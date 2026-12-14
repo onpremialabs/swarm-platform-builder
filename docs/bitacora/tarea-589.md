@@ -13,7 +13,7 @@ El frontend no tenía ninguna infraestructura de i18n: los textos están en espa
 ### Qué se hizo y por qué
 - `frontend/src/platform/i18n/core.js`: núcleo sin React ni dependencias. `registerMessages(namespace, {es,en})` (registro, mismo patrón que `setAgentCatalog`), claves `espacio:ruta.anidada`, interpolación `{var}`, plurales con `Intl.PluralRules` (`clave_one`/`clave_other`, variable `count`), `detectLocale` (guardado -> navegador -> es), `setLocale` (sin recarga, actualiza `<html lang>`, persiste en localStorage), fallback idioma activo -> español -> clave, `formatNumber`/`formatDate` con `Intl`.
 - `frontend/src/platform/i18n/index.jsx`: `useTranslation(ns)` (con `useSyncExternalStore`, repinta al cambiar de idioma) e `I18nProvider`.
-- `platform/i18n/es.json` y `projects/alejandria-magazine/i18n/{es.json,index.js}`: catálogos vacíos y punto de registro del proyecto; las cadenas se extraen en T29.7/T29.8.
+- `platform/i18n/es.json` y `projects/publicaciones/i18n/{es.json,index.js}`: catálogos vacíos y punto de registro del proyecto; las cadenas se extraen en T29.7/T29.8.
 - `frontend/src/main.jsx` (cambio mínimo, por coincidir con T29.1): imports, dos llamadas a `registerMessages` y envoltorio `<I18nProvider>`.
 - Decisión: **sin dependencia npm** (la spec proponía i18next); `Intl` cubre plurales/formatos y no se toca `package.json` ni el lock.
 - Tests: `frontend/src/platform/i18n/i18n.test.mjs` (`node --test`) y `backend/tests/test_frontend_i18n.py` (lo ejecuta en CI y comprueba que el builder no importa de `projects/` y que main.jsx registra el proyecto).

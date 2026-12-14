@@ -1,6 +1,6 @@
 # Button
 
-Los botones de Alexandria Magazine son la principal interfaz de acción. Se definen por cuatro variantes, tres tamaños, y un sistema estricto de un solo primario por vista. La jerarquía de botones comunica prioridad de acción — no decoración.
+Los botones de Onprem Agent Factory son la principal interfaz de acción. Se definen por cuatro variantes, tres tamaños, y un sistema estricto de un solo primario por vista. La jerarquía de botones comunica prioridad de acción — no decoración.
 
 ---
 

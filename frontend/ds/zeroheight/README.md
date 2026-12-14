@@ -1,6 +1,6 @@
-# Zeroheight Package — AlejandrIA Magazine Design System
+# Zeroheight Package — Onprem Agent Factory Design System
 
-Paquete de contenido para poblar el styleguide de Zeroheight del Design System de AlejandrIA Magazine.
+Paquete de contenido para poblar el styleguide de Zeroheight del Design System de Onprem Agent Factory.
 
 **Styleguide:** https://sanmartineme.zeroheight.com/styleguide/s/143429/
 

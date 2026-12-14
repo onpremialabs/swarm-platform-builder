@@ -18,9 +18,9 @@ import { useTranslation } from '../i18n';
 
 const USE_CASES = [
   {
-    value: 'alejandria_magazine',
-    labelKey: 'projects.useCases.alejandria_magazine.label',
-    descriptionKey: 'projects.useCases.alejandria_magazine.description',
+    value: 'publicaciones',
+    labelKey: 'projects.useCases.publicaciones.label',
+    descriptionKey: 'projects.useCases.publicaciones.description',
     icon: <Newspaper size={22} />,
     color: 'var(--brand-primary)',
     disabled: true, // this is the system project, handled separately
@@ -388,7 +388,7 @@ export default function ProjectSelectionPage() {
             <BookOpen size={15} color="white" />
           </div>
           <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '1rem' }}>
-            Swarm <span style={{ color: 'var(--brand-accent)' }}>Platform Builder</span>
+            Onprem <span style={{ color: 'var(--brand-accent)' }}>Agent Factory</span>
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>

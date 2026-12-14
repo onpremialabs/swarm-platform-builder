@@ -1,7 +1,7 @@
 """Model benchmark harness — SPEC-025 / epic E13 (T13.1).
 
 Compares candidate open-source foundation models (run locally via Ollama)
-across the four real agent roles of the AlejandrIA Magazine pipeline
+across the four real agent roles of the Publicaciones pipeline
 (investigador, redactor, revisor, formateador), on reasoning/quality and on
 compute cost (latency, throughput, RAM/VRAM).
 

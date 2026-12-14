@@ -24,8 +24,8 @@ features:
     title: LangGraph Orchestrator
     details: El orquestador ejecuta el StateGraph en segundo plano y emite eventos en tiempo real vía Server-Sent Events (SSE).
   - icon: 📰
-    title: AlejandrIA Magazine
-    details: Proyecto de referencia. Un swarm de 5 agentes produce artículos científicos completos con investigación, redacción, revisión y formato APA/IEEE/Vancouver.
+    title: Paper científico
+    details: Primer caso de uso. Un swarm de 5 agentes produce artículos científicos completos con investigación, redacción, revisión y formato APA/IEEE/Vancouver.
   - icon: 🔒
     title: Seguridad integrada
     details: Autenticación JWT, roles (admin, redactor, lector), control de acceso por recurso y validación de entradas en todos los endpoints.

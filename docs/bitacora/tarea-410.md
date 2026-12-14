@@ -4,7 +4,7 @@
 
 - **Rama:** `fix/bug-001-self-loop`
 - **PR:** [#415](https://github.com/onpremialabs/swarm-platform-builder/pull/415) → `develop` (`Closes #410`)
-- **Origen:** informe de pruebas funcionales (Pantoja, Molina); plan `plan_fix_alejandria_magazine.md`
+- **Origen:** informe de pruebas funcionales (Pantoja, Molina); plan `plan_fix_publicaciones.md`
 - **Dependencias:** ninguna. VAL-004 (#411) se apila sobre esta rama.
 
 ### Dónde estaba el problema

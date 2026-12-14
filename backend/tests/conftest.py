@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT_DIR))
 # Dos capas: un valor por defecto seguro antes de importar nada de `app`, y una
 # guarda que aborta la sesión si la base efectiva es la de desarrollo (p. ej. un
 # `DATABASE_URL` exportado en la shell, que `setdefault` respeta).
-_BASE_DE_TESTS = Path(tempfile.gettempdir()) / f"swarm-backend-tests-{os.getpid()}.db"
+_BASE_DE_TESTS = Path(tempfile.gettempdir()) / f"agent-factory-tests-{os.getpid()}.db"
 os.environ.setdefault("DATABASE_URL", f"sqlite+aiosqlite:///{_BASE_DE_TESTS.as_posix()}")
 
 # Donde vive la base de desarrollo (`config.yaml`, `dev-local.cmd`).

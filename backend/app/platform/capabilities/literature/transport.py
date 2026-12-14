@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 Fetch = Callable[..., Awaitable[Any]]
 Sleep = Callable[[float], Awaitable[None]]
 
-USER_AGENT = "AlejandrIA-LiteratureDiscovery/1.0"
+USER_AGENT = "OnpremAgentFactory-LiteratureDiscovery/1.0"
 
 
 class SourceError(Exception):

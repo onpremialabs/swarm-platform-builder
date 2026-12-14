@@ -62,7 +62,7 @@ Defectos adicionales del Publicador: publica **siempre**; `published_url` y los 
 |---|---|---|
 | N1 | **El Revisor falla abierto.** Sin JSON válido, `approval_score` queda en 85 y aprueba; con error del LLM inventa una revisión (75 en la primera vuelta, 90 después, con comentarios fijos). | `revisor.py`, bloques `except` y valor inicial `approval_score = 85` |
 | N2 | El prompt del Revisor se presenta como «Senior Software Engineer … LLMOps», no como revisor científico, y no usa `output_language` (H-08). | `revisor.py`, `prompt` |
-| N3 | El Revisor usa `llama3.2:1b` por defecto en Ollama (decisión de SPEC-025/T13.4). | `projects/alejandria-magazine/agents/revisor.agent.md` |
+| N3 | El Revisor usa `llama3.2:1b` por defecto en Ollama (decisión de SPEC-025/T13.4). | `projects/publicaciones/agents/revisor.agent.md` |
 | N4 | **El Publicador salta el flujo humano existente.** `/articles/{id}/submit` → `/approve` (revisor asignado o admin) → `PUBLISHED` ya existe, pero el agente marca `PUBLISHED` directamente. La aprobación humana existente registra `reviewer_id` y `published_at`, no la versión aprobada. | `routers/articles.py` (`submit`, `approve`), `publicador.py` |
 | N5 | El Formateador acepta la reescritura del LLM si mide ≥ 50 % del original y no contiene frases de rechazo; **no compara contenido** antes/después. | `formateador.py`, `run_formateador` |
 | N6 | `format_source_deterministic` omite los campos vacíos en vez de fallar: una fuente sin año/revista se imprime igual. Si no hay título cae a «Documento sin título» o al nombre de archivo. | `formateador.py`, `_clean_source_fields` |

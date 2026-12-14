@@ -1,6 +1,6 @@
 # Typography
 
-Alexandria Magazine emplea tres tipografías de código abierto (licencia OFL), cargadas desde Google Fonts. El sistema tipográfico responde a dos registros distintos: **Studio UI** — compacto, sans, funcional — y **Magazine** — editorial, serif, generoso en espacio.
+Onprem Agent Factory emplea tres tipografías de código abierto (licencia OFL), cargadas desde Google Fonts. El sistema tipográfico responde a dos registros distintos: **Studio UI** — compacto, sans, funcional — y **Publicaciones** — editorial, serif, generoso en espacio.
 
 ```css
 @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
@@ -12,9 +12,9 @@ Alexandria Magazine emplea tres tipografías de código abierto (licencia OFL), 
 
 ### Source Serif 4 — contenido editorial
 
-La voz editorial de Alexandria. Tipografía de texto óptico de Adobe, diseñada para larga lectura a cuerpos confortables. Se usa en:
+La voz editorial de Onprem Agent Factory. Tipografía de texto óptico de Adobe, diseñada para larga lectura a cuerpos confortables. Se usa en:
 - Artículos publicados (`.prose`)
-- Display headings del Magazine
+- Display headings del Publicaciones
 - Pull quotes y extractos destacados
 - Títulos de artículos en cards de lista
 
@@ -62,14 +62,14 @@ Pesos disponibles: 400, 500, 600
 | `--text-xs` | 0.75rem | 12px | Captions, overlines, metadatos pequeños |
 | `--text-sm` | 0.8125rem | 13px | Labels secundarios, body de tooltip |
 | `--text-base` | 0.875rem | **14px** | **Body UI por defecto** (Studio) |
-| `--text-md` | 1rem | **16px** | **Body lectura mínimo** (Magazine) |
+| `--text-md` | 1rem | **16px** | **Body lectura mínimo** (Publicaciones) |
 | `--text-lg` | 1.125rem | 18px | Subheadings UI, lead text |
 | `--text-xl` | 1.25rem | 20px | Títulos de sección (h3 en UI) |
 | `--text-2xl` | 1.5rem | 24px | Headings de página (h2 en UI) |
 | `--text-3xl` | 1.75rem | 28px | h1 en UI, h2 de artículo |
 | `--text-4xl` | 2rem | 32px | Hero titles en Studio |
 | `--text-5xl` | 2.625rem | 42px | h1 de artículo en `.prose` |
-| `--text-6xl` | 3.5rem | 56px | Hero editorial / portada Magazine |
+| `--text-6xl` | 3.5rem | 56px | Hero editorial / portada Publicaciones |
 
 ---
 
@@ -130,7 +130,7 @@ body.ax {
 .ax h4 { font-size: var(--text-lg);  }
 ```
 
-### `.prose` — Magazine editorial
+### `.prose` — Publicaciones editorial
 
 El registro de contenido. Serif, generoso, académico.
 

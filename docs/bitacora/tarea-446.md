@@ -16,7 +16,7 @@ declarar al autor responsable (sin el cual no se puede aprobar).
 
 ### Qué se hizo y por qué
 
-Todo en `frontend/src/projects/alejandria-magazine/` (la plataforma no importa de aquí; hay un test que lo comprueba):
+Todo en `frontend/src/projects/publicaciones/` (la plataforma no importa de aquí; hay un test que lo comprueba):
 
 - `gate.js` (nuevo): etiquetas de criterios y estados, mensajes accionables por **código** de error
   (`no_responsible_author`, `text_changed`, `gate_blockers`, `review_missing`…) y `describeApiError`, que acepta

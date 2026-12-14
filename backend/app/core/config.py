@@ -10,12 +10,12 @@ class Settings(BaseModel):
     """Configuracion global de la aplicacion."""
 
     # Core
-    APP_NAME: str = "Swarm Platform Builder"
+    APP_NAME: str = "Onprem Agent Factory"
     VERSION: str = "0.1.0"
     DEBUG: bool = False
 
     # Database
-    DATABASE_URL: str = "postgresql+asyncpg://postgres:password@localhost:5432/alejandria"
+    DATABASE_URL: str = "postgresql+asyncpg://postgres:password@localhost:5432/agent_factory"
 
     # Security
     SECRET_KEY: str = ""
@@ -131,7 +131,7 @@ class Settings(BaseModel):
     # estándar de OTel a propósito, para que quien ya opera un colector reconozca
     # las variables sin traducir nada.
     OTEL_ENABLED: bool = False
-    OTEL_SERVICE_NAME: str = "alejandria-backend"
+    OTEL_SERVICE_NAME: str = "agent-factory-backend"
     OTEL_EXPORTER_OTLP_ENDPOINT: str = ""
 
     # Coordinación entre workers (SPEC-018/T4.3). Apagada por defecto: con un solo
@@ -288,11 +288,11 @@ def _build_settings() -> Settings:
     generator = yaml_config.get("generator", {})
 
     merged: dict[str, Any] = {
-        "APP_NAME": app.get("name", "Swarm Platform Builder"),
+        "APP_NAME": app.get("name", "Onprem Agent Factory"),
         "VERSION": app.get("version", "0.1.0"),
         "DEBUG": app.get("debug", False),
         "DATABASE_URL": database.get(
-            "url", "postgresql+asyncpg://postgres:password@localhost:5432/alejandria"
+            "url", "postgresql+asyncpg://postgres:password@localhost:5432/agent_factory"
         ),
         "SECRET_KEY": security.get("secret_key", "your-secret-key-change-in-production"),
         "ALGORITHM": security.get("algorithm", "HS256"),
@@ -326,7 +326,7 @@ def _build_settings() -> Settings:
         "AGENT_ENGINE": engine.get("agents", "adapters"),
         # Tracing (SPEC-019/T5.3)
         "OTEL_ENABLED": otel.get("enabled", False),
-        "OTEL_SERVICE_NAME": otel.get("service_name", "alejandria-backend"),
+        "OTEL_SERVICE_NAME": otel.get("service_name", "agent-factory-backend"),
         "OTEL_EXPORTER_OTLP_ENDPOINT": otel.get("endpoint", ""),
         "OLLAMA_BASE_URL": ollama.get("base_url", "http://localhost:11434"),
         "OLLAMA_MODEL": ollama.get("default_model", "llama3.2:1b"),

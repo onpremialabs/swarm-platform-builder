@@ -38,7 +38,7 @@ nacía `not_verified` pero ningún criterio lo leía.
 - Suite completa de backend (`python -m pytest -q`, 34m46s) -> 1830 passed, 38 skipped, 1 failed: `test_no_tracked_databases.py::test_a_fresh_dev_database_is_created_and_migrated` por `PermissionError WinError 32` al borrar un tmp en Windows (fallo conocido, ajeno al cambio).
 
 ### Fuera de alcance / notas
-- **No se activa en `projects/alejandria/template.yaml`**: el Publicador aún no persiste el mapa de citas
+- **No se activa en `projects/publicaciones/template.yaml`**: el Publicador aún no persiste el mapa de citas
   (`save_citation_map` no se invoca en el pipeline), así que activarlo bloquearía toda publicación. Se
   activará cuando el pipeline guarde el mapa (seguimiento de T23.4/T23.6). Hasta entonces es opt-in por `gate.citation_support`.
 - El solape se calcula sobre el `excerpt` guardado (inicio del fragmento), no el texto completo: puede dar falsos positivos, por eso es revisión humana.
