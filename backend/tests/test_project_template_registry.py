@@ -1,10 +1,10 @@
 """Cada proyecto usa SU plantilla (T27.6c, #713).
 
-Hasta #713 el motor leía `alejandria.package()` —la plantilla de la revista— en todas partes:
+Hasta #713 el motor leía `pipeline_templates.package()` —la plantilla de la revista— en todas partes:
 un proyecto «Paper científico» tenía sus perfiles y su flujo, pero la compuerta, el bucle, la
 abstención del Investigador, las reglas del Flow Designer, el planificador y la exportación
-eran los de AlejandrIA. Aquí se comprueba, pieza a pieza, que cada una pregunta por la
-plantilla del proyecto del artículo (con un espía sobre `alejandria.package`) y que el
+eran los de Publicaciones. Aquí se comprueba, pieza a pieza, que cada una pregunta por la
+plantilla del proyecto del artículo (con un espía sobre `pipeline_templates.package`) y que el
 resultado es el de esa plantilla (donde las dos difieren de verdad: el catálogo de exportación).
 """
 import os
@@ -32,11 +32,11 @@ from app.core.security import hash_password  # noqa: E402
 from app.models import (  # noqa: E402
     ProjectModel, ProjectUseCaseType, SavedFlowModel, UserModel, UserRole,
 )
-from app.modules.agents.domain import alejandria  # noqa: E402
+from app.modules.agents.domain import pipeline_templates  # noqa: E402
 from app.platform.projects import loader, resolution  # noqa: E402
 
 PAPER = "paper-cientifico"
-REVISTA = "alejandria-magazine"
+REVISTA = "publicaciones"
 APP = ROOT_DIR / "app"
 
 
@@ -44,13 +44,13 @@ APP = ROOT_DIR / "app"
 def espia(monkeypatch):
     """Registra con qué `slug` se pide cada plantilla; devuelve el paquete real."""
     pedidos: list = []
-    real = alejandria.package
+    real = pipeline_templates.package
 
     def package(slug=None):
         pedidos.append(slug)
         return real(slug)
 
-    monkeypatch.setattr(alejandria, "package", package)
+    monkeypatch.setattr(pipeline_templates, "package", package)
     return pedidos
 
 
@@ -78,7 +78,7 @@ async def _proyecto(use_case: ProjectUseCaseType):
 
 def test_el_use_case_type_elige_su_plantilla_y_el_resto_cae_en_la_revista():
     assert resolution.slug_for_use_case(ProjectUseCaseType.PAPER_CIENTIFICO) == PAPER
-    assert resolution.slug_for_use_case("alejandria_magazine") == REVISTA
+    assert resolution.slug_for_use_case("publicaciones") == REVISTA
     for sin_plantilla in (ProjectUseCaseType.CUSTOM, "desarrollo", None):
         assert resolution.slug_for_use_case(sin_plantilla) == resolution.DEFAULT_SLUG == REVISTA
 
@@ -103,12 +103,12 @@ def test_slug_from_state_sin_slug_es_la_revista():
 
 
 def test_register_project_da_de_alta_los_agentes_de_ese_proyecto():
-    alejandria.register_project(PAPER)
-    alejandria.register_project(PAPER)   # idempotente
-    alejandria.register_project()        # por defecto, la revista
-    assert alejandria.package(PAPER).slug == PAPER and alejandria.package().slug == REVISTA
-    assert alejandria.review_loop(PAPER).reviewer == "revisor"
-    assert alejandria.loops(PAPER) == alejandria.graph_spec(PAPER).loops
+    pipeline_templates.register_project(PAPER)
+    pipeline_templates.register_project(PAPER)   # idempotente
+    pipeline_templates.register_project()        # por defecto, la revista
+    assert pipeline_templates.package(PAPER).slug == PAPER and pipeline_templates.package().slug == REVISTA
+    assert pipeline_templates.review_loop(PAPER).reviewer == "revisor"
+    assert pipeline_templates.loops(PAPER) == pipeline_templates.graph_spec(PAPER).loops
 
 
 def test_la_plantilla_del_paper_declara_ya_gate_research_y_planner():
@@ -129,7 +129,7 @@ def test_abstencion_del_investigador_lee_la_plantilla_del_estado(espia):
     inv._max_subqueries(estado)
     assert espia == [PAPER] * 3
     espia.clear()
-    inv._min_sources({})                      # sin slug: AlejandrIA, como antes
+    inv._min_sources({})                      # sin slug: Publicaciones, como antes
     assert espia == [REVISTA]
 
 
@@ -138,9 +138,9 @@ async def test_compuerta_del_publicador_usa_la_plantilla_del_estado(monkeypatch)
     """Con una plantilla sin `gate:` el Publicador publica sin compuerta, y solo para el proyecto que la usa."""
     from app.modules.agents.adapters import publicador
 
-    real = alejandria.package
+    real = pipeline_templates.package
     sin_gate = SimpleNamespace(gate=None)
-    monkeypatch.setattr(alejandria, "package", lambda slug=None: sin_gate if slug == PAPER else real(slug))
+    monkeypatch.setattr(pipeline_templates, "package", lambda slug=None: sin_gate if slug == PAPER else real(slug))
     mensajes: list = []
     articulo = SimpleNamespace(status=None, published_at=None)
 
@@ -254,7 +254,7 @@ async def test_modo_de_exportacion_usa_la_compuerta_del_proyecto_del_articulo(db
 
 def test_los_cuatro_sitios_de_la_compuerta_del_router_de_articulos_piden_la_del_articulo():
     fuente = (APP / "routers" / "articles.py").read_text(encoding="utf-8")
-    lecturas = re.findall(r"alejandria\.package\([^\n]*\)\.gate", fuente)
+    lecturas = re.findall(r"pipeline_templates\.package\([^\n]*\)\.gate", fuente)
     assert len(lecturas) == 4
     assert all("slug_for_article(session, article)" in lectura for lectura in lecturas)
 
@@ -262,9 +262,9 @@ def test_los_cuatro_sitios_de_la_compuerta_del_router_de_articulos_piden_la_del_
 # ── estructural: nadie vuelve a leer la plantilla de la revista a ciegas ────
 
 def test_ningun_sitio_del_motor_vuelve_a_leer_la_revista_sin_decirlo():
-    """`alejandria.package()` / `review_loop()` / `loops()` sin argumento solo se admiten en dos alias de
+    """`pipeline_templates.package()` / `review_loop()` / `loops()` sin argumento solo se admiten en dos alias de
     compatibilidad de `use_cases` (`MAX_REVIEW_LOOPS`, `_next_after_revisor`)."""
-    prohibidos = re.compile(r"alejandria\.(package|review_loop|loops|graph_spec)\(\)")
+    prohibidos = re.compile(r"pipeline_templates\.(package|review_loop|loops|graph_spec)\(\)")
     ofensores = []
     for ruta in APP.rglob("*.py"):
         rel = ruta.relative_to(APP).as_posix()
@@ -306,13 +306,13 @@ async def _crear_por_api(client, use_case_type: str):
 
 @pytest.mark.asyncio
 async def test_seed_preloaded_flow_a_un_proyecto_revista_por_api_es_su_propio_flujo(db, client):
-    """Efecto lateral aceptado y fijado: un proyecto `alejandria_magazine` creado por API recibe el flujo
+    """Efecto lateral aceptado y fijado: un proyecto `publicaciones` creado por API recibe el flujo
     de SU plantilla (la revista), válido contra SUS reglas; uno `custom` sigue naciendo sin flujo, y una
     segunda siembra no duplica."""
     from app.platform.flow_validation import blocking, validate_flow
     from app.shared.agents_seed import seed_preloaded_flow
 
-    project_id = uuid.UUID(await _crear_por_api(client, "alejandria_magazine"))
+    project_id = uuid.UUID(await _crear_por_api(client, "publicaciones"))
     async with AsyncSessionLocal() as session:
         flujos = (await session.execute(
             select(SavedFlowModel).where(SavedFlowModel.project_id == project_id))).scalars().all()
@@ -323,7 +323,7 @@ async def test_seed_preloaded_flow_a_un_proyecto_revista_por_api_es_su_propio_fl
     assert not blocking(validate_flow(flujos[0].nodes, flujos[0].edges, paquete.flow_rules,
                                       flujos[0].flow_sequence))
     assert await seed_preloaded_flow(project_id, flujos[0].author_id,
-                                     ProjectUseCaseType.ALEJANDRIA_MAGAZINE) is False   # idempotente
+                                     ProjectUseCaseType.PUBLICACIONES) is False   # idempotente
 
     custom = await _proyecto(ProjectUseCaseType.CUSTOM)
     assert await seed_preloaded_flow(custom, flujos[0].author_id, ProjectUseCaseType.CUSTOM) is False

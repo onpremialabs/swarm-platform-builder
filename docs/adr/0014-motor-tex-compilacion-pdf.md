@@ -27,7 +27,7 @@ eso es una defensa; el motor necesita la suya.
 3. **El PDF es opcional por proyecto** (`output.formats` con `pdf`) y **por despliegue**: sin motor
    (p. ej. desarrollo local sin Docker) `pdf` se desactiva con aviso; `.tex` y `.bib` no cambian.
 4. **Bajo demanda y sin almacenar** (`GET /articles/{id}/paper.pdf`): sin tabla ni retención nueva.
-5. **No se activa por defecto** en `alejandria-magazine`: la compilación real no se ha verificado
+5. **No se activa por defecto** en `publicaciones`: la compilación real no se ha verificado
    aún con un artículo real en la imagen; cada despliegue lo declara tras comprobarlo.
 
 ## Modelo de amenaza

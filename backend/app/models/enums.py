@@ -8,7 +8,7 @@ class UserRole(str, Enum):
     - ADMIN:    full platform access; can manage users and assign roles.
     - REDACTOR: can create and edit articles, run pipelines.
     - LECTOR:   read-only access to published articles inside the platform.
-    - PUBLICO:  unauthenticated / public access to the magazine slideshow only.
+    - PUBLICO:  unauthenticated / public access to the publications slideshow only.
     """
     ADMIN    = "admin"
     REDACTOR = "redactor"
@@ -29,7 +29,7 @@ class ArticleStatus(str, Enum):
 
 class ProjectUseCaseType(str, Enum):
     """Project use case types."""
-    ALEJANDRIA_MAGAZINE = "alejandria_magazine"
+    PUBLICACIONES = "publicaciones"
     PAPER_CIENTIFICO = "paper_cientifico"
     DESARROLLO = "desarrollo"
     MARKETING = "marketing"

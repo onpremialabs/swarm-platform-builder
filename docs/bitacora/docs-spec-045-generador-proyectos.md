@@ -18,7 +18,7 @@ reutilizan los cinco agentes de la plantilla «Paper científico».
 ## Por qué
 
 Hoy un caso de uso nuevo exige escribir la plantilla a mano en el repositorio, y un
-proyecto sin plantilla nace vacío y hereda los controles de AlejandrIA.
+proyecto sin plantilla nace vacío y hereda los controles de Publicaciones.
 
 ## Dónde
 

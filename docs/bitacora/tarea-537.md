@@ -24,7 +24,7 @@
 - `gate.py`: el resumen del criterio en el informe añade `counts`, `sample`, `sample_size` y `judge`.
 - `service.py`: `evaluate_and_store` ejecuta el juez antes de evaluar (`agent_settings`/`judge_call` opcionales);
   un juez no independiente o caído no tumba la compuerta, deja las citas sin verificar.
-- `projects/alejandria-magazine/agents/citation_judge.agent.md` (nuevo): temperatura 0 y modelos distintos al
+- `projects/publicaciones/agents/citation_judge.agent.md` (nuevo): temperatura 0 y modelos distintos al
   Redactor para anthropic (`claude-opus-5` vs `claude-sonnet-5`), ollama (`llama3.1:8b` vs `llama3.2:3b`) y openai (`gpt-4o` vs `gpt-4o-mini`).
   `template.yaml`: `judge: true`, `sample_size: 5` (sigue en modo aviso por `CITATION_SUPPORT_ENFORCE=false`).
 - `docs/governance/publication-gate-rollout.md`: sección del juez y la muestra.

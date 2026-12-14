@@ -25,7 +25,7 @@ from app.core.security import hash_password
 configure_logging()
 logger = logging.getLogger(__name__)
 from app.routers import auth, articles, ai, agents, flows, config, notifications, checkpoints, projects, audit, health
-from app.routers.magazine import router as magazine_router
+from app.routers.publications import router as publications_router
 from app.routers.dashboard import router as dashboard_router
 from app.routers import project_designs
 from app.core.database import AsyncSessionLocal
@@ -152,7 +152,7 @@ async def _seed_default_project_content(session, project_id, author_id):
         ejemplo_publicado = ArticleModel(
             title="Ejemplo de artículo publicado",
             body=(
-                "Este artículo de demostración muestra cómo la plataforma Swarm Platform Builder "
+                "Este artículo de demostración muestra cómo la plataforma Onprem Agent Factory "
                 "puede administrar contenidos científicos, desde la investigación hasta la publicación."
             ),
             status=ArticleStatus.DRAFT,
@@ -227,7 +227,7 @@ async def _seed_default_rag_document(project_id) -> None:
     proyectos (SPEC-013 / T8.5).
     """
     sample_text = (
-        "Bienvenido a Swarm Platform Builder. Este documento de ejemplo demuestra cómo funciona "
+        "Bienvenido a Onprem Agent Factory. Este documento de ejemplo demuestra cómo funciona "
         "la biblioteca de documentos y la búsqueda vectorial en la plataforma. Puedes usarlo "
         "para probar consultas, agentes de investigación y la búsqueda de contenidos."
     )
@@ -317,7 +317,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Swarm Platform Builder API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Onprem Agent Factory API", version="0.1.0", lifespan=lifespan)
 
 
 @app.exception_handler(GeneratedTemplateError)
@@ -395,7 +395,7 @@ app.include_router(audit.router)
 app.include_router(dashboard_router)
 # Liveness y readiness (SPEC-019/T5.4). Sin prefijo: los consulta el orquestador.
 app.include_router(health.router)
-app.include_router(magazine_router)
+app.include_router(publications_router)
 
 
 

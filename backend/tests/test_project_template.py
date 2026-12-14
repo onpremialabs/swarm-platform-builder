@@ -1,11 +1,11 @@
 """Proyectos empaquetados en el filesystem (SPEC-013 / T8.4 / AC4 + AC5).
 
-**AC4**: existe `projects/alejandria-magazine/` con `template.yaml` y
+**AC4**: existe `projects/publicaciones/` con `template.yaml` y
 `agents/*.agent.md`, un *loader* lo carga, y `app/agents/` **ya no se referencia
 por ruta relativa**.
 
 **AC5**: un proyecto creado desde la plantilla produce el mismo pipeline que el
-AlejandrIA de siempre.
+Publicaciones de siempre.
 
 Lo que había: cuatro sitios distintos con
 `[Path("app/agents"), Path("../app/agents")]` —el runner genérico, la siembra, el
@@ -27,15 +27,15 @@ import yaml
 ROOT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT_DIR))
 
-from app.modules.agents.domain import alejandria  # noqa: E402
+from app.modules.agents.domain import pipeline_templates  # noqa: E402
 from app.platform.engine.agents import get_agent  # noqa: E402
 from app.platform.engine.graph import GraphSpec  # noqa: E402
 from app.platform.engine.routing import ReviewLoop  # noqa: E402
 from app.platform.projects import loader, profiles  # noqa: E402
 
-PLANTILLA_ALEJANDRIA = loader.PROJECTS_ROOT / "alejandria-magazine"
+PLANTILLA_PUBLICACIONES = loader.PROJECTS_ROOT / "publicaciones"
 
-#: La forma que tenía AlejandrIA cuando estaba escrita en Python (T8.3). La
+#: La forma que tenía Publicaciones cuando estaba escrita en Python (T8.3). La
 #: plantilla tiene que reproducirla exactamente: es la paridad que pide AC5.
 GRAFO_ESPERADO = GraphSpec(
     sequence=("investigador", "redactor", "revisor", "formateador", "publicador"),
@@ -60,8 +60,8 @@ CAPACIDADES_ESPERADAS = {
 # ── AC4: el proyecto existe como paquete en el filesystem ───────────────────
 
 def test_el_proyecto_esta_empaquetado():
-    assert (PLANTILLA_ALEJANDRIA / "template.yaml").is_file()
-    perfiles = list((PLANTILLA_ALEJANDRIA / "agents").glob("*.agent.md"))
+    assert (PLANTILLA_PUBLICACIONES / "template.yaml").is_file()
+    perfiles = list((PLANTILLA_PUBLICACIONES / "agents").glob("*.agent.md"))
     assert perfiles, "el proyecto no trae ningún perfil de agente"
 
 
@@ -93,7 +93,7 @@ def test_ningun_modulo_busca_los_perfiles_con_rutas_relativas():
 
 
 def test_el_loader_encuentra_el_proyecto():
-    assert "alejandria-magazine" in loader.available_slugs()
+    assert "publicaciones" in loader.available_slugs()
 
 
 def test_la_raiz_de_proyectos_no_depende_del_directorio_de_trabajo():
@@ -102,20 +102,20 @@ def test_la_raiz_de_proyectos_no_depende_del_directorio_de_trabajo():
     assert loader.PROJECTS_ROOT == ROOT_DIR / "projects"
 
 
-# ── AC5: la plantilla reproduce el AlejandrIA de siempre ────────────────────
+# ── AC5: la plantilla reproduce el Publicaciones de siempre ────────────────────
 
-def test_el_grafo_de_la_plantilla_es_el_de_alejandria():
-    assert alejandria.graph_spec() == GRAFO_ESPERADO
+def test_el_grafo_de_la_plantilla_es_el_de_publicaciones():
+    assert pipeline_templates.graph_spec() == GRAFO_ESPERADO
 
 
 def test_los_agentes_declaran_las_mismas_capacidades_que_antes():
-    paquete = loader.load("alejandria-magazine")
+    paquete = loader.load("publicaciones")
     declarado = {a.name: a.requires for a in paquete.agents}
     assert declarado == CAPACIDADES_ESPERADAS
 
 
 def test_registrar_la_plantilla_da_de_alta_los_cinco_agentes():
-    alejandria.register()
+    pipeline_templates.register()
     for nombre, capacidades in CAPACIDADES_ESPERADAS.items():
         spec = get_agent(nombre)
         assert spec is not None, nombre
@@ -124,7 +124,7 @@ def test_registrar_la_plantilla_da_de_alta_los_cinco_agentes():
 
 
 def test_cada_agente_declarado_trae_su_perfil():
-    paquete = loader.load("alejandria-magazine")
+    paquete = loader.load("publicaciones")
     for spec in paquete.agents:
         ruta = paquete.profile_path(spec.name)
         assert ruta is not None and ruta.is_file(), spec.name
@@ -133,21 +133,21 @@ def test_cada_agente_declarado_trae_su_perfil():
 # ── La siembra clona lo que la plantilla declara ────────────────────────────
 
 def test_la_siembra_clona_los_agentes_de_la_plantilla():
-    from app.shared.agents_seed import _alejandria_magazine_agents
+    from app.shared.agents_seed import _publicaciones_agents
 
-    sembrados = _alejandria_magazine_agents()
+    sembrados = _publicaciones_agents()
     assert [a["slug"] for a in sembrados] == list(GRAFO_ESPERADO.sequence)
 
 
 def test_la_siembra_toma_el_modelo_del_perfil_y_no_un_defecto():
     """Si volviera a caer al fallback escrito a mano, todos serían llama3.2:1b."""
-    from app.shared.agents_seed import _alejandria_magazine_agents
+    from app.shared.agents_seed import _publicaciones_agents
 
     frontmatter = yaml.safe_load(
-        (PLANTILLA_ALEJANDRIA / "agents" / "investigador.agent.md")
+        (PLANTILLA_PUBLICACIONES / "agents" / "investigador.agent.md")
         .read_text(encoding="utf-8").split("---")[1]
     )
-    sembrado = next(a for a in _alejandria_magazine_agents() if a["slug"] == "investigador")
+    sembrado = next(a for a in _publicaciones_agents() if a["slug"] == "investigador")
     assert sembrado["model"] == frontmatter["model"]
     assert sembrado["temperature"] == pytest.approx(float(frontmatter["temperature"]))
 
@@ -159,9 +159,9 @@ def test_la_siembra_ya_no_arrastra_los_perfiles_que_la_plantilla_no_declara():
     proyecto nuevo, junto con `flowskill`. Siguen siendo cargables como agentes
     dinámicos; lo que ya no son es parte del producto.
     """
-    from app.shared.agents_seed import _alejandria_magazine_agents
+    from app.shared.agents_seed import _publicaciones_agents
 
-    sembrados = {a["slug"] for a in _alejandria_magazine_agents()}
+    sembrados = {a["slug"] for a in _publicaciones_agents()}
     assert "pepe" not in sembrados
     assert "flowskill" not in sembrados
     assert profiles.find("pepe") is not None, "debe seguir siendo cargable"

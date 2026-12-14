@@ -279,8 +279,8 @@ def test_sin_bloque_no_hay_tipos(tmp_path):
         paquete.min_sources_for("proposal")
 
 
-def test_alejandria_no_declara_tipos():
-    assert loader.load_from(loader.PROJECTS_ROOT / "alejandria-magazine").paper_types is None
+def test_publicaciones_no_declara_tipos():
+    assert loader.load_from(loader.PROJECTS_ROOT / "publicaciones").paper_types is None
 
 
 def test_declarar_tipos_no_cambia_nada_mas_del_proyecto_paper(tmp_path):

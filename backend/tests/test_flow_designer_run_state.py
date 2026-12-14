@@ -19,7 +19,7 @@ DISEÑADOR = FRONT / "platform" / "pages" / "FlowDesignerPage.jsx"
 #: Quien recibe la navegación. Era `ExecutionPage`; desde T17.1 el lienzo lleva a
 #: la vista de trazabilidad, que es la que lee ese estado. El contrato es el
 #: mismo —no mandar lo que nadie lee— pero el destino cambió.
-EJECUCION = FRONT / "projects" / "alejandria-magazine" / "pages" / "TraceabilityPage.jsx"
+EJECUCION = FRONT / "projects" / "publicaciones" / "pages" / "TraceabilityPage.jsx"
 
 
 def _claves_enviadas() -> set[str]:

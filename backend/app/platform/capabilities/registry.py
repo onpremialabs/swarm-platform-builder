@@ -7,7 +7,7 @@ las capacidades sin arrastrar dependencias pesadas (httpx, pypdf, openai…).
 
 Alcance de T8.2: el registro describe y resuelve las capacidades existentes; el
 re-cableado del orquestador para consumirlas es T8.3 (AC5/AC8). Las capacidades
-`format` y `publish` referencian por ahora los adapters de AlejandrIA
+`format` y `publish` referencian por ahora los adapters de Publicaciones
 (`paper_layout`, `publicador`) que se generalizarán en T8.3/T8.4.
 
 La capacidad `scrape` se declara **sin proveedor activo** (`available=False`):

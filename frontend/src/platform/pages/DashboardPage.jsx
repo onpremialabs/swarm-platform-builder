@@ -15,7 +15,7 @@ import { useTranslation } from '../i18n';
 import LanguageSelector from '../components/ui/LanguageSelector';
 
 const USE_CASE_ICON = {
-  alejandria_magazine: <Newspaper size={16} />,
+  publicaciones: <Newspaper size={16} />,
   desarrollo:          <Code2 size={16} />,
   marketing:           <Megaphone size={16} />,
   tiqueting:           <Ticket size={16} />,
@@ -27,7 +27,7 @@ USE_CASE_ICON.paper_cientifico = <FileText size={16} />;
 USE_CASE_ICON.generated = <Sparkles size={16} />;
 
 const USE_CASE_LABEL = {
-  alejandria_magazine: 'dashboard.useCase.alejandria_magazine',
+  publicaciones: 'dashboard.useCase.publicaciones',
   paper_cientifico:    'dashboard.useCase.paper_cientifico',
   desarrollo:          'dashboard.useCase.desarrollo',
   marketing:           'dashboard.useCase.marketing',
@@ -38,7 +38,7 @@ const USE_CASE_LABEL = {
 };
 
 const USE_CASE_COLOR = {
-  alejandria_magazine: 'var(--brand)',
+  publicaciones: 'var(--brand)',
   paper_cientifico:    'var(--brand)',
   desarrollo:          'var(--agent-format)',
   marketing:           'var(--agent-review)',
@@ -50,7 +50,7 @@ const USE_CASE_COLOR = {
 
 //: Entradas del **builder**. «Artículos» ya no está aquí: la aporta el proyecto
 //: (ver `platform/navigation.js`), porque el objeto que produce el pipeline se
-//: llama artículo en AlejandrIA y otra cosa en cualquier otro proyecto.
+//: llama artículo en Publicaciones y otra cosa en cualquier otro proyecto.
 //: Las del builder llevan `labelKey` (clave del catálogo); las del proyecto pueden
 //: traer `labelKey` o un `label` ya resuelto.
 const PLATFORM_NAV_ITEMS = [
@@ -184,10 +184,10 @@ export default function DashboardPage() {
         })() : (
           <div className="sidebar-logo">
             <div className="sidebar-logo-icon">
-              <img src="/ds/assets/logomark.svg" alt="Swarm Platform Builder" />
+              <img src="/ds/assets/logomark.svg" alt="Onprem Agent Factory" />
             </div>
             <span className="sidebar-logo-text">
-              Swarm <span>Platform Builder</span>
+              Onprem <span>Agent Factory</span>
             </span>
           </div>
         )}

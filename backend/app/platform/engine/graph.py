@@ -1,6 +1,6 @@
 """Construcción del grafo a partir de una especificación (SPEC-013 / T8.3).
 
-`Orchestrator.compile_graph` conocía a AlejandrIA de tres formas distintas: un
+`Orchestrator.compile_graph` conocía a Publicaciones de tres formas distintas: un
 `dict` con los cinco agentes por nombre, un `if "revisor" in nodes: add("redactor")`
 para asegurar el destino del bucle, y un `if node_name == "revisor"` para colocar
 la arista condicional. Con eso, un proyecto con otros agentes compila un grafo

@@ -1,6 +1,6 @@
 # Spacing
 
-El sistema de espaciado de Alexandria Magazine usa una **base de 4px** con una escala rem alineada a SLDS. Todos los márgenes, paddings y gaps se componen exclusivamente de estos tokens — nunca valores arbitrarios en px.
+El sistema de espaciado de Onprem Agent Factory usa una **base de 4px** con una escala rem alineada a SLDS. Todos los márgenes, paddings y gaps se componen exclusivamente de estos tokens — nunca valores arbitrarios en px.
 
 ---
 

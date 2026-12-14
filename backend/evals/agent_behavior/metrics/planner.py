@@ -22,7 +22,7 @@ from evals.agent_behavior.metrics import Metric, register
 from evals.agent_behavior.models import CaseResult, EvalCase, MetricResult
 
 AGENTE = "planificador"
-PROYECTO_POR_DEFECTO = "alejandria-magazine"
+PROYECTO_POR_DEFECTO = "publicaciones"
 VALIDEZ = "plan_validity"
 MINIMALIDAD = "plan_minimality"
 

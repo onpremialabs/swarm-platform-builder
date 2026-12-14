@@ -1,6 +1,6 @@
-# AlejandrIA Magazine
+# Paper científico
 
-AlejandrIA Magazine es el proyecto de referencia de la plataforma. Implementa un flujo editorial completo para la producción de artículos de revista científica mediante un swarm de cinco agentes especializados.
+Paper científico es el primer caso de uso de la plataforma. Implementa un flujo completo para la producción de manuscritos científicos mediante un swarm de cinco agentes especializados.
 
 ## Agentes del swarm
 
@@ -24,6 +24,6 @@ AlejandrIA Magazine es el proyecto de referencia de la plataforma. Implementa un
 ## Primeros pasos
 
 1. Inicia sesión con tu cuenta `redactor` o `admin`.
-2. Accede al proyecto **AlejandrIA Magazine** en el selector de proyectos.
+2. Accede al proyecto **Paper científico** en el selector de proyectos.
 3. Crea un artículo en **Artículos → Nuevo artículo**.
-4. Sigue el [flujo de redacción](/projects/alejandria-flow).
+4. Sigue el [flujo de redacción](/projects/paper-cientifico-flow).

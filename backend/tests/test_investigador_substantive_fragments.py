@@ -8,7 +8,7 @@ from tests.test_investigador_verified_only import (  # noqa: F401
     _doc, _estado, _hit, entorno, mundo,
 )
 from app.modules.agents.adapters import investigador
-from app.modules.agents.domain import alejandria
+from app.modules.agents.domain import pipeline_templates
 from app.platform import explainability, library
 from app.platform.capabilities.literature.research import (
     DEFAULT_MIN_SUBSTANTIVE_FRAGMENTS, ResearchConfig, ResearchConfigError, parse_research,
@@ -37,7 +37,7 @@ def test_k_por_defecto_es_3_y_la_plantilla_lo_declara():
     assert DEFAULT_MIN_SUBSTANTIVE_FRAGMENTS == 3
     assert ResearchConfig().min_substantive_fragments == 3
     assert parse_research(None).min_substantive_fragments == 3
-    assert alejandria.package().research.min_substantive_fragments == 3
+    assert pipeline_templates.package().research.min_substantive_fragments == 3
 
 
 @pytest.mark.parametrize("valor", [0, -1, 2.5, "3", True, []])
@@ -53,7 +53,7 @@ def test_k_valido_se_respeta():
 
 
 def test_una_plantilla_con_k_invalido_no_carga(tmp_path):
-    origen = alejandria.package().root if hasattr(alejandria.package(), "root") else None
+    origen = pipeline_templates.package().root if hasattr(pipeline_templates.package(), "root") else None
     if origen is None:
         pytest.skip("el paquete no expone su raíz")
     destino = tmp_path / "p"

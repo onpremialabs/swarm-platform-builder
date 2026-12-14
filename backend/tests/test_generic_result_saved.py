@@ -45,7 +45,7 @@ def articulo(monkeypatch):
 
     monkeypatch.setattr(use_cases, "AsyncSessionLocal", Sesion)
     monkeypatch.setattr(use_cases, "publish_event", lambda _id, evento: fila.eventos.append(evento))
-    use_cases.alejandria.register_project(None)
+    use_cases.pipeline_templates.register_project(None)
     return fila
 
 

@@ -11,7 +11,7 @@ local**; aquí solo publicamos los artículos ya generados.
 LOCAL (tu PC)                          HOSTINGER (compartido + dominio)
 plataforma completa  ── publish ──►    public_html/
 Postgres (verdad)      (HTTPS+token)     ├─ index.html + assets   (build público)
-                                         ├─ api/magazine.php       (lee MySQL)
+                                         ├─ api/publications.php       (lee MySQL)
                                          ├─ api/ingest.php         (escribe MySQL)
                                          ├─ api/_pdo.php           (helper)
                                          ├─ api/db.php             (secretos, NO en repo)
@@ -19,8 +19,8 @@ Postgres (verdad)      (HTTPS+token)     ├─ index.html + assets   (build pú
                                        MySQL: tabla `articles`
 ```
 
-El frontend llama a `/api/v1/magazine`; el `.htaccess` lo reescribe a
-`api/magazine.php`, así que **no hay que tocar el código del frontend**.
+El frontend llama a `/api/v1/publications`; el `.htaccess` lo reescribe a
+`api/publications.php`, así que **no hay que tocar el código del frontend**.
 
 ---
 
@@ -41,7 +41,7 @@ El frontend llama a `/api/v1/magazine`; el `.htaccess` lo reescribe a
 1. Copia [`hostinger/api/db.example.php`](../hostinger/api/db.example.php) a
    `public_html/api/db.php` **en el servidor** y rellena credenciales MySQL +
    `ingest_token`. (`db.php` está en `.gitignore`: nunca al repo.)
-2. Sube también `api/magazine.php`, `api/ingest.php`, `api/_pdo.php` y el
+2. Sube también `api/publications.php`, `api/ingest.php`, `api/_pdo.php` y el
    `.htaccess` (a `public_html/`).
 
 ## 3. Compilar y subir el frontend público
@@ -68,7 +68,7 @@ public_html/
 └─ api/
    ├─ db.php          (secretos, solo en server)
    ├─ _pdo.php
-   ├─ magazine.php
+   ├─ publications.php
    └─ ingest.php
 ```
 
@@ -94,8 +94,8 @@ python scripts/publish_to_hostinger.py
 
 ## 5. Verificar
 
-1. `https://tudominio.com/magazine` muestra los artículos.
-2. Recargar en `/magazine` no da 404 (SPA fallback OK).
+1. `https://tudominio.com/publications` muestra los artículos.
+2. Recargar en `/publications` no da 404 (SPA fallback OK).
 3. `curl -X POST https://tudominio.com/api/ingest.php` sin token → 401.
 
 ---

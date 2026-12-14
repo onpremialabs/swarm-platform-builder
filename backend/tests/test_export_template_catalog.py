@@ -113,7 +113,7 @@ def test_sin_catalogo_generic_sigue_valido_y_los_proyectos_reales_cargan():
     for slug in loader.available_slugs():
         paquete = loader.load(slug)
         assert paquete.output.get("generic") is GENERIC
-    assert loader.load("alejandria-magazine").output.template == "generic"
+    assert loader.load("publicaciones").output.template == "generic"
 
 
 def test_la_plantilla_de_ejemplo_entregada_se_carga_y_compone_un_tex():

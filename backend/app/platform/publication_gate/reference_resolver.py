@@ -303,7 +303,7 @@ def _proveedor(url: str) -> str:
 class _Session:
     def __init__(self, cfg: ResolverConfig, fetch: Fetch, sleep, clock, cache: PositiveCache,
                  metrics: ResolverMetrics = GATE_METRICS,
-                 user_agent: str = "AlejandrIA-PublicationGate/1.0"):
+                 user_agent: str = "OnpremAgentFactory-PublicationGate/1.0"):
         self.cfg, self.fetch, self.sleep, self.clock, self.cache = cfg, fetch, sleep, clock, cache
         self.metrics = metrics
         self.started = clock()
@@ -538,7 +538,7 @@ def open_session(
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     clock: Callable[[], float] = time.monotonic,
     metrics: ResolverMetrics = GATE_METRICS,
-    user_agent: str = "AlejandrIA-PublicationGate/1.0",
+    user_agent: str = "OnpremAgentFactory-PublicationGate/1.0",
 ) -> _Session:
     """Sesión del resolver con la identidad de salida y las métricas de quien la pide."""
     return _Session(cfg, fetch, sleep, clock, cache or PositiveCache(cfg.cache_ttl_days),

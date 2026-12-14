@@ -2,7 +2,7 @@
 //
 // El menú del dashboard mezclaba entradas del builder —Flow Designer, Agentes,
 // Flujos, Documentos, Usuarios— con «Artículos», que es del proyecto: el objeto
-// que produce el pipeline de AlejandrIA se llama artículo, pero el de otro
+// que produce el pipeline de Publicaciones se llama artículo, pero el de otro
 // proyecto se llamará otra cosa o no existirá.
 //
 // Mismo patrón que `agentCatalog`: el builder expone el hueco y el proyecto lo
@@ -19,7 +19,7 @@ export function projectNavItems() {
 }
 
 //: Ruta a la que lleva una notificación sobre lo que produce el pipeline. El
-//: shell navegaba a `/dashboard/articles/<id>`, que es la ruta de AlejandrIA.
+//: shell navegaba a `/dashboard/articles/<id>`, que es la ruta de Publicaciones.
 let rutaNotificacion = null;
 
 export function setNotificationRoute(constructor) {

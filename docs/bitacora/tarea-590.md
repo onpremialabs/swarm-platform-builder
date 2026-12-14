@@ -72,7 +72,7 @@ ficheros de `platform/`.
   `test_flow_designer_edges.py` → 54 passed. Renderizan `Modal`, `states` y `ExplainPanel` con el catálogo real.
 - Suite completa `cd backend && DEBUG=true SECRET_KEY=ci-secret-not-for-prod python -m pytest -q` →
   **7 failed, 1890 passed, 38 skipped** (16 min 43 s). Los 7: `test_no_tracked_databases::test_a_fresh_dev_database_is_created_and_migrated`
-  (WinError 32, fallo conocido en Windows) y 6 de lectura estructural de ficheros de `projects/alejandria-magazine`
+  (WinError 32, fallo conocido en Windows) y 6 de lectura estructural de ficheros de `projects/publicaciones`
   (`test_frontend_gate.py` x5 y `test_paper_design_back.py` x1). Esos 6 fallaron porque, **durante** la ejecución, los
   ficheros de `projects/` que leen ya contenían claves `t('detail.confirmReject')` (es decir, texto de T29.8, tarea que
   no está en esta rama: `git status` de `frontend/src/projects` está limpio); al volver a lanzarlos tras terminar

@@ -2,7 +2,7 @@
 #
 # Un paper (manuscrito para una revista o congreso), no un artículo de revista de
 # divulgación. Reutiliza los adaptadores del motor (mismos nombres de agente y mismas
-# capacidades que AlejandrIA Magazine) y cambia lo que es dato: los perfiles
+# capacidades que Publicaciones) y cambia lo que es dato: los perfiles
 # `.agent.md`, las guías de reporte y el flujo precargado.
 #
 # LÍMITES CONOCIDOS (ver docs/bitacora/tarea-573.md y tarea-713.md):
@@ -12,7 +12,7 @@
 #    da la persona en el modal de ejecución, como en cualquier proyecto.
 #  * La compuerta, la abstención del Investigador, las reglas del Flow Designer, el
 #    planificador y la exportación las lee el motor del paquete **del proyecto del
-#    artículo** (T27.6c, #713), no del de AlejandrIA: los bloques `gate:`/`research:`/
+#    artículo** (T27.6c, #713), no del de Publicaciones: los bloques `gate:`/`research:`/
 #    `planner:` de abajo SÍ se aplican. Un proyecto que no declare `gate:` publica sin
 #    compuerta.
 version: 1

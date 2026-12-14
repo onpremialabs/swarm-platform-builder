@@ -416,10 +416,10 @@ async def run_redactor(state: Dict[str, Any]) -> Dict[str, Any]:
     # Secciones obligatorias: las de `gate.structure` del proyecto (T24.10). Una plantilla propia
     # o el esquema del autor (`article_outline`) piden otra estructura: no se le exigen secciones
     # que no pidió y solo cuenta el cierre de frase.
-    from app.modules.agents.domain import alejandria
+    from app.modules.agents.domain import pipeline_templates
     from app.platform.projects.resolution import slug_from_state
     secciones = [] if (custom_template or article_outline) else draft_integrity.required_sections(
-        alejandria.package(slug_from_state(state)).gate
+        pipeline_templates.package(slug_from_state(state)).gate
     )
 
     async def _generar(texto_prompt: str, ctx: int, tope):

@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-PROYECTO = REPO / "frontend" / "src" / "projects" / "alejandria-magazine"
+PROYECTO = REPO / "frontend" / "src" / "projects" / "publicaciones"
 BACKEND_ARTICLES = REPO / "backend" / "app" / "routers" / "articles.py"
 
 

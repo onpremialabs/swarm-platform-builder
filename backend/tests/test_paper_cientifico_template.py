@@ -55,7 +55,7 @@ def test_su_use_case_type_es_una_opcion_valida_del_enum():
 
 def test_los_perfiles_son_propios_y_no_los_de_la_revista():
     paquete = loader.load(SLUG)
-    revista = loader.load("alejandria-magazine")
+    revista = loader.load("publicaciones")
     for agente in SECUENCIA:
         ruta = paquete.profile_path(agente)
         assert ruta is not None and RAIZ in ruta.parents
@@ -66,7 +66,7 @@ def test_comparte_nombre_y_adaptador_con_la_revista_para_no_pisar_el_registro_gl
     """El registro de agentes del motor es global por nombre: si dos proyectos declaran el mismo
     nombre con distinto adaptador o capacidades, el último en registrarse gana."""
     paper = {a.name: a for a in loader.load(SLUG).agents}
-    revista = {a.name: a for a in loader.load("alejandria-magazine").agents}
+    revista = {a.name: a for a in loader.load("publicaciones").agents}
     for nombre, agente in paper.items():
         assert nombre in revista
         assert (agente.entrypoint, agente.requires) == (revista[nombre].entrypoint, revista[nombre].requires)
@@ -238,28 +238,28 @@ async def test_un_proyecto_custom_sigue_naciendo_vacio(db, client):
 # ── (d) paridad: la revista no cambia ───────────────────────────────────────
 
 def test_la_revista_sigue_cargando_con_su_forma_y_sin_guias():
-    from app.modules.agents.domain import alejandria
+    from app.modules.agents.domain import pipeline_templates
 
-    paquete = alejandria.package()
-    assert paquete.slug == "alejandria-magazine"
+    paquete = pipeline_templates.package()
+    assert paquete.slug == "publicaciones"
     assert paquete.graph.sequence == SECUENCIA
-    assert alejandria.review_loop().max_loops == 3
+    assert pipeline_templates.review_loop().max_loops == 3
     assert paquete.reporting_guides == ()
-    assert paquete.use_case_type == "alejandria_magazine"
+    assert paquete.use_case_type == "publicaciones"
 
 
 def test_cada_use_case_type_de_plantilla_es_unico():
     tipos = [p.use_case_type for p in loader.load_all()]
     assert len(tipos) == len(set(tipos))
-    assert loader.slug_for_use_case("alejandria_magazine") == "alejandria-magazine"
+    assert loader.slug_for_use_case("publicaciones") == "publicaciones"
     assert loader.slug_for_use_case("custom") is None
 
 
 @pytest.mark.asyncio
 async def test_sembrar_la_revista_no_cambia(db):
-    """Los perfiles sembrados de AlejandrIA no reciben bloque de guías."""
-    from app.shared.agents_seed import _alejandria_magazine_agents
+    """Los perfiles sembrados de Publicaciones no reciben bloque de guías."""
+    from app.shared.agents_seed import _publicaciones_agents
 
-    agentes = _alejandria_magazine_agents()
+    agentes = _publicaciones_agents()
     assert [a["slug"] for a in agentes] == list(SECUENCIA)
     assert all("Guías de reporte" not in a["content"] for a in agentes)

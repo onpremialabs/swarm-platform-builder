@@ -1,7 +1,7 @@
 # SPEC-025: Benchmark comparativo de modelos LLM open-source para redacción científica
 
 - **Estado:** In progress
-- **Autor:** Comisión de evaluación de modelos (plataforma AlejandrIA Magazine)
+- **Autor:** Comisión de evaluación de modelos (plataforma Publicaciones)
 - **Fecha:** 2026-08-09 · pasa a `In progress` el 2026-09-15
 - **Épica:** E13 (Benchmark y selección de modelos base para redacción científica)
 - **ADR relacionado:** ADR-0006 (complementa; ver nota de alcance en §1); ver
@@ -34,7 +34,7 @@ Los modelos usados por cada agente del pipeline editorial están fijados hoy sin
 comparación documentada: `mistral:7b`/`llama3.2:1b` (Investigador),
 `llama3.2:3b` (Redactor y Revisor), `llama3.2:1b` (Formateador) — ver
 [`backend/app/shared/agents_seed.py`](../../backend/app/shared/agents_seed.py)
-y los perfiles de entonces (hoy en `backend/projects/alejandria-magazine/agents/*.agent.md`). No hay evidencia versionada de
+y los perfiles de entonces (hoy en `backend/projects/publicaciones/agents/*.agent.md`). No hay evidencia versionada de
 por qué esos modelos y no otros equivalentes open-source, ni de su relación
 razonamiento/coste-de-cómputo para las tareas concretas del pipeline (síntesis
 de fuentes, redacción académica estructurada, revisión con score 0-100,
@@ -103,7 +103,7 @@ producción. No reabre ni contradice ADR-0006.
   explícita de la comisión** antes de considerarse definitivo.
 - [x] **AC3** — *Given* los modelos seleccionados (AC2), *When* se actualiza la
   configuración de agentes vía el frontmatter `models.ollama` de
-  `backend/projects/alejandria-magazine/agents/*.agent.md` (namespace on-prem — ver nota de alcance
+  `backend/projects/publicaciones/agents/*.agent.md` (namespace on-prem — ver nota de alcance
   ADR-0009 arriba; `resolve_agent_model()` en
   [`platform/llm.py`](../../backend/app/platform/llm.py) prioriza
   `models[<proveedor activo>]` sobre el campo `model` legado), *Then* los
@@ -111,7 +111,7 @@ producción. No reabre ni contradice ADR-0006.
   `LLM_PROVIDER=ollama`, verificable vía `GET /api/v1/agents/claude-defs?project_id=`
   y una ejecución completa del pipeline con ese proveedor activo. — Cumplido:
   `{investigador,revisor,formateador}.agent.md` actualizados (entonces en `backend/app/agents/`, hoy en
-  `backend/projects/alejandria-magazine/agents/`)
+  `backend/projects/publicaciones/agents/`)
   en **ambos** campos (`model` legado y `models.ollama`, mantenidos en sync
   como hace el resto de agentes desde ADR-0009): investigador→`gemma2:2b`,
   revisor→`llama3.2:1b`, formateador→`llama3.2:3b` (redactor sin cambio);

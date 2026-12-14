@@ -81,11 +81,11 @@ class PlatformProvider:
         self.agent = agent
 
     async def run(self, caso: EvalCase) -> Tuple[str, Dict[str, Any]]:
-        from app.modules.agents.domain import alejandria
+        from app.modules.agents.domain import pipeline_templates
         from app.platform import explainability
         from app.platform.engine.agents import resolve_runner
 
-        alejandria.register()
+        pipeline_templates.register()
         runner = resolve_runner(self.agent)
 
         estado: Dict[str, Any] = {
@@ -138,7 +138,7 @@ class PlannerProvider:
         from app.platform.projects import loader
 
         entrada = dict(caso.input)
-        catalogo = build_catalog(loader.load(str(entrada.get("project") or "alejandria-magazine")))
+        catalogo = build_catalog(loader.load(str(entrada.get("project") or "publicaciones")))
         inicio = time.perf_counter()
         decision: Dict[str, Any] = {}
         with explainability.collecting() as acumulador:

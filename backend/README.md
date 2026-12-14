@@ -1,4 +1,4 @@
-# Backend — AlejandrIA Magazine
+# Backend — Onprem Agent Factory
 
 Backend FastAPI con arquitectura modular, pipeline de agentes IA orquestado con **LangGraph**, RAG con **Qdrant** y modelos locales vía **Ollama**. Soporta cancelación en caliente de pipelines, streaming SSE en tiempo real y publicación directa por roles privilegiados.
 
@@ -53,7 +53,7 @@ backend/
 │       ├── ai.py            # Asistencia IA · ingest · format-body
 │       ├── flows.py         # Flujos visuales guardados
 │       ├── projects.py      # Proyectos · acceso de usuarios
-│       ├── magazine.py      # Endpoint público sin auth
+│       ├── publications.py  # Endpoint público sin auth
 │       ├── notifications.py # Notificaciones de usuario
 │       ├── checkpoints.py   # Checkpoints de ejecución
 │       └── config.py        # Lectura/escritura de config.yaml (admin)

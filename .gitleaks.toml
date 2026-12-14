@@ -1,7 +1,7 @@
 # Configuración de gitleaks para el escaneo de secretos en CI.
 # Extiende las reglas por defecto y añade una allowlist de falsos positivos
 # conocidos (passwords de fixtures en tests, placeholders de desarrollo).
-title = "swarm-platform-builder gitleaks config"
+title = "onprem-agent-factory gitleaks config"
 
 [extend]
 useDefault = true

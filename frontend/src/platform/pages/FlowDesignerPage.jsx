@@ -365,7 +365,7 @@ export default function FlowDesignerPage() {
     try {
       // Upload to the investigador bucket so it is available as a source
       // A qué agente pertenecen las fuentes que se suben desde el lienzo lo
-      // dice el proyecto: en AlejandrIA es el investigador (T8.6).
+      // dice el proyecto: en Publicaciones es el investigador (T8.6).
       const res = await agentsApi.uploadRagDocument(ragOwner(), file);
       toast.success(
         res?.title

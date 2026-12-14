@@ -19,7 +19,7 @@ AC2 — Cada magnitud de la portada tiene su definición explícita en el códig
   definiciones en el contrato HTTP para que no queden solo en el módulo interno.
 - `frontend/src/platform/api/dashboard.js` (nuevo): comentario sobre cada campo del
   response explica qué cuenta y por qué el interceptor ya adjunta `X-Project-Id`.
-- `frontend/src/projects/alejandria-magazine/pages/MetricsDashboardPage.jsx`
+- `frontend/src/projects/publicaciones/pages/MetricsDashboardPage.jsx`
   (modificado): subtítulos de los tiles dicen explícitamente de qué es la magnitud
   ("Mediana de agent_run_steps (no HTTP)", "filas en agent_runs del proyecto", etc.).
 - Sección de anomalías en la portada: 4 condiciones enumeradas con su descripción

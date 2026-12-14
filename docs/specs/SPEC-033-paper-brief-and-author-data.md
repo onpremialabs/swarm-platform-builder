@@ -7,7 +7,7 @@
 - **ADR relacionado:** se apoya en [SPEC-032](SPEC-032-publication-gate-framework.md) (compuerta; criterios V01/V02) y [SPEC-030](SPEC-030-reference-input-and-run-control.md) (modal de ejecución)
 - **Severidad:** 🔴
 
-> **Origen.** Análisis «AlejandrIA Magazine como asistente para paper científico»
+> **Origen.** Análisis «Publicaciones como asistente para paper científico»
 > (2026-11-22) y Framework v0.1 §9 (V01, V02, V05, V06). Pasa a `Ready` por
 > instrucción del equipo; `/speckit-clarify` y `/speckit-checklist` quedan
 > pendientes (recomendados por la DoR, no bloqueantes).

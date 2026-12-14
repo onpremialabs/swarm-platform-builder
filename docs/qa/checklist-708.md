@@ -5,7 +5,7 @@
 - **Resultado:** marca cada fila y anota lo que viste. Un ❌ que sea una comprobación pendiente va a #708; un defecto nuevo va a un issue con captura.
 
 ## A. Antes de empezar
-- [ ] Rama aparte desde `develop` con `pdf` añadido a `output.formats` de `alejandria-magazine/template.yaml`. **No lo actives en `develop`** hasta cerrar B, C, D y E.
+- [ ] Rama aparte desde `develop` con `pdf` añadido a `output.formats` de `publicaciones/template.yaml`. **No lo actives en `develop`** hasta cerrar B, C, D y E.
 - [ ] `docker compose up --build` (frontend en :8080). Anota el LLM usado, la versión de TeX y el commit.
 - [ ] Dos usuarios (autor y revisor), o `PUBLICATION_ALLOW_SELF_APPROVAL=true` con `DEBUG=true`.
 - [ ] 3 a 5 PDFs abiertos de un tema que conozcas, y salida a Crossref/OpenAlex.
@@ -65,7 +65,7 @@ Prueba con `.tex` hostiles; todos deben fallar sin leer ni ejecutar nada fuera d
 
 ## Cambios posteriores al guion
 - **#720** resuelve el punto de CORS de 9.13.
-- **#721** (T27.6c, #713) hace que el paper use su propia plantilla. Verifica que **sus artículos ahora quedan en `in_review`** y necesitan aprobación humana (3.5, 5.4). Con eso, la nota «los endpoints leen la configuración de AlejandrIA» de «Fuera de alcance» ya no aplica.
+- **#721** (T27.6c, #713) hace que el paper use su propia plantilla. Verifica que **sus artículos ahora quedan en `in_review`** y necesitan aprobación humana (3.5, 5.4). Con eso, la nota «los endpoints leen la configuración de Publicaciones» de «Fuera de alcance» ya no aplica.
 - **Suite completa:** confirma en la CI de Linux que `test_no_tracked_databases` queda verde (en Windows falla con WinError 32).
 
 ## Al terminar

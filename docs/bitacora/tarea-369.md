@@ -8,7 +8,7 @@
 
 ### Qué se hizo y dónde
 
-`frontend/src/projects/alejandria-magazine/pages/TraceabilityPage.jsx`:
+`frontend/src/projects/publicaciones/pages/TraceabilityPage.jsx`:
 
 **AC4 — Bucle revisor→redactor visible:**
 - Nuevo estado `iterationCount: {agentName: n}`: se incrementa en cada evento

@@ -1,21 +1,21 @@
 # Plantilla de proyecto — esquema v1 (SPEC-013 / T8.4 / AC4, ADR-0005).
 #
-# Este fichero es la definición **completa** de AlejandrIA Magazine: qué agentes
+# Este fichero es la definición **completa** de Publicaciones: qué agentes
 # tiene, qué capacidades compone cada uno, en qué orden corren y dónde vuelve el
 # bucle de revisión. Hasta T8.3 todo esto vivía en código (primero dentro del
-# orquestador, después en `modules/agents/domain/alejandria.py`); aquí deja de ser
+# orquestador, después en `modules/agents/domain/pipeline_templates.py`); aquí deja de ser
 # código y pasa a ser el dato que el motor lee.
 #
 # Es lo que hace posible un proyecto nuevo sin tocar Python: copiar este
 # directorio, cambiar los agentes y el grafo.
 version: 1
-slug: alejandria-magazine
-name: AlejandrIA Magazine
+slug: publicaciones
+name: Publicaciones
 description: >-
   Revista científica con flujo editorial completo: investigación con RAG,
   redacción, revisión por pares con bucle de corrección, formato académico y
   publicación.
-use_case_type: alejandria_magazine
+use_case_type: publicaciones
 
 # ── Agentes ─────────────────────────────────────────────────────────────────
 # `requires` nombra capacidades del registro del motor. El *loader* comprueba

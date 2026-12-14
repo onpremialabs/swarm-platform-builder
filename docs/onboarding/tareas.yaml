@@ -1,4 +1,4 @@
-# Contenido editorial de la guía «AlejandrIA por dentro».
+# Contenido editorial de la guía «Onprem Agent Factory por dentro».
 #
 # Lo que NO va aquí, porque sale solo de las specs y de GitHub al regenerar:
 # título, severidad, dependencias, criterios de aceptación, número y estado del issue.
@@ -141,7 +141,7 @@ tareas:
       <code>llama3.2:3b</code>). Cuando T13.3 la ratifique, ajusta los perfiles si cambió y deja
       evidencia de una ejecución completa con <code>LLM_PROVIDER=ollama</code>.
     archivos:
-    - backend/projects/alejandria-magazine/agents/*.agent.md
+    - backend/projects/publicaciones/agents/*.agent.md
     ojo_con: >-
       Los perfiles ya sembrados en la base no cambian solos al editar el <code>.agent.md</code>, y
       el modelo del nodo del Flow Designer manda sobre el perfil. Toca agentes: corre el gate EDD.
@@ -487,7 +487,7 @@ tareas:
     - frontend/src/platform/api/
     ojo_con: >-
       La portada vive en <code>platform/</code>, que no puede importar de <code>projects/</code>: «papers»
-      es vocabulario de AlejandrIA, así que el texto sale de los registros (<code>runTargetLabel</code>),
+      es vocabulario de Publicaciones, así que el texto sale de los registros (<code>runTargetLabel</code>),
       no escrito a mano. Comprueba las dos builds. Si T14.4 ya está, añade pruebas.
     rama: feat/356-portada
     componentes:
@@ -705,9 +705,9 @@ tareas:
       y notas.
     archivos:
     - frontend/src/platform/
-    - frontend/src/projects/alejandria-magazine/
+    - frontend/src/projects/publicaciones/
     ojo_con: >-
-      Decide en la PR qué parte es del builder (<code>platform/</code>) y qué parte es de AlejandrIA (<code>projects/</code>):
+      Decide en la PR qué parte es del builder (<code>platform/</code>) y qué parte es de Publicaciones (<code>projects/</code>):
       la dependencia va en un solo sentido. Comprueba las dos builds. Los errores de validación de T18.2
       deben verse aquí antes de lanzar.
     rama: feat/368-pantalla-referencia
@@ -721,7 +721,7 @@ tareas:
       de revisión se ve como tal, la pausa por decisión humana (<code>await_decision</code>) se ve como
       pausa, y el progreso es fraccional solo con el evento de T18.4.
     archivos:
-    - frontend/src/projects/alejandria-magazine/pages/ExecutionPage.jsx
+    - frontend/src/projects/publicaciones/pages/ExecutionPage.jsx
     ojo_con: >-
       <code>ExecutionPage.jsx</code> ya consume el SSE (<code>agent_start</code>, <code>token</code>,
       <code>await_decision</code>, <code>log</code>); léela entera antes de tocarla. El bucle Revisor→Redactor

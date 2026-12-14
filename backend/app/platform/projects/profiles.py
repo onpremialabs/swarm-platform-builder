@@ -87,7 +87,8 @@ def _indice() -> Dict[str, Path]:
     que ya no se siembran como agentes de serie (ver `agents_seed`).
     """
     encontrados: Dict[str, Path] = {}
-    for slug in loader.available_slugs():
+    # La plantilla por defecto va primero: su perfil es el que vale cuando dos comparten nombre.
+    for slug in sorted(loader.available_slugs(), key=lambda s: s != "publicaciones"):
         directorio = loader.PROJECTS_ROOT / slug / "agents"
         if not directorio.is_dir():
             continue
@@ -96,7 +97,7 @@ def _indice() -> Dict[str, Path]:
     return encontrados
 
 
-def agents_dir(slug: str = "alejandria-magazine") -> Path:
+def agents_dir(slug: str = "publicaciones") -> Path:
     """Directorio de perfiles de un proyecto empaquetado."""
     return loader.PROJECTS_ROOT / slug / "agents"
 

@@ -27,7 +27,7 @@ ruta ni pantalla permitía obtener el `.tex`/`.bib`.
     sepa los formatos del proyecto (no había ninguna: el cliente no recibe `template.yaml`) y cuántas
     figuras quedan fuera. Se eligió sobre un campo en `ArticleResponse` por no tocar un DTO que se
     construye en muchos sitios.
-- Frontend (`projects/alejandria-magazine/`): `articlesApi.exports/downloadExport` (axios con blob,
+- Frontend (`projects/publicaciones/`): `articlesApi.exports/downloadExport` (axios con blob,
   así lleva Bearer y `X-Project-Id`), tarjeta «Descargas» en `ArticleDetailPage` con estados
   cargando / error con reintento, botones `.tex` y `.bib` solo si el proyecto los ofrece, y avisos.
   Cadenas `detail.*` en es/en. `platform/` no se toca.

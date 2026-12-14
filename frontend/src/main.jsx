@@ -5,8 +5,8 @@ import { setRunTarget } from './platform/runTarget';
 import { I18nProvider, registerMessages } from './platform/i18n';
 import platformEs from './platform/i18n/es.json';
 import platformEn from './platform/i18n/en.json';
-import { MESSAGES as MAGAZINE_MESSAGES, NAMESPACE as MAGAZINE_NS } from './projects/alejandria-magazine/i18n';
-import { AGENT_CATALOG, AGENTS_WITH_OWN_RAG, PROJECT_NAV_ITEMS, PUBLISHER, RAG_OWNER, RUN_TARGET, notificationRoute } from './projects/alejandria-magazine/catalog';
+import { MESSAGES as PUBLICATIONS_MESSAGES, NAMESPACE as PUBLICATIONS_NS } from './projects/publicaciones/i18n';
+import { AGENT_CATALOG, AGENTS_WITH_OWN_RAG, PROJECT_NAV_ITEMS, PUBLISHER, RAG_OWNER, RUN_TARGET, notificationRoute } from './projects/publicaciones/catalog';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
@@ -19,7 +19,7 @@ setNotificationRoute(notificationRoute);
 setRunTarget(RUN_TARGET);
 // Mensajes: el builder aporta los suyos y el proyecto registra los suyos (SPEC-041/AC8).
 registerMessages('platform', { es: platformEs, en: platformEn });
-registerMessages(MAGAZINE_NS, MAGAZINE_MESSAGES);
+registerMessages(PUBLICATIONS_NS, PUBLICATIONS_MESSAGES);
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

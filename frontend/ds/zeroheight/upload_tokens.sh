@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # upload_tokens.sh
-# Carga los tokens W3C DTCG de Alexandria Magazine a Zeroheight via API.
+# Carga los tokens W3C DTCG de Onprem Agent Factory a Zeroheight via API.
 #
 # PREREQUISITOS:
 #   1. Obtén tu API key en: https://zeroheight.com/settings/api
@@ -23,7 +23,7 @@ set -euo pipefail
 # Tu API key de Zeroheight
 ZH_API_KEY="${ZH_API_KEY:-}"
 
-# ID del styleguide de Alexandria Magazine en Zeroheight
+# ID del styleguide de Onprem Agent Factory en Zeroheight
 # Encontrarlo en: URL del styleguide → zeroheight.com/styleguide/s/XXXXXX
 ZH_STYLEGUIDE_ID="${ZH_STYLEGUIDE_ID:-143429}"
 
@@ -83,7 +83,7 @@ echo "✅ Conexión verificada con el styleguide $ZH_STYLEGUIDE_ID"
 # ── Cargar tokens ─────────────────────────────────────────────────────────────
 
 echo ""
-echo "📤 Cargando tokens de Alexandria Magazine..."
+echo "📤 Cargando tokens de Onprem Agent Factory..."
 echo "   Archivo: $TOKENS_FILE"
 echo "   Tamaño: $(wc -c < "$TOKENS_FILE") bytes"
 echo ""

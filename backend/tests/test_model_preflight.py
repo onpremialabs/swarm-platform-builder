@@ -10,7 +10,7 @@ from test_project_isolation import (  # noqa: F401  (fixtures de ese módulo)
 from test_run_flow_rules import _articulo, _run
 
 from app.core.config import settings
-from app.modules.agents.domain import alejandria
+from app.modules.agents.domain import pipeline_templates
 from app.platform import model_preflight
 
 AGENTES = ["investigador", "redactor", "revisor", "formateador", "publicador"]
@@ -19,7 +19,7 @@ JUEZ = "qwen2.5:7b-instruct"
 
 
 async def _check(ajustes, **kw):
-    paquete = alejandria.package("paper-cientifico")
+    paquete = pipeline_templates.package("paper-cientifico")
     return await model_preflight.check_models(AGENTES, ajustes, agents=paquete.agents, **kw)
 
 
@@ -82,7 +82,7 @@ async def test_run_rechaza_si_falta_un_modelo_y_no_lanza(db, client, monkeypatch
 async def test_run_sin_el_juez_se_lanza_con_aviso(db, client, monkeypatch):
     _inventario(monkeypatch, PIPELINE)
     autora, proyecto, art = await _articulo("m2@ejemplo.com", "")
-    # El proyecto de prueba cae en la plantilla AlejandrIA; se fuerza la del paper,
+    # El proyecto de prueba cae en la plantilla Publicaciones; se fuerza la del paper,
     # que es la que declara el juez.
     import app.routers.agents as agents_router
 

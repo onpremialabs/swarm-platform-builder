@@ -66,12 +66,12 @@ def test_el_frontend_sabe_traducir_cada_accion_y_cada_criterio_pendiente():
     """Si el backend emite una acción o declara un criterio pendiente, gate.js lo explica."""
     from pathlib import Path
 
-    from app.modules.agents.domain import alejandria
+    from app.modules.agents.domain import pipeline_templates
 
-    js = (Path(__file__).resolve().parents[2] / "frontend/src/projects/alejandria-magazine/gate.js").read_text(
+    js = (Path(__file__).resolve().parents[2] / "frontend/src/projects/publicaciones/gate.js").read_text(
         encoding="utf-8"
     )
     for accion in ("rerun_agent", "provide_doi", "edit_text"):
         assert f"{accion}:" in js
-    for p in alejandria.package().gate.pending:
+    for p in pipeline_templates.package().gate.pending:
         assert f"{p.id}:" in js, f"gate.js no explica por qué {p.id} está sin comprobar"

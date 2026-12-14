@@ -21,12 +21,12 @@ AHORA = datetime(2026, 11, 22, 12, 0)
 REGLAS = DateRules(labels=("Fecha", "Date"), tolerance_days=1)
 
 
-def _alejandria():
+def _plantilla_publicaciones():
     from app.platform.projects.loader import load_from
     from pathlib import Path
     import app
 
-    raiz = Path(app.__file__).resolve().parent.parent / "projects" / "alejandria-magazine"
+    raiz = Path(app.__file__).resolve().parent.parent / "projects" / "publicaciones"
     return load_from(raiz).gate
 
 
@@ -100,8 +100,8 @@ def test_la_plantilla_con_regex_rota_falla_al_cargar(tmp_path):
     from pathlib import Path
     import app
 
-    origen = Path(app.__file__).resolve().parent.parent / "projects" / "alejandria-magazine"
-    destino = tmp_path / "alejandria-magazine"
+    origen = Path(app.__file__).resolve().parent.parent / "projects" / "publicaciones"
+    destino = tmp_path / "publicaciones"
     shutil.copytree(origen, destino)
     plantilla = destino / "template.yaml"
     texto = plantilla.read_text(encoding="utf-8")
@@ -120,15 +120,15 @@ def test_regresion_la_lista_de_literales_actual_sigue_igual():
         is CriterionStatus.PASSED
 
 
-def test_la_regex_de_alejandria_no_es_lenta():
-    cfg = _alejandria()
+def test_la_regex_de_publicaciones_no_es_lenta():
+    cfg = _plantilla_publicaciones()
     texto = "[" + "su " * 20000 + "x"
     t0 = time.perf_counter()
     check_placeholders(texto, cfg.placeholders)
     assert time.perf_counter() - t0 < 1.0
 
 
-# --- plantilla de AlejandrIA ----------------------------------------------------------
+# --- plantilla de Publicaciones ----------------------------------------------------------
 
 @pytest.mark.parametrize("texto", [
     "Autor: [Su Nombre/Autoría]",
@@ -137,8 +137,8 @@ def test_la_regex_de_alejandria_no_es_lenta():
     "Autor: [Autor]",
     "[su nombre/autoria]",
 ])
-def test_alejandria_bloquea_autoria_sin_rellenar(texto):
-    r = check_placeholders(texto, _alejandria().placeholders)
+def test_publicaciones_bloquea_autoria_sin_rellenar(texto):
+    r = check_placeholders(texto, _plantilla_publicaciones().placeholders)
     assert r.status is CriterionStatus.FAILED, texto
 
 
@@ -147,8 +147,8 @@ def test_alejandria_bloquea_autoria_sin_rellenar(texto):
     "Según [1] el nombre del método es robusto.",
     "Autor: Ana García Ruiz",
 ])
-def test_alejandria_no_bloquea_texto_legitimo(texto):
-    assert check_placeholders(texto, _alejandria().placeholders).status is CriterionStatus.PASSED
+def test_publicaciones_no_bloquea_texto_legitimo(texto):
+    assert check_placeholders(texto, _plantilla_publicaciones().placeholders).status is CriterionStatus.PASSED
 
 
 # --- fechas fuera de rango -------------------------------------------------------------
@@ -168,8 +168,8 @@ def test_caso_real_fecha_octubre_2023_bloquea():
     assert e["line"] == 2 and e["text"] == "Octubre 2023"
 
 
-def test_caso_real_completo_con_la_plantilla_de_alejandria_ambos_hallazgos():
-    cfg = _alejandria()
+def test_caso_real_completo_con_la_plantilla_de_publicaciones_ambos_hallazgos():
+    cfg = _plantilla_publicaciones()
     r = check_placeholders(
         "Autor: [Su Nombre/Autoría]\nFecha: Octubre 2023 (Borrador)", cfg.placeholders,
         dates=cfg.dates, created_at=CREADO, now=AHORA,
@@ -244,7 +244,7 @@ def test_gate_dates_invalido_falla_al_cargar(datos):
 
 @pytest.mark.asyncio
 async def test_evaluate_gate_pasa_la_creacion_y_bloquea():
-    cfg = _alejandria()
+    cfg = _plantilla_publicaciones()
     informe = await evaluate_gate(
         "Autor: [Su Nombre/Autoría]\nFecha: Octubre 2023 (Borrador)", [], cfg,
         created_at=CREADO, now=AHORA,

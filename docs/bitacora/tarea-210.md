@@ -9,7 +9,7 @@
 
 ## Qué se hizo
 
-**`backend/projects/alejandria-magazine/`** con su `template.yaml` (esquema v1) y
+**`backend/projects/publicaciones/`** con su `template.yaml` (esquema v1) y
 sus cinco `agents/*.agent.md`. La plantilla define el proyecto entero: qué agentes
 tiene, qué capacidades compone cada uno, en qué orden corren y dónde vuelve el
 bucle de revisión. Crear un proyecto es ahora copiar un directorio y editar un
@@ -41,7 +41,7 @@ Ahora la raíz sale del propio paquete (`Path(__file__)`), se resuelve una vez, 
 hay un test que analiza el **AST** de todo `app/` para que ningún
 `Path("app/agents")` vuelva a colarse.
 
-**La siembra barría el directorio.** `_alejandria_magazine_agents()` hacía
+**La siembra barría el directorio.** `_publicaciones_agents()` hacía
 `glob("*.agent.md")` sobre `app/agents/`, y ahí vivían también:
 
 - `pepe.agent.md`, cuyo propio frontmatter dice
@@ -69,7 +69,7 @@ toma el modelo **del perfil** y no el del fallback.
 - **Un `profile:` no puede salirse del directorio del proyecto.** Es una ruta que
   se escribe en un fichero de configuración; sin la comprobación,
   `../../app/main.py` sería un lector de ficheros arbitrarios. Hay test.
-- **`alejandria.py` no se borra: se convierte en el puente que lee la plantilla.**
+- **`pipeline_templates.py` no se borra: se convierte en el puente que lee la plantilla.**
   Mantiene los mismos nombres para no romper a quien ya lo usaba, y deja de
   contener la definición. Cuando haya varios proyectos, `register_project(slug)`
   lo sustituye sin más.
@@ -77,7 +77,7 @@ toma el modelo **del perfil** y no el del fallback.
   cambia en caliente. `load.cache_clear()` la recarga (los tests lo usan).
 - **Los `.agent.md` no declarados siguen indexándose.** Dejar de encontrarlos
   rompería flujos que hoy funcionan; lo que cambia es que ya no se siembran.
-- **El directorio lleva guion** (`alejandria-magazine`) y no es un paquete
+- **El directorio lleva guion** (`publicaciones`) y no es un paquete
   importable. Es deliberado: el proyecto es **dato**, no código. El *loader* lo
   encuentra por filesystem.
 
@@ -90,7 +90,7 @@ toma el modelo **del perfil** y no el del fallback.
   que arreglaron el problema lo explican en sus docstrings); la raíz de proyectos
   no depende del directorio de trabajo.
 - **AC5 / paridad**: el `GraphSpec` que produce la plantilla es **exactamente** el
-  que AlejandrIA tenía escrito en Python en T8.3 —secuencia, revisor, destino,
+  que Publicaciones tenía escrito en Python en T8.3 —secuencia, revisor, destino,
   umbral 80, 3 vueltas y destinos de reintento—, y las capacidades de los cinco
   agentes coinciden una a una. Registrar la plantilla da de alta los cinco y sus
   *entrypoints* importan de verdad.
@@ -118,9 +118,9 @@ python3 scripts/validate_specs.py         # → [OK]
 
 ## Definition of Done
 
-- [x] **AC4** — `projects/alejandria-magazine/` con `template.yaml` y sus
+- [x] **AC4** — `projects/publicaciones/` con `template.yaml` y sus
   perfiles, *loader* que lo carga, y `app/agents/` sin referencias relativas.
-- [x] **AC5** — el pipeline sale de la plantilla y reproduce el de AlejandrIA;
+- [x] **AC5** — el pipeline sale de la plantilla y reproduce el de Publicaciones;
   paridad fijada en tests. Con T8.3, AC5 queda cerrado.
 - [x] Tests que cubren el cambio, en verde (27 nuevos; 646 en la suite).
 - [x] Builds de frontend en verde, las dos.
@@ -140,6 +140,6 @@ python3 scripts/validate_specs.py         # → [OK]
 - **T8.6 (#212)** es lo único que queda de E8: extraer `platform/` de `projects/`
   en el frontend. Con esta tarea el backend ya tiene la separación que el front
   tiene que reflejar.
-- **`capabilities/registry.py` sigue apuntando a los adapters de AlejandrIA** para
+- **`capabilities/registry.py` sigue apuntando a los adapters de Publicaciones** para
   `format` y `publish`. Ahora que existe el concepto de proyecto, moverlos a
   `projects/<slug>/capabilities/` es un paso natural — pero no era esta tarea.

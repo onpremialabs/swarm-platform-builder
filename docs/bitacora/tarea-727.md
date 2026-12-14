@@ -8,7 +8,7 @@
 - **Dependencias:** #642 (PR #724) ya mergeada en `develop` (migración 0017 presente). Verificado: `GET /articles/{id}/gate-report` emite `self_approved` y `notice` cuando `approved_by` no es nulo y `self_approved` es verdadero (`backend/app/routers/articles.py`, `_gate_payload`).
 
 ### Qué se hizo y por qué
-- `frontend/src/projects/alejandria-magazine/gate.js`: `isSelfApproved(data)`, lógica pura (verdadero solo con informe y `self_approved === true`). Vive en `projects/` porque la compuerta es una vista de AlejandrIA; `platform/` no se toca.
+- `frontend/src/projects/publicaciones/gate.js`: `isSelfApproved(data)`, lógica pura (verdadero solo con informe y `self_approved === true`). Vive en `projects/` porque la compuerta es una vista de Publicaciones; `platform/` no se toca.
 - `components/GateReportPanel.jsx`: bajo la insignia de bloqueantes muestra el aviso (`role="status"`, color de advertencia) cuando `isSelfApproved(data)`.
 - `i18n/es.json` y `i18n/en.json`: clave `gate.selfApproved`. Se usa el catálogo y no el `notice` del backend porque este viene en un solo idioma; así no hay literales nuevos en el JSX.
 - Tests: `gate.test.mjs` (node, lógica pura) y dos tests en `backend/tests/test_frontend_gate.py` (ejecuta el test node; comprueba el panel, ambos catálogos y que el backend sigue emitiendo el dato).
@@ -20,7 +20,7 @@
 - [x] `npm run build` y `npm run build:public` — ambos OK.
 
 ### Verificación
-- `node --test frontend/src/projects/alejandria-magazine/gate.test.mjs` → 3 pass.
+- `node --test frontend/src/projects/publicaciones/gate.test.mjs` → 3 pass.
 - `cd frontend && npm run build && npm run build:public` → OK.
 - `python scripts/check_i18n.py` → OK (sin `--update`; la deuda no bajó).
 - `python scripts/validate_specs.py` → OK.

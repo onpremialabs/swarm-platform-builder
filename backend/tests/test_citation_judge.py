@@ -189,9 +189,9 @@ def test_config_declara_juez_y_tamano_de_muestra():
             parse_gate({"citation_support": malo})
 
 
-def test_la_plantilla_de_alejandria_declara_el_juez():
-    from app.modules.agents.domain import alejandria
-    cfg = alejandria.package().gate
+def test_la_plantilla_de_publicaciones_declara_el_juez():
+    from app.modules.agents.domain import pipeline_templates
+    cfg = pipeline_templates.package().gate
     assert cfg.citation_judge is True and cfg.citation_sample_size == 5
 
 

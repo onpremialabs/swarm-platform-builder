@@ -20,7 +20,7 @@ COMPLETO = ["investigador", "redactor", "revisor", "formateador", "publicador"]
 
 @pytest.fixture(scope="module")
 def catalogo():
-    return build_catalog(loader.load("alejandria-magazine"))
+    return build_catalog(loader.load("publicaciones"))
 
 
 def codigos(v):
@@ -37,7 +37,7 @@ def test_catalogo_es_el_de_la_plantilla(catalogo):
 
 
 def test_perfiles_de_bd_aportan_model_profile_pero_no_agentes(catalogo):
-    pkg = loader.load("alejandria-magazine")
+    pkg = loader.load("publicaciones")
     cat = build_catalog(pkg, {"redactor": {"model_profile": "long-context"}, "intruso": {"model_profile": "x"}})
     assert cat.get("redactor").model_profile == "long-context"
     assert cat.get("revisor").model_profile is None

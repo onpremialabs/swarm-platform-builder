@@ -3,7 +3,7 @@
 // El botón «Ejecutar» del Flow Designer creaba un **artículo**: el builder
 // importaba `articleStore` del proyecto y llamaba a `createArticle`. Es la
 // dependencia al revés — el objeto que produce el pipeline se llama artículo en
-// AlejandrIA y se llamará otra cosa en el siguiente proyecto, o no existirá.
+// Publicaciones y se llamará otra cosa en el siguiente proyecto, o no existirá.
 //
 // El builder solo necesita dos cosas: crear un objetivo con un título y renombrar
 // uno existente. El proyecto las aporta al arrancar, igual que su catálogo de

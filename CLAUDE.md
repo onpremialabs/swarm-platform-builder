@@ -4,8 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Qué es esto
 
-**Swarm Platform Builder**: plataforma de orquestación de agentes IA (FastAPI + LangGraph + Qdrant).
-El proyecto de sistema es **Paper científico**; **AlejandrIA Magazine** es la revista pública donde se
+**Onprem Agent Factory**: plataforma de orquestación de agentes IA (FastAPI + LangGraph + Qdrant).
+El proyecto de sistema es **Paper científico**; **Publicaciones** es la página pública donde se
 publica, y también un tipo de proyecto: un pipeline de 5 agentes
 (investigador → redactor → revisor → formateador → publicador) para producir
 artículos científicos. El README documenta exhaustivamente el producto, la API y
@@ -72,7 +72,7 @@ verifica ambos.
 **Dos capas en `frontend/src/` (T8.6)**, con la misma separación que el backend:
 - `platform/` — el *builder* reutilizable: cliente HTTP, stores de sesión y
   proyectos, componentes, Flow Designer, agentes, documentos, usuarios.
-- `projects/<slug>/` — las vistas de consumo: en AlejandrIA, artículos, revista y
+- `projects/<slug>/` — las vistas de consumo: en Publicaciones, artículos, revista y
   maquetación de paper, más su `catalog.jsx`.
 
 **La dependencia va en un solo sentido**: `platform/` **no** importa de
@@ -104,7 +104,7 @@ Docker (`docker compose up --build`, backend en `:8080`).
   los carga y **los valida** (capacidad inexistente, nodo no declarado, perfil
   que falta o que apunta fuera del proyecto → error al cargar, no a mitad de la
   ejecución). **Si añades un agente o cambias el bucle, se hace en el YAML**, no
-  en Python: `alejandria.py` es solo el puente que lo lee. Los `.agent.md` se
+  en Python: `pipeline_templates.py` es solo el puente que lo lee. Los `.agent.md` se
   localizan con `platform/projects/profiles.py`; nunca con rutas relativas al
   directorio de trabajo (hay un test que lo comprueba).
   Cada ejecución se registra en la tabla `agent_runs`, y **cada paso** deja una
@@ -135,10 +135,10 @@ Docker (`docker compose up --build`, backend en `:8080`).
   llame a `call_llm` directamente.
 - **Plantilla por proyecto (T27.6c)**: la compuerta, el bucle de revisión, la abstención del
   Investigador, las reglas del Flow Designer, el planificador y la exportación leen la plantilla **del
-  proyecto del artículo**: `alejandria.package(slug)`, con el slug de
+  proyecto del artículo**: `pipeline_templates.package(slug)`, con el slug de
   `platform/projects/resolution.py` (`slug_for_article`/`slug_for_project`; en el pipeline,
-  `AgentState.project_slug`). Un `use_case_type` sin plantilla cae en AlejandrIA. Un test estructural
-  falla si aparece `alejandria.package()` sin slug. Un proyecto que no declare `gate:` publica sin compuerta.
+  `AgentState.project_slug`). Un `use_case_type` sin plantilla cae en Publicaciones. Un test estructural
+  falla si aparece `pipeline_templates.package()` sin slug. Un proyecto que no declare `gate:` publica sin compuerta.
 - **Capacidades (T8.3)**: `backend/app/platform/capabilities/registry.py` declara
   las capacidades del motor (`rag`, `rag_results`, `llm`, `llm_stream`, `search`, `literature`,
   `format`, `publish`) y `binding.py` las resuelve para un agente. Con

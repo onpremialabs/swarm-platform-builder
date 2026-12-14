@@ -96,7 +96,7 @@ def build_zip(export: LatexExport, *, version: str, template: str, draft: bool,
         files[name] = bytes(export.template_files[name])
 
     manifest = {
-        "format": "swarm-manuscript-package/1",
+        "format": "onprem-manuscript-package/1",
         "version_sha256": version,
         "template": template,
         "mode": "draft" if draft else "final",

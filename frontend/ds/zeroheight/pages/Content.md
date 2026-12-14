@@ -1,6 +1,6 @@
 # Content
 
-El sistema de contenido de Alexandria Magazine define dos registros escritos distintos: el **copy de UI** (interfaz del Studio) y la **prosa del artículo** (contenido científico publicado en Magazine). Son voces diferentes que coexisten en la misma plataforma.
+El sistema de contenido de Onprem Agent Factory define dos registros escritos distintos: el **copy de UI** (interfaz del Studio) y la **prosa del artículo** (contenido científico publicado en Publicaciones). Son voces diferentes que coexisten en la misma plataforma.
 
 ---
 
@@ -27,7 +27,7 @@ La voz del producto. Español-first, segunda persona, imperativo, sentence case.
 
 ### Prosa del artículo científico
 
-La voz del investigador. Tercera persona, académica, medida, orientada a evidencia. El artículo publicado en Magazine tiene su propia voz — la del autor.
+La voz del investigador. Tercera persona, académica, medida, orientada a evidencia. El artículo publicado en Publicaciones tiene su propia voz — la del autor.
 
 **Características:**
 - Cualquier idioma (según el autor)
@@ -39,7 +39,7 @@ La voz del investigador. Tercera persona, académica, medida, orientada a eviden
 
 ---
 
-## Estructura de un artículo en Magazine
+## Estructura de un artículo en Publicaciones
 
 ```
 Título                    ← Source Serif 4, --text-5xl

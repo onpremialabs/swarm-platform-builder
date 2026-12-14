@@ -227,7 +227,7 @@ final tras el Formateador**, (3) aprobación humana explícita (FW §3, regla de
   `notice` («sin revisión independiente») mientras la aprobación vigente sea de ese tipo.
   *Excepción por rol (#757):* `approval.admin_self_approval` (booleano, por defecto `false`, mismo validador) hace que
   `approval_denial` levante el 403 `owner_cannot_approve` solo si `role == "admin"`; con cualquier otro rol rige
-  igual aunque esté en `true`. Se activa en `paper-cientifico`; `alejandria-magazine` no cambia. Compuerta, 409 y
+  igual aunque esté en `true`. Se activa en `paper-cientifico`; `publicaciones` no cambia. Compuerta, 409 y
   registro `self_approved` sin cambios.
 
 ## 4. Diseño propuesto
@@ -277,7 +277,7 @@ Así la compuerta no vive en código disperso y otro proyecto puede traer la suy
   `adapters/investigador.py`, `adapters/formateador.py`, `adapters/redactor.py` (prompt:
   separar Resultados y Discusión), `platform/engine/routing.py`,
   `application/use_cases.py`, `routers/articles.py`, `models/`, `alembic/versions/`,
-  `projects/alejandria-magazine/template.yaml`, `platform/projects/loader.py`,
+  `projects/publicaciones/template.yaml`, `platform/projects/loader.py`,
   `core/config.py`, `evals/agent_behavior/` (datasets y `thresholds.yaml`), frontend (estado
   del artículo, informe y aprobación), `docs/governance/data-retention.md`.
 

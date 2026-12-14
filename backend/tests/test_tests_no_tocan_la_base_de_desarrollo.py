@@ -26,7 +26,7 @@ def test_rechaza_la_base_de_desarrollo_relativa_y_absoluta():
 
 
 def test_rechaza_lo_que_no_es_sqlite():
-    assert motivo_para_rechazar_url("postgresql+asyncpg://u:p@localhost/alejandria", ROOT_DIR)
+    assert motivo_para_rechazar_url("postgresql+asyncpg://u:p@localhost/agent_factory", ROOT_DIR)
 
 
 def test_acepta_ficheros_temporales_y_memoria(tmp_path):

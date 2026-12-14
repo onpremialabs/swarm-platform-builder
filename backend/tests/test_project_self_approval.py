@@ -11,7 +11,7 @@ from test_project_isolation import _cabeceras, _token
 from app.core.database import AsyncSessionLocal
 from app.models import ArticleModel, ArticleStatus
 from app.models.audit_log import AuditLogModel
-from app.modules.agents.domain import alejandria
+from app.modules.agents.domain import pipeline_templates
 from app.platform.projects import loader
 from app.platform.publication_gate.approval_config import (
     ApprovalConfig, ApprovalConfigError, parse_approval,
@@ -19,12 +19,12 @@ from app.platform.publication_gate.approval_config import (
 
 
 def _con_autoaprobacion(monkeypatch, valor=True):
-    real = alejandria.package
+    real = pipeline_templates.package
 
     def falso(slug=None):
         return dataclasses.replace(real(slug), approval=ApprovalConfig(allow_self_approval=valor))
 
-    monkeypatch.setattr(alejandria, "package", falso)
+    monkeypatch.setattr(pipeline_templates, "package", falso)
 
 
 async def _propietaria_revisora(art, autora):
@@ -58,7 +58,7 @@ def test_la_plantilla_con_un_valor_roto_no_carga():
 
 
 def test_las_plantillas_actuales_no_autoaprueban():
-    for slug in ("alejandria-magazine", "paper-cientifico"):
+    for slug in ("publicaciones", "paper-cientifico"):
         assert loader.load(slug).approval.allow_self_approval is False
 
 

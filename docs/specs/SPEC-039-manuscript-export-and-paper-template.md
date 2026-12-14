@@ -68,7 +68,7 @@
     plantillas (id, nombre, licencia) y `paper.tex`/`paper.zip`/`paper.pdf` aceptan `?template=<id>` validado contra
     el catálogo cargado (422 si no existe; el valor nunca forma una ruta). El selector en la UI es T27.7.
   - **T27.7 entregado (menú «Exportar» en el detalle del artículo):** sustituye a la tarjeta «Descargas» de SPEC-044
-    (no se mantienen las dos). Vive en `projects/alejandria-magazine/components/ExportMenu.jsx` y su lógica pura
+    (no se mantienen las dos). Vive en `projects/publicaciones/components/ExportMenu.jsx` y su lógica pura
     (acciones según `/exports`, `?draft=true` en borrador, `?template=<id>` solo si no es la por defecto y solo en
     `.tex`/`.zip`/`.pdf`, avisos por cabecera y clasificación de errores) en `exportMenu.js`, con tests `node`. Una sola vía
     de descarga: `articlesApi.downloadExport(id, kind, params)`, ampliada con `zip`, `csl` y `docx`. El selector de plantilla
@@ -93,7 +93,7 @@
   CSL JSON. *(BibTeX lo emite SPEC-044 desde la bibliografía del Formateador, no desde la
   biblioteca verificada.)*
 - El **Flow Designer abre vacío** («Diseña tu pipeline»): una persona
-  investigadora no parte de un proyecto pensado para papers. AlejandrIA Magazine
+  investigadora no parte de un proyecto pensado para papers. Publicaciones
   es una *revista*; no hay plantilla de proyecto «Paper científico» con su brief,
   guías de reporte y pasos propios (SPEC-013/T8.4 hace posible crearla sin tocar
   Python).
@@ -144,13 +144,13 @@
   `platform/export/`), uno por formato, con interfaz común. El exportador LaTeX **ya existe**
   (`adapters/paper_latex.py`, SPEC-044/T32.4): los demás (`.docx`, CSL JSON, el `.zip`) se
   construyen sobre él o a su lado, sin duplicarlo.
-- **Plantilla por proyecto (T27.6c, #713):** el motor ya no lee siempre la plantilla de AlejandrIA. Cada
+- **Plantilla por proyecto (T27.6c, #713):** el motor ya no lee siempre la plantilla de Publicaciones. Cada
   pieza —compuerta, bucle de revisión, abstención del Investigador, reglas del Flow Designer,
   fuentes de literatura, planificador/catálogo y la exportación (`output.formats` y catálogo de plantillas)—
-  pide `alejandria.package(slug)`, con `slug` resuelto desde el `use_case_type` del proyecto del artículo
+  pide `pipeline_templates.package(slug)`, con `slug` resuelto desde el `use_case_type` del proyecto del artículo
   (`platform/projects/resolution.py`; ejecución: `AgentState.project_slug`). Sin plantilla propia
-  (`custom`, etc.) cae en AlejandrIA. Por eso `paper-cientifico` declara ahora `gate:`, `research:` y
-  `planner:`. `seed_preloaded_flow` sigue siendo genérico: un proyecto `alejandria_magazine` creado por API
+  (`custom`, etc.) cae en Publicaciones. Por eso `paper-cientifico` declara ahora `gate:`, `research:` y
+  `planner:`. `seed_preloaded_flow` sigue siendo genérico: un proyecto `publicaciones` creado por API
   recibe el flujo de su propia plantilla (efecto aceptado, cubierto por test).
 - **Plantillas** versionadas en `backend/projects/<slug>/export/`, referenciadas
   desde `template.yaml` a través del bloque `output:` de SPEC-044 (`output.template`).

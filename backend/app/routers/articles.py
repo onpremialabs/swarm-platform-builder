@@ -62,7 +62,7 @@ async def list_articles(
     - admin   → all articles (optionally filtered by project)
     - redactor → all articles (optionally filtered by project)
     - lector  → published articles only (read-only)
-    - publico → 403 (use public magazine endpoint instead)
+    - publico → 403 (use public publications endpoint instead)
     """
     role = token_data.get("role", "redactor")
     if role == UserRole.PUBLICO:
@@ -244,7 +244,7 @@ async def _publish_through_the_gate(
     Devuelve `(decisión, aviso)`; levanta `HTTPException` si no se puede publicar.
     """
     from app.core.config import settings
-    from app.modules.agents.domain import alejandria
+    from app.modules.agents.domain import pipeline_templates
     from app.platform.publication_gate.approval import approval_denial
     from app.platform.publication_gate.decision import (
         Approval, GateState, assign_published, can_publish, legacy_decision,
@@ -259,7 +259,7 @@ async def _publish_through_the_gate(
 
     # Autoaprobación (AC8/AC18): el interruptor global de desarrollo, o la declaración del
     # proyecto en su plantilla. Solo levanta el 403 del propietario; nada más se relaja.
-    paquete = alejandria.package(await slug_for_article(session, article))
+    paquete = pipeline_templates.package(await slug_for_article(session, article))
     allow_self = settings.PUBLICATION_ALLOW_SELF_APPROVAL or paquete.approval.allow_self_approval
 
     denial, warning = approval_denial(
@@ -274,7 +274,7 @@ async def _publish_through_the_gate(
     if article.status not in allowed_statuses:
         raise HTTPException(status_code=409, detail="El artículo no está en un estado que permita publicarlo")
 
-    config = alejandria.package(await slug_for_article(session, article)).gate
+    config = pipeline_templates.package(await slug_for_article(session, article)).gate
     if config is None:
         decision = legacy_decision()
     else:
@@ -519,11 +519,11 @@ async def reevaluate_gate_report(
     Las fuentes salen del último informe; sin informe previo no hay fuentes
     estructuradas y el criterio de referencias queda `not_verified`.
     """
-    from app.modules.agents.domain import alejandria
+    from app.modules.agents.domain import pipeline_templates
     from app.platform.publication_gate.service import evaluate_and_store, latest_report
 
     article = await _load_for_gate(session, article_id, token_data)
-    config = alejandria.package(await slug_for_article(session, article)).gate
+    config = pipeline_templates.package(await slug_for_article(session, article)).gate
     if config is None:
         raise HTTPException(status_code=404, detail="El proyecto no declara una compuerta de publicación")
     previo = await latest_report(session, article.id)
@@ -618,7 +618,7 @@ async def set_source_doi(
     abre ninguna excepción. Autor, revisor asignado o administrador; un artículo
     publicado no se toca.
     """
-    from app.modules.agents.domain import alejandria
+    from app.modules.agents.domain import pipeline_templates
     from app.platform.publication_gate.reference_resolver import normalize_doi
     from app.platform.publication_gate.references import is_citable
     from app.platform.publication_gate.service import evaluate_and_store, latest_report
@@ -626,7 +626,7 @@ async def set_source_doi(
     article = await _load_for_gate(session, article_id, token_data)
     if article.status == ArticleStatus.PUBLISHED:
         raise HTTPException(status_code=409, detail="Un artículo publicado no se modifica")
-    config = alejandria.package(await slug_for_article(session, article)).gate
+    config = pipeline_templates.package(await slug_for_article(session, article)).gate
     if config is None:
         raise HTTPException(status_code=404, detail="El proyecto no declara una compuerta de publicación")
     doi = normalize_doi(body.doi)
@@ -894,12 +894,12 @@ def _download_name(title: str, ext: str, draft: bool = False) -> str:
 async def _export_mode(session: AsyncSession, article: ArticleModel):
     """``final`` o ``draft`` para este artículo (SPEC-039 / AC4): el estado y la compuerta deciden,
     nunca el cliente. Reutilizable por todos los exportadores."""
-    from app.modules.agents.domain import alejandria
+    from app.modules.agents.domain import pipeline_templates
     from app.platform.publication_gate.decision import GateState
     from app.platform.publication_gate.export_mode import decide_export_mode
     from app.platform.publication_gate.service import is_current, latest_report
 
-    gate_required = alejandria.package(await slug_for_article(session, article)).gate is not None
+    gate_required = pipeline_templates.package(await slug_for_article(session, article)).gate is not None
     report = await latest_report(session, article.id) if gate_required else None
     gate = (GateState(passed=bool((report.criteria or {}).get("passed")),
                       current=is_current(report, article)) if report else None)
@@ -907,9 +907,9 @@ async def _export_mode(session: AsyncSession, article: ArticleModel):
 
 
 def _output_config(slug: str | None = None):
-    """``output:`` de la plantilla del proyecto del artículo (T27.6c); sin ``slug``, la de AlejandrIA."""
-    from app.modules.agents.domain import alejandria
-    return alejandria.package(slug).output
+    """``output:`` de la plantilla del proyecto del artículo (T27.6c); sin ``slug``, la de Publicaciones."""
+    from app.modules.agents.domain import pipeline_templates
+    return pipeline_templates.package(slug).output
 
 
 def _resolve_template(name: str | None, fmt_needed: str = "latex", slug: str | None = None):
@@ -998,7 +998,7 @@ async def _latex_export(session: AsyncSession, article: ArticleModel, fmt_needed
     produce a final: an article that is not final gets 409 without it and a watermarked draft
     with it (SPEC-039 / AC4). Returns ``(export, mode)``."""
     from app.modules.agents.adapters.paper_latex import build_latex_export
-    from app.modules.agents.domain import alejandria
+    from app.modules.agents.domain import pipeline_templates
     from app.platform.assets import make_project_resolver
     from app.platform.manuscript_metadata import system_authors, system_date
     from app.platform.publication_gate.service import latest_report
@@ -1079,7 +1079,7 @@ def _export_version(article: ArticleModel, template=None, slug: str | None = Non
     ``identity`` (id + sha256 del contenido si es del catalogo): cambiar el preambulo cambia la version;
     para ``generic`` es el id de siempre, asi que el hash de T27.1 no se mueve."""
     from app.modules.agents.adapters.latex_package import version_hash
-    from app.modules.agents.domain import alejandria
+    from app.modules.agents.domain import pipeline_templates
     from app.platform.manuscript_metadata import system_authors
 
     fmt = (article.scientific_format.value if article.scientific_format else None) or "apa"

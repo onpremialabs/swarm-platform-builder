@@ -301,7 +301,7 @@ async def test_consulta_por_defecto_openalex_y_crossref_con_quien_y_sin_datos_de
     assert api.llamadas[0]["params"]["search"] == "numpy arrays"
     assert api.llamadas[0]["params"]["per-page"] == 5
     assert all("mailto" not in (c["params"] or {}) for c in api.llamadas)  # sin correo configurado
-    assert all(c["headers"]["User-Agent"] == "AlejandrIA-LiteratureDiscovery/1.0" for c in api.llamadas)
+    assert all(c["headers"]["User-Agent"] == "OnpremAgentFactory-LiteratureDiscovery/1.0" for c in api.llamadas)
     assert r.reports[0].count == 2 and r.reports[0].dropped == 2
 
 
@@ -552,7 +552,7 @@ def test_la_capacidad_esta_registrada_y_resuelve():
 
 def _plantilla(tmp_path, cambio):
     raiz = tmp_path / "proyecto"
-    shutil.copytree(loader.PROJECTS_ROOT / "alejandria-magazine", raiz)
+    shutil.copytree(loader.PROJECTS_ROOT / "publicaciones", raiz)
     ruta = raiz / loader.PLANTILLA
     datos = yaml.safe_load(ruta.read_text(encoding="utf-8"))
     cambio(datos)
@@ -560,8 +560,8 @@ def _plantilla(tmp_path, cambio):
     return raiz
 
 
-def test_alejandria_declara_openalex_y_crossref():
-    assert loader.load("alejandria-magazine").research.sources == ("openalex", "crossref")
+def test_publicaciones_declara_openalex_y_crossref():
+    assert loader.load("publicaciones").research.sources == ("openalex", "crossref")
 
 
 def test_sin_bloque_research_se_usan_las_de_por_defecto(tmp_path):

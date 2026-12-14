@@ -159,4 +159,4 @@ def test_un_fallo_del_llm_detiene_la_ejecucion(perfiles, llm, monkeypatch, respu
 
 def test_sin_revisor_generico_los_bucles_son_los_de_la_plantilla(perfiles):
     flujo = [perfiles("uno"), perfiles("dos")]
-    assert use_cases._loops_for_flow(flujo, None) == use_cases.alejandria.loops(None)
+    assert use_cases._loops_for_flow(flujo, None) == use_cases.pipeline_templates.loops(None)

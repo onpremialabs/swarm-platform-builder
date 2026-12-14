@@ -19,7 +19,7 @@
 - Como hoy casi todo el texto es literal, el control usa una **línea base** de deuda
   (`scripts/i18n_literals_baseline.json`: 635 literales en 31 ficheros, por fichero + texto + recuento) y una
   lista de **excepciones permanentes con motivo** (`scripts/i18n_literals_exceptions.json`, solo marca
-  «AlejandrIA»). Un literal que no esté en ninguna falla; una entrada de la línea base que ya no existe
+  «Publicaciones»). Un literal que no esté en ninguna falla; una entrada de la línea base que ya no existe
   también falla hasta regenerar, así que la deuda **solo baja** y no puede esconder literales nuevos. La
   clave es el texto y no la línea, para que editar un fichero no desplace la línea base.
 - `backend/tests/test_i18n_checks.py` (14 tests): catálogos de prueba que demuestran el fallo en cada caso

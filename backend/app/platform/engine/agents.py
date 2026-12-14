@@ -1,6 +1,6 @@
 """Registro de agentes del motor (SPEC-013 / T8.3 / AC5+AC8).
 
-`Orchestrator.compile_graph` tenía los cinco agentes de AlejandrIA escritos en un
+`Orchestrator.compile_graph` tenía los cinco agentes de Publicaciones escritos en un
 `dict` dentro del motor. Mientras solo haya un proyecto, se nota poco; en una
 plataforma donde cada proyecto trae los suyos, ese `dict` es el sitio que hay que
 editar para dar de alta un agente — o sea, no hay alta de agentes.

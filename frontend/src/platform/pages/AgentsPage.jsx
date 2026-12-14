@@ -17,7 +17,7 @@ import { translate, useTranslation } from '../i18n';
 //: (desarrollo, marketing, tiqueting, diseño). Siguen aquí porque esos tipos
 //: todavía no tienen `template.yaml`: viven como listas en
 //: `backend/app/shared/agents_seed.py`. Cuando se empaqueten, esta lista se
-//: vacía igual que se vació la de AlejandrIA.
+//: vacía igual que se vació la de Publicaciones.
 const OTHER_PROJECT_TYPE_SLUGS = [
   'orquestador',
   'arquitecto', 'backend-dev', 'frontend-dev', 'qa-tester', 'devops', 'code-reviewer',
@@ -30,7 +30,7 @@ const OTHER_PROJECT_TYPE_SLUGS = [
 const builtinSlugs = () => new Set([...agentIds(), ...OTHER_PROJECT_TYPE_SLUGS]);
 
 const RESIDUAL_META = {
-  // Los cinco de AlejandrIA ya no están aquí: los aporta su catálogo (T8.6).
+  // Los cinco de Publicaciones ya no están aquí: los aporta su catálogo (T8.6).
   orquestador:     { icon: Cpu,      color: 'var(--blue-60)' },
   // Desarrollo
   arquitecto:      { color: 'var(--agent-format)' },

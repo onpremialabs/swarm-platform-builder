@@ -1,7 +1,7 @@
 # Architecture Decision Records (ADR)
 
 Este directorio contiene los **Architecture Decision Records** del proyecto
-swarm-platform-builder / AlejandrIA Magazine. Un ADR captura una decisión
+onprem-agent-factory / Publicaciones. Un ADR captura una decisión
 arquitectónica significativa, su contexto y sus consecuencias.
 
 ## ¿Cuándo escribir un ADR?

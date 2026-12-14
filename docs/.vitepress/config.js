@@ -21,7 +21,7 @@ export default defineConfig({
 
     nav: [
       { text: 'Guía', link: '/guide/introduction' },
-      { text: 'Proyectos', link: '/projects/alejandria' },
+      { text: 'Proyectos', link: '/projects/paper-cientifico' },
       { text: 'API', link: '/api/endpoints' },
       // Página estática de docs/public/: target _self para que no la intercepte el router.
       { text: 'Sistema de diseño', link: '/design-system/index.html', target: '_self' },
@@ -67,8 +67,8 @@ export default defineConfig({
         {
           text: 'Proyectos',
           items: [
-            { text: 'AlejandrIA Magazine', link: '/projects/alejandria' },
-            { text: 'Flujo de redacción', link: '/projects/alejandria-flow' },
+            { text: 'Paper científico', link: '/projects/paper-cientifico' },
+            { text: 'Flujo de redacción', link: '/projects/paper-cientifico-flow' },
             { text: 'Gestión de artículos', link: '/projects/articles' },
             { text: 'Customizar agentes', link: '/projects/agents' },
           ],

@@ -1,11 +1,11 @@
-# Swarm Platform Builder — v0.2.0
+# Onprem Agent Factory — v0.2.0
 
 Plataforma de construcción y orquestación de agentes IA construida sobre **FastAPI**, **LangGraph** y **Qdrant**. Permite crear proyectos independientes, cada uno con su propio swarm de agentes configurables, base documental RAG y flujo de trabajo personalizado.
 
-El proyecto de sistema es **Paper científico** (manuscritos para revista o congreso). **AlejandrIA Magazine** es la revista pública donde se publican los artículos, y además existe como tipo de proyecto: un pipeline de cinco agentes especializados para la investigación, redacción, revisión, formateo y publicación de artículos de revista científica, con soporte de re-ejecución parcial, cancelación en caliente y publicación directa por parte de administradores.
+El primer caso de uso de la plataforma, y su proyecto de sistema, es **Paper científico** (manuscritos para revista o congreso): un pipeline de cinco agentes especializados en investigación, redacción, revisión, formateo y publicación, con re-ejecución parcial, cancelación en caliente y publicación directa por parte de administradores. Los artículos publicados se leen en la página pública de **Publicaciones**.
 
 > **¿Te incorporas al proyecto?** Empieza por la guía interactiva
-> [`docs/public/onboarding/alejandria-por-dentro.html`](docs/public/onboarding/alejandria-por-dentro.html):
+> [`docs/public/onboarding/agent-factory-por-dentro.html`](docs/public/onboarding/agent-factory-por-dentro.html):
 > proyecto, arquitectura explorable, tareas abiertas con sus dependencias y cómo
 > ejecutarlas desde la terminal. Ver [Guía para colaboradores](#guía-interactiva-para-colaboradores).
 
@@ -20,7 +20,7 @@ El proyecto de sistema es **Paper científico** (manuscritos para revista o cong
 2. [Instalación local](#instalación-local)
 3. [Cómo funciona la plataforma](#cómo-funciona-la-plataforma)
 4. [Gestión de proyectos y agentes](#gestión-de-proyectos-y-agentes)
-5. [Proyecto: AlejandrIA Magazine](#proyecto-alejandria-magazine)
+5. [Caso de uso: Paper científico](#caso-de-uso-paper-científico)
    - [Flujo de redacción de papers](#flujo-de-redacción-de-papers)
    - [Roles y usuarios](#roles-y-usuarios)
    - [Asignar revisor a un artículo](#asignar-revisor-a-un-artículo)
@@ -138,8 +138,8 @@ activo; `RAG_VECTOR_SIZE` solo manda para modelos que la plataforma no conoce.
 
 ### 3. Descargar modelos Ollama (si usas Ollama)
 
-Estos son los modelos de Ollama que declaran los perfiles de **AlejandrIA Magazine** y
-**Paper científico** (`backend/projects/*/agents/*.agent.md`):
+Estos son los modelos de Ollama que declaran los perfiles de los proyectos
+(`backend/projects/*/agents/*.agent.md`):
 
 ```bash
 ollama pull nomic-embed-text   # embeddings (obligatorio para RAG)
@@ -154,7 +154,7 @@ comprueba que los modelos resueltos estén descargados: si falta el de algún ag
 se lanza y se dice cuál (no se sustituye por otro). Si solo falta el del juez, el
 pipeline se ejecuta con un aviso y las citas quedan sin verificar
 (`judge_unavailable`). El juez debe usar un modelo distinto del Redactor; se cambia en
-`backend/projects/alejandria-magazine/agents/citation_judge.agent.md`.
+`backend/projects/publicaciones/agents/citation_judge.agent.md`.
 
 > El modelo de cada agente se puede cambiar en **Agentes** o en el nodo del Flow
 > Designer; el del nodo manda sobre el perfil. **Modelos que razonan** (`qwen3.5`,
@@ -247,18 +247,32 @@ ordenar.
 
 ---
 
+### Actualizar una instalación Docker anterior al cambio de nombre
+
+El proyecto de Compose, sus volúmenes y la base PostgreSQL cambiaron de nombre. Arrancar sin
+migrar crea un stack **vacío** (los datos antiguos siguen en los volúmenes anteriores). Con el
+stack antiguo detenido (`docker compose -p <proyecto-antiguo> down`, sin `-v`), ejecuta una vez,
+antes del primer `docker compose up`:
+
+```bash
+bash scripts/migrate_docker_names.sh            # muestra lo que haría
+bash scripts/migrate_docker_names.sh --apply    # copia volúmenes y renombra la base
+```
+
+---
+
 ## Cómo funciona la plataforma
 
 La plataforma organiza el trabajo en **proyectos**. Cada proyecto tiene:
 
-- Un **tipo de caso de uso** (`alejandria_magazine`, `desarrollo`, `marketing`, `tiqueting`, `diseno`, `custom`)
+- Un **tipo de caso de uso** (`paper_cientifico`, `desarrollo`, `marketing`, `tiqueting`, `diseno`, `custom`)
 - Un conjunto de **agentes** creados a partir de perfiles configurables (modelo LLM, temperatura, RAG, prompt template)
 - Una **biblioteca documental** propia indexada en Qdrant para dotar a los agentes de contexto
 - Un **diseñador de flujos visual** donde se conectan los agentes en el orden deseado
 
 ```
 Plataforma
-├── Proyecto A: AlejandrIA Magazine
+├── Proyecto A: Paper científico
 │   ├── Agentes: investigador, redactor, revisor, formateador, publicador
 │   └── Flujo: investigador → redactor → revisor → formateador → publicador
 │
@@ -312,9 +326,9 @@ En el **Flow Designer**, los agentes del proyecto aparecen como nodos arrastrabl
 
 ---
 
-## Proyecto: AlejandrIA Magazine
+## Caso de uso: Paper científico
 
-AlejandrIA Magazine es el proyecto de referencia de la plataforma. Implementa un flujo editorial completo para la producción de artículos de revista científica mediante un swarm de cinco agentes especializados.
+Paper científico es el primer caso de uso de la plataforma. Implementa un flujo completo para la producción de manuscritos científicos mediante un swarm de cinco agentes especializados.
 
 ### Flujo de redacción de papers
 
@@ -470,7 +484,7 @@ DRAFT ────────────────────────�
 |---|---|
 | `draft` | Borrador, editable por el autor. El pipeline puede ejecutarse en cualquier momento. |
 | `in_review` | Enviado a revisión humana (submit). No editable hasta resolución. |
-| `published` | Aprobado y publicado. Visible en la revista pública. |
+| `published` | Aprobado y publicado. Visible en Publicaciones. |
 | `rejected` | Rechazado por el revisor humano. Vuelve a `draft` con comentario. |
 
 #### Estado compartido entre agentes (`AgentState`)
@@ -510,7 +524,7 @@ class AgentState(TypedDict):
 | **admin** | Gestión completa: usuarios, proyectos, agentes, aprobar/rechazar/publicar artículos directamente |
 | **redactor** | Crear y editar artículos, ejecutar pipelines, **publicar borradores directamente** sin pasar por revisión |
 | **lector** | Solo lectura del proyecto asignado |
-| **publico** | Acceso únicamente al endpoint público de la revista (sin autenticación) |
+| **publico** | Acceso únicamente al endpoint público de Publicaciones (sin autenticación) |
 
 Al arrancar en modo desarrollo, se crean automáticamente los siguientes usuarios por defecto:
 
@@ -546,7 +560,7 @@ El flujo de revisión humana complementa la revisión automática del agente Rev
 2. El autor pulsa **Enviar a revisión** → el estado pasa a `in_review`.
 3. El **admin** accede a **Artículos en revisión** y abre el artículo.
 4. Desde el panel de administración, el admin puede:
-   - **Aprobar** → el artículo pasa a `published` y aparece en la revista pública.
+   - **Aprobar** → el artículo pasa a `published` y aparece en Publicaciones.
    - **Rechazar** → el artículo vuelve a `draft` con un comentario de revisión visible para el autor.
 5. El autor recibe una **notificación** en la plataforma con el resultado.
 
@@ -782,10 +796,10 @@ esperan la cabecera **`X-Project-Id`**; el frontend la añade sola.
 | `PUT` | `/api/v1/flows/{id}` | Actualizar flujo |
 | `DELETE` | `/api/v1/flows/{id}` | Eliminar flujo |
 
-### Revista pública
+### Publicaciones (acceso público)
 | Método | Ruta | Descripción | Auth |
 |---|---|---|---|
-| `GET` | `/api/v1/magazine` | Artículos publicados para el slideshow | No |
+| `GET` | `/api/v1/publications` | Artículos publicados para el slideshow | No |
 
 ### Operación y administración
 | Método | Ruta | Descripción |
@@ -817,7 +831,7 @@ de Ollama por defecto).
 | Variable | Default | Descripción |
 |---|---|---|
 | `SECRET_KEY` | — | **Obligatorio en producción.** Clave para firmar JWT. Generar con `secrets.token_hex(32)` |
-| `DATABASE_URL` | `postgresql+asyncpg://postgres:password@localhost:5432/alejandria` | URL de base de datos. En local: `sqlite+aiosqlite:///./data/dev.db` |
+| `DATABASE_URL` | `postgresql+asyncpg://postgres:password@localhost:5432/agent_factory` | URL de base de datos. En local: `sqlite+aiosqlite:///./data/dev.db` |
 | `DEBUG` | `false` | Modo debug |
 | `ALLOWED_ORIGINS` | `localhost` y `127.0.0.1` en `:5173` y `:5174` | Orígenes CORS permitidos (coma-separados) |
 | `LLM_PROVIDER` | `anthropic` | Proveedor de generación: `anthropic`, `ollama` u `openai` |
@@ -860,7 +874,8 @@ aplicación).
 │   ├── config.yaml             # Configuración de desarrollo (sin secretos)
 │   ├── alembic/                # Migraciones del esquema
 │   ├── projects/
-│   │   └── alejandria-magazine/
+│   │   ├── paper-cientifico/   # Primer caso de uso
+│   │   └── publicaciones/
 │   │       ├── template.yaml   # Agentes, capacidades, secuencia y bucles del proyecto
 │   │       └── agents/*.agent.md  # Perfiles que se clonan a base de datos
 │   ├── evals/
@@ -884,25 +899,25 @@ aplicación).
 │       │   └── agents/
 │       │       ├── application/use_cases.py  # Orquestador del pipeline
 │       │       └── adapters/   # investigador · redactor · revisor · formateador · publicador
-│       ├── routers/            # auth · projects · agents · articles · flows · magazine
+│       ├── routers/            # auth · projects · agents · articles · flows · publications
 │       │                       # ai · config · audit · notifications · checkpoints · health
 │       └── shared/             # Siembra de agentes · cliente de Qdrant
 │
 ├── frontend/
-│   ├── index.html · index.public.html   # Dos builds de Vite: app y revista pública
+│   ├── index.html · index.public.html   # Dos builds de Vite: app y página pública
 │   ├── ds/                   # Sistema de diseño: tokens, fuentes, guías y ejemplos visuales
 │   └── src/
 │       ├── main.jsx            # Registra el proyecto en el builder al arrancar
 │       ├── platform/           # Builder: cliente HTTP, stores, Flow Designer, agentes, documentos
 │       └── projects/
-│           └── alejandria-magazine/  # Artículos, ejecución, revista, maquetación · catalog.jsx
+│           └── publicaciones/  # Artículos, ejecución, publicaciones, maquetación · catalog.jsx
 │
 ├── docs/
 │   ├── specs/ · adr/           # Fuente de verdad de la definición (SDD)
 │   ├── governance/             # GOVERNANCE, retención de datos, protección de rama…
 │   ├── bitacora/               # Una entrada por tarea resuelta
 │   ├── onboarding/             # Contenido editable de la guía para colaboradores
-│   ├── public/onboarding/      # Guía generada (alejandria-por-dentro.html)
+│   ├── public/onboarding/      # Guía generada (agent-factory-por-dentro.html)
 │   └── public/design-system/   # Referencia visual del sistema de diseño (copia sincronizada de tokens)
 │
 ├── scripts/                    # validate_specs · run-task.sh · build_onboarding · sync_design_system_docs · migraciones RAG
@@ -939,7 +954,7 @@ Frontend, desde `frontend/`: **las dos builds** deben pasar antes de una PR.
 
 ```bash
 npm run build          # app principal
-npm run build:public   # revista pública
+npm run build:public   # página pública de publicaciones
 ```
 
 Evaluación del comportamiento de los agentes, desde `backend/`
@@ -1075,9 +1090,9 @@ que la terminal lo encuentre.
 
 ### Guía interactiva para colaboradores
 
-[`docs/public/onboarding/alejandria-por-dentro.html`](docs/public/onboarding/alejandria-por-dentro.html)
+[`docs/public/onboarding/agent-factory-por-dentro.html`](docs/public/onboarding/agent-factory-por-dentro.html)
 es una página autocontenida (se abre directamente en el navegador, y la web de docs la
-sirve en `/onboarding/alejandria-por-dentro.html`) con:
+sirve en `/onboarding/agent-factory-por-dentro.html`) con:
 
 - el proyecto y el pipeline de agentes;
 - la arquitectura explorable, con un recorrido paso a paso de una ejecución;

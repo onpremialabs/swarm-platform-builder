@@ -459,7 +459,7 @@ export function AgentEditorModal({ agent, isBuiltin, models, onClose, onSaved, o
 
   // Un agente con adapter propio decide por su cuenta si consulta el RAG, así que
   // el interruptor no haría nada y no se enseña. Quiénes son sale del catálogo
-  // del proyecto (T8.6): antes era un `Set` con los cinco nombres de AlejandrIA
+  // del proyecto (T8.6): antes era un `Set` con los cinco nombres de Publicaciones
   // escrito aquí dentro, en un componente del builder.
   const showRagToggle = !hasOwnAdapter(agentSlug);
 

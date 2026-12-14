@@ -1,6 +1,6 @@
 # Resources
 
-Índice de recursos del Design System de Alexandria Magazine — dónde vive cada cosa y cómo acceder.
+Índice de recursos del Design System de Onprem Agent Factory — dónde vive cada cosa y cómo acceder.
 
 ---
 
@@ -13,7 +13,7 @@
 | **WCAG 2.1 AA** | `/frontend/ds/ACCESSIBILITY.md` | Normas vinculantes de accesibilidad |
 | **Contexto del sistema** | `/frontend/ds/README.md` | Visual foundations, iconografía, índice |
 | **Logomark** | `/frontend/ds/assets/logomark.svg` | Monograma "A" en tile azul |
-| **Wordmark** | `/frontend/ds/assets/wordmark.svg` | Mark + "Alexandria" + "MAGAZINE" |
+| **Wordmark** | `/frontend/ds/assets/wordmark.svg` | Mark + "Onprem" + "AGENT FACTORY" |
 
 ---
 
@@ -23,7 +23,7 @@ Los specimens visuales están en `/frontend/ds/preview/` — archivos HTML con e
 
 | Archivo | Contenido |
 |---|---|
-| `colors-brand.html` | Ramp de Alexandria Blue |
+| `colors-brand.html` | Ramp de Factory Blue |
 | `colors-neutrals.html` | Cloud ramp SLDS |
 | `colors-agents.html` | Paleta de 5 agentes |
 | `colors-semantic.html` | Tokens semánticos de estado |

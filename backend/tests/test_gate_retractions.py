@@ -142,10 +142,10 @@ def test_config_valida_severidades():
         parse_gate({"retractions": ["block"]})
 
 
-def test_la_plantilla_de_alejandria_activa_el_criterio():
-    from app.modules.agents.domain import alejandria
+def test_la_plantilla_de_publicaciones_activa_el_criterio():
+    from app.modules.agents.domain import pipeline_templates
 
-    cfg = alejandria.package().gate
+    cfg = pipeline_templates.package().gate
     assert cfg.retractions == RetractionConfig(retracted="block", concern="warn")
     assert cfg.responsible["retractions"] == "investigador"
 

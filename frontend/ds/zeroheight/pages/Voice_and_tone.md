@@ -1,10 +1,10 @@
 # Voice & Tone
 
-Alexandria Magazine es una herramienta para científicos. La voz del producto es **precisa, calmada y creíble** — la misma voz de un buen paper académico, adaptada al contexto de una herramienta de trabajo.
+Onprem Agent Factory es una herramienta para científicos. La voz del producto es **precisa, calmada y creíble** — la misma voz de un buen paper académico, adaptada al contexto de una herramienta de trabajo.
 
 ---
 
-## La voz de Alexandria
+## La voz de Onprem Agent Factory
 
 **Precisa.** No hay espacio para ambigüedad en un pipeline de publicación científica. Las acciones se llaman por su nombre exacto. Los estados del artículo tienen nombres de dominio, no eufemismos.
 

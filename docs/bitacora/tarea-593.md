@@ -10,12 +10,12 @@
 ### Dónde estaba el problema
 - `frontend/src/platform/i18n/core.js` ya detectaba (guardado -> navegador -> es) y cambiaba
   el idioma en caliente, pero **no había ningún control** para hacerlo, y los dos puntos de
-  entrada (`main.jsx`, `projects/alejandria-magazine/public/main.jsx`) solo registraban `es`:
+  entrada (`main.jsx`, `projects/publicaciones/public/main.jsx`) solo registraban `es`:
   `en` no se cargaba nunca.
 - El lienzo del Flow Designer **copia** `label`/`desc` del catálogo del proyecto (getters que
   traducen al leerse) a la paleta y a los nodos al crearlos; al cambiar de idioma esas copias
   quedaban en el idioma anterior. El test de navegador lo reprodujo.
-- `MagazinePage` tenía un fallo latente: el JSX de `<article>` se evalúa aunque `AsyncState`
+- `PublicationsPage` tenía un fallo latente: el JSX de `<article>` se evalúa aunque `AsyncState`
   muestre el estado vacío, y con la lista vacía `article.scientific_format` lanzaba
   (`undefined`) y la revista pública se quedaba en blanco.
 - Varias fechas se formateaban con `toLocaleDateString('es-ES')` en vez de `Intl` con el
@@ -31,8 +31,8 @@
   `--bg-hover`, `--text-*`, `--brand-primary`, `--radius-md`); el activo se marca con peso y
   subrayado, no solo con color.
 - Ubicación: barra superior del dashboard (`DashboardPage.jsx`, junto a notificaciones y usuario) y
-  cabecera de la revista pública (`MagazinePage.jsx`, que monta `index.public.html`).
-- `main.jsx` y `public/main.jsx`: registran también `en` (`platformEn`); `alejandria-magazine/i18n/index.js`
+  cabecera de la revista pública (`PublicationsPage.jsx`, que monta `index.public.html`).
+- `main.jsx` y `public/main.jsx`: registran también `en` (`platformEn`); `publicaciones/i18n/index.js`
   exporta `{ es, en }`.
 - Cadenas del selector (`language.label|es|en|changed`) en `platform/i18n/es.json` y `en.json`
   (paridad; sin literales nuevos en `.jsx`). `en.json` sigue siendo la **copia provisional en español**
@@ -42,9 +42,9 @@
 - `FlowDesignerPage.jsx`: `useTranslation()` expone `locale` y un efecto relee `label`/`desc` del
   catálogo en la paleta cuando cambia; el efecto existente propaga eso a los nodos del lienzo. El menú
   del proyecto y el botón Ejecutar ya se repintaban (leen el getter dentro de componentes con hook).
-- Fechas con `formatDate` (Intl, idioma activo) en `MagazinePage`, `LectorPage`, `ArticlesPage`,
+- Fechas con `formatDate` (Intl, idioma activo) en `PublicationsPage`, `LectorPage`, `ArticlesPage`,
   `ArticleDetailPage` y `GateReportPanel`.
-- `MagazinePage.jsx`: `{article && (...)}` para no romper con la lista vacía.
+- `PublicationsPage.jsx`: `{article && (...)}` para no romper con la lista vacía.
 - Tests: `frontend/src/platform/i18n/i18n.test.mjs` (+4, node) y
   `backend/tests/test_language_selector.py` (estructural + navegador). Banco
   `frontend/a11y/language.{html,jsx}` (+ entrada en `a11y/vite.config.js`) que monta las pantallas reales
@@ -76,19 +76,19 @@ Texto visible que **sigue en español** al cambiar de idioma (módulos `.js` y f
 regional fija; no migrados aquí):
 - `platform/flowValidation.js` (mensajes de validación del lienzo), `platform/store/*` (authStore y otros:
   errores/mensajes), `platform/api/errors.js`, `App.jsx` (títulos de ruta y textos de guardas).
-- `projects/alejandria-magazine/gate.js` (`CRITERION_LABELS`, `ACTION_LABELS`, «Reejecutar desde …») y
+- `projects/publicaciones/gate.js` (`CRITERION_LABELS`, `ACTION_LABELS`, «Reejecutar desde …») y
   `store/articleStore.js`.
 - Formatos con `'es-ES'`/`'es-CL'` fijo o locale por defecto: `MetricsDashboardPage.jsx` (duración, número,
   fecha), `TraceabilityPage.jsx` (`toLocaleString('es-ES')`, `toLocaleTimeString()`),
   `ArticleTraceHistoryPage.jsx` (`num`), `ExecutionPage.jsx` (`toLocaleTimeString()`).
-- `en.json` (platform y alejandria-magazine) es copia en español hasta T29.9.
+- `en.json` (platform y publicaciones) es copia en español hasta T29.9.
 - No se tocó el tema (T29.1/T29.2).
 
 ### Pantallas / flujos para revisar a mano
 1. Dashboard: barra superior -> selector es/en con teclado (Tab, Enter/Espacio); foco visible; el lector de
    pantalla anuncia «Idioma cambiado a …»; recargar mantiene la elección.
 2. Flow Designer: paleta, nodos del lienzo y botón «Ejecutar» tras cambiar de idioma (sin recargar).
-3. Revista pública (`npm run build:public`, `/magazine`) con lista vacía (antes se rompía) y con artículos:
+3. Revista pública (`npm run build:public`, `/publications`) con lista vacía (antes se rompía) y con artículos:
    fecha de publicación en el formato del idioma.
 4. Listado de artículos, detalle de artículo (fechas) y panel del informe de la compuerta (fecha de evaluación).
 5. Navegador con idioma en/fr/es y sin preferencia guardada: idioma inicial correcto; con

@@ -53,7 +53,7 @@ async def _proyecto_del_sistema() -> ProjectContext:
             # sistema (#863): pertenecen al de la revista, si existe.
             resultado = await session.execute(
                 select(ProjectModel)
-                .where(ProjectModel.use_case_type == ProjectUseCaseType.ALEJANDRIA_MAGAZINE)
+                .where(ProjectModel.use_case_type == ProjectUseCaseType.PUBLICACIONES)
                 .order_by(ProjectModel.created_at)
             )
             proyecto = resultado.scalars().first()

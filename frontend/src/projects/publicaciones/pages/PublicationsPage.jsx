@@ -9,10 +9,10 @@ import LanguageSelector from '../../../platform/components/ui/LanguageSelector';
 import { tr, useT } from '../i18n/useT';
 
 /**
- * Public magazine page — no authentication required.
+ * Public publications page — no authentication required.
  * Displays published articles as a full-screen slideshow.
  */
-export default function MagazinePage() {
+export default function PublicationsPage() {
   const { t, formatDate } = useT();
   const [articles, setArticles] = useState([]);
   const [current, setCurrent] = useState(0);
@@ -22,12 +22,12 @@ export default function MagazinePage() {
   const cargar = useCallback(() => {
     setLoading(true);
     setError(null);
-    api.get('/api/v1/magazine')
+    api.get('/api/v1/publications')
       .then(r => setArticles(r.data))
       // Esta es la portada pública: con `.catch(() => {})` un backend caído se
       // leía como «no hay artículos publicados aún», que es justo lo contrario
       // de lo que le interesa saber a quien llega de fuera.
-      .catch(err => setError(mensajeDeCarga(err, tr('magazine.loadError'))))
+      .catch(err => setError(mensajeDeCarga(err, tr('publications.loadError'))))
       .finally(() => setLoading(false));
   }, []);
 
@@ -64,7 +64,7 @@ export default function MagazinePage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <BookOpen size={20} style={{ color: 'var(--brand-primary)' }} />
           <span style={{ fontWeight: 700, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
-            Alej<span style={{ color: 'var(--brand-primary)' }}>andrIA</span> Magazine
+            Onprem <span style={{ color: 'var(--brand-primary)' }}>Agent Factory</span>
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -84,7 +84,7 @@ export default function MagazinePage() {
         {articles.length > 1 && (
           <button
             onClick={prev}
-            aria-label={t('magazine.previous')}
+            aria-label={t('publications.previous')}
             style={{
               position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)',
               zIndex: 10, background: 'var(--bg-elevated)', border: '1px solid var(--border-default)',
@@ -106,12 +106,12 @@ export default function MagazinePage() {
             error={error}
             isEmpty={articles.length === 0}
             onRetry={cargar}
-            loadingLabel={t('magazine.loading')}
+            loadingLabel={t('publications.loading')}
             empty={(
               <EmptyState
                 icon={<BookOpen size={28} />}
-                title={t('magazine.emptyTitle')}
-                description={t('magazine.emptyDescription')}
+                title={t('publications.emptyTitle')}
+                description={t('publications.emptyDescription')}
               />
             )}
           >
@@ -128,7 +128,7 @@ export default function MagazinePage() {
                   {article.title}
                 </h1>
                 <div style={{ fontSize: 'var(--font-size-sm)', color: 'var(--text-muted)' }}>
-                  {t('magazine.publishedOn', { date: formatDate(article.published_at || article.created_at, { day: '2-digit', month: 'long', year: 'numeric' }) })}
+                  {t('publications.publishedOn', { date: formatDate(article.published_at || article.created_at, { day: '2-digit', month: 'long', year: 'numeric' }) })}
                 </div>
               </div>
 
@@ -145,7 +145,7 @@ export default function MagazinePage() {
         {articles.length > 1 && (
           <button
             onClick={next}
-            aria-label={t('magazine.next')}
+            aria-label={t('publications.next')}
             style={{
               position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)',
               zIndex: 10, background: 'var(--bg-elevated)', border: '1px solid var(--border-default)',
@@ -165,7 +165,7 @@ export default function MagazinePage() {
             <button
               key={i}
               onClick={() => setCurrent(i)}
-              aria-label={t('magazine.goTo', { n: i + 1 })}
+              aria-label={t('publications.goTo', { n: i + 1 })}
               style={{
                 width: i === current ? 20 : 8, height: 8, borderRadius: 4,
                 background: i === current ? 'var(--brand-primary)' : 'var(--border-default)',

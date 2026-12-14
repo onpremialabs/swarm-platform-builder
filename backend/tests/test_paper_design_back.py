@@ -10,7 +10,7 @@ from pathlib import Path
 
 PAGINA = (
     Path(__file__).resolve().parents[2]
-    / "frontend" / "src" / "projects" / "alejandria-magazine" / "pages" / "PaperDesignPage.jsx"
+    / "frontend" / "src" / "projects" / "publicaciones" / "pages" / "PaperDesignPage.jsx"
 ).read_text(encoding="utf-8")
 
 

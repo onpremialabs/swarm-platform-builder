@@ -4,7 +4,7 @@ description: "Crea una nueva spec SDD (docs/specs/SPEC-NNN) desde TEMPLATE.md a 
 argument-hint: "Descripción de la funcionalidad/necesidad + (opcional) épica E<n> destino"
 compatibility: "Adaptado a este repo: escribe docs/specs/SPEC-NNN desde TEMPLATE.md; NO usa el andamiaje .specify/ de Spec Kit"
 metadata:
-  author: "github-spec-kit (adaptado para swarm-platform-builder)"
+  author: "github-spec-kit (adaptado para onprem-agent-factory)"
   source: "templates/commands/specify.md"
 user-invocable: true
 disable-model-invocation: false

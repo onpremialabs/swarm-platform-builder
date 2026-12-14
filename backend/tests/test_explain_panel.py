@@ -34,7 +34,7 @@ FRONT = REPO_DIR / "frontend"
 FUENTE = FRONT / "src"
 PANEL = FUENTE / "platform" / "components" / "explain" / "ExplainPanel.jsx"
 BANCO = FRONT / "a11y"
-PAGINA_DETALLE = FUENTE / "projects" / "alejandria-magazine" / "pages" / "ArticleDetailPage.jsx"
+PAGINA_DETALLE = FUENTE / "projects" / "publicaciones" / "pages" / "ArticleDetailPage.jsx"
 CLIENTE_API = FUENTE / "platform" / "api" / "agents.js"
 
 CHROMIUM = os.environ.get("A11Y_CHROMIUM") or next(

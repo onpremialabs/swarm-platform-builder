@@ -4,7 +4,7 @@ description: "Detecta zonas infra-especificadas de un SPEC (docs/specs/) haciend
 argument-hint: "SPEC objetivo (ruta docs/specs/… o id SPEC-XXX) + áreas opcionales a clarificar"
 compatibility: "Adaptado a este repo: opera sobre docs/specs/SPEC-XXX; NO requiere el andamiaje .specify/"
 metadata:
-  author: "github-spec-kit (adaptado para swarm-platform-builder)"
+  author: "github-spec-kit (adaptado para onprem-agent-factory)"
   source: "templates/commands/clarify.md"
 user-invocable: true
 disable-model-invocation: false

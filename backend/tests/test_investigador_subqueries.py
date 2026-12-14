@@ -13,7 +13,7 @@ from tests.test_investigador_verified_only import (  # noqa: F401
 )
 import app.platform.llm as llm_module
 from app.modules.agents.adapters import investigador, redactor
-from app.modules.agents.domain import alejandria
+from app.modules.agents.domain import pipeline_templates
 from app.platform import explainability
 from app.platform.capabilities import subqueries as subq
 from app.platform.capabilities.literature.research import (
@@ -29,7 +29,7 @@ def test_max_subqueries_por_defecto_es_6_y_la_plantilla_lo_declara():
     assert ResearchConfig().max_subqueries == 6
     assert parse_research(None).max_subqueries == 6
     assert parse_research({"sources": ["crossref"]}).max_subqueries == 6
-    assert alejandria.package().research.max_subqueries == 6
+    assert pipeline_templates.package().research.max_subqueries == 6
 
 
 @pytest.mark.parametrize("valor", [0, -1, 2.5, "6", True, []])
@@ -44,8 +44,8 @@ def test_max_subqueries_valido_se_respeta():
 
 
 def test_una_plantilla_con_max_subqueries_invalido_no_carga(tmp_path):
-    destino = tmp_path / "alejandria-magazine"
-    shutil.copytree(ROOT_DIR / "projects" / "alejandria-magazine", destino)
+    destino = tmp_path / "publicaciones"
+    shutil.copytree(ROOT_DIR / "projects" / "publicaciones", destino)
     plantilla = destino / "template.yaml"
     texto = plantilla.read_text(encoding="utf-8")
     assert "max_subqueries: 6" in texto

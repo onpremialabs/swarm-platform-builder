@@ -1,6 +1,6 @@
 # Confirmation & Success
 
-Alexandria Magazine confirma el éxito con calma y precisión. Sin celebración exagerada, sin confeti, sin signos de exclamación. El éxito es el estado esperado — reconocerlo brevemente y continuar.
+Onprem Agent Factory confirma el éxito con calma y precisión. Sin celebración exagerada, sin confeti, sin signos de exclamación. El éxito es el estado esperado — reconocerlo brevemente y continuar.
 
 ---
 

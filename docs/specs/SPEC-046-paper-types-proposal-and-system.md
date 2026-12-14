@@ -42,7 +42,7 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   - Medir el parecido de estilo de la prosa: «parecido a un paper de su tipo» significa sus
     secciones, en orden, y todas las tablas confirmadas del autor (AC6, AC15).
   - Generar figuras o diagramas.
-  - Cambiar el proyecto AlejandrIA Magazine.
+  - Cambiar el proyecto Publicaciones.
   - Verificar con un LLM que cada frase respeta el estado declarado (#842).
 
 ## Clarifications

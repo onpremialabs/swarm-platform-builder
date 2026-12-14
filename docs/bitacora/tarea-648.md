@@ -16,7 +16,7 @@ investigaba igualmente y sintetizaba sin contenido real que la respaldase.
 - `platform/capabilities/literature/research.py`: nueva clave `research.min_substantive_fragments`
   (entero >= 1, defecto 3), validada al cargar la plantilla con la misma regla que `min_sources`
   (se factoriza `_entero_minimo_1`); `bool`, 0, negativos, decimales y cadenas se rechazan.
-- `projects/alejandria-magazine/template.yaml`: declara `min_substantive_fragments: 3` con comentario.
+- `projects/publicaciones/template.yaml`: declara `min_substantive_fragments: 3` con comentario.
 - `adapters/investigador.py`: tras la abstención de AC7 y antes de sintetizar, cuenta fragmentos
   sustantivos de las fuentes citables (`section != references` y al menos 3 palabras con letras).
   Un documento `abstract_only` suma como máximo 1. Con menos de K devuelve el mismo contrato
@@ -27,7 +27,7 @@ investigaba igualmente y sintetizaba sin contenido real que la respaldase.
 - Se reutiliza el mecanismo de T22.12: el motor ya detiene el flujo con `abstained`; `explainability.decision_of`
   y los eventos `abstained`/`done` de `use_cases.py` propagan el motivo y los nuevos campos (sin segundo camino).
 - Frontend: `ExplainPanel.jsx` distingue el motivo (clave i18n `explain.decision.abstainedContent`, es/en).
-- Docs: `investigador.agent.md`, `backend/README.md`, `docs/projects/alejandria.md`.
+- Docs: `investigador.agent.md`, `backend/README.md`, `docs/projects/publicaciones.md`.
 - Tests: `tests/test_investigador_substantive_fragments.py` (17).
 
 ### Definition of Done (AC16)

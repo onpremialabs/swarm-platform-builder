@@ -1,7 +1,7 @@
-name: alejandria-magazine
+name: onprem-agent-factory
 
 networks:
-  alejandria_network:
+  agent_factory_network:
     driver: bridge
 
 services:
@@ -10,21 +10,21 @@ services:
   # ─────────────────────────────────────────
   postgres:
     image: postgres:16-alpine
-    container_name: alejandria_postgres
+    container_name: agent_factory_postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       # Injected from the environment (.env / secrets store) — never commit a
       # value. Must match the password used in the backend's DATABASE_URL.
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in your environment}"
-      POSTGRES_DB: alejandria
-    # Internal-only: not published to the host (reachable on alejandria_network).
+      POSTGRES_DB: agent_factory
+    # Internal-only: not published to the host (reachable on agent_factory_network).
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
-      - alejandria_network
+      - agent_factory_network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d alejandria"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d agent_factory"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -40,17 +40,17 @@ services:
   # ─────────────────────────────────────────
   qdrant:
     image: qdrant/qdrant:v1.13.6
-    container_name: alejandria_qdrant
+    container_name: agent_factory_qdrant
     restart: unless-stopped
     environment:
       # Require an API key on every request. Injected from the environment —
       # never commit a value. Must match the backend's QDRANT_API_KEY.
       QDRANT__SERVICE__API_KEY: "${QDRANT_API_KEY:?set QDRANT_API_KEY in your environment}"
-    # Internal-only: no host ports published (reachable on alejandria_network).
+    # Internal-only: no host ports published (reachable on agent_factory_network).
     volumes:
       - qdrant_data:/qdrant/storage
     networks:
-      - alejandria_network
+      - agent_factory_network
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:6333/healthz || exit 1"]
       interval: 10s
@@ -68,13 +68,13 @@ services:
   # ─────────────────────────────────────────
   ollama:
     image: ollama/ollama:latest
-    container_name: alejandria_ollama
+    container_name: agent_factory_ollama
     restart: unless-stopped
-    # Internal-only: not published to the host (reachable on alejandria_network).
+    # Internal-only: not published to the host (reachable on agent_factory_network).
     volumes:
       - ollama_data:/root/.ollama
     networks:
-      - alejandria_network
+      - agent_factory_network
     # Pull all required models on first start.
     # Order: embed model first (small/fast), then generation models largest → smallest.
     entrypoint: >
@@ -104,15 +104,15 @@ services:
   # ─────────────────────────────────────────
   redis:
     image: redis:7.4-alpine
-    container_name: alejandria_redis
+    container_name: agent_factory_redis
     restart: unless-stopped
-    # Interno: sin puertos publicados (solo alejandria_network).
+    # Interno: sin puertos publicados (solo agent_factory_network).
     # Sin persistencia a propósito: aquí solo viven eventos en vuelo, decisiones
     # pendientes y tickets de segundos. Nada que sobreviva a un reinicio, y guardar
     # en disco solo añadiría E/S y una copia de datos efímeros.
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     networks:
-      - alejandria_network
+      - agent_factory_network
     healthcheck:
       test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
       interval: 10s
@@ -132,7 +132,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: alejandria_backend
+    container_name: agent_factory_backend
     restart: unless-stopped
     environment:
       # ── Aplicación ──────────────────────────────────────────
@@ -140,7 +140,7 @@ services:
       # ── Base de datos ────────────────────────────────────────
       # Built from POSTGRES_PASSWORD so the credential lives only in the
       # environment, never inline in git.
-      DATABASE_URL: "postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in your environment}@postgres:5432/alejandria"
+      DATABASE_URL: "postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in your environment}@postgres:5432/agent_factory"
       # ── Seguridad JWT ────────────────────────────────────────
       # Injected from the environment; never commit a value. Rotate by changing
       # the env var and restarting. Generate with: openssl rand -hex 32
@@ -189,7 +189,7 @@ services:
     ports:
       - "8000:8000"
     networks:
-      - alejandria_network
+      - agent_factory_network
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     # Readiness, no liveness (SPEC-017/AC5 + SPEC-019/AC4): el contenedor solo se
     # marca sano cuando además de vivir puede atender tráfico útil —base de datos,
@@ -224,7 +224,7 @@ services:
         # pasarela hacia el backend (T3.4). Sin origen cruzado no hay CORS que
         # configurar y la CSP puede quedarse en `connect-src 'self'`.
         - VITE_API_URL=
-    container_name: alejandria_frontend
+    container_name: agent_factory_frontend
     restart: unless-stopped
     depends_on:
       - backend
@@ -232,7 +232,7 @@ services:
     ports:
       - "8080:8080"
     networks:
-      - alejandria_network
+      - agent_factory_network
     # Límite de recursos (SPEC-017/AC5). Solo sirve estáticos con nginx.
     deploy:
       resources:

@@ -1,6 +1,6 @@
-# Accessibility — WCAG 2.1 AA (AlejandrIA Magazine)
+# Accessibility — WCAG 2.1 AA (Onprem Agent Factory)
 
-AlejandrIA targets **WCAG 2.1 Level AA** across product UI and the published reading
+Onprem Agent Factory targets **WCAG 2.1 Level AA** across product UI and the published reading
 layer, with AAA where it's cheap (body text contrast, reading measure). These rules are
 binding for anything built with this design system.
 

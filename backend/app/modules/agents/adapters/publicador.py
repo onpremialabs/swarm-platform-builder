@@ -34,7 +34,7 @@ async def run_publicador(state: Dict[str, Any]) -> Dict[str, Any]:
     word_count = len(final_text.split())
     metadata = {
         "indexed": True,
-        "publisher": "AlejandrIA Magazine Editorial",
+        "publisher": "Onprem Agent Factory",
         "license": "CC-BY-4.0",
         "word_count": word_count,
         "reading_time_minutes": max(1, word_count // 200),
@@ -145,12 +145,12 @@ async def _apply_gate(session, article, state: Dict[str, Any], log) -> tuple:
     Devuelve `(gate_failed, bloqueantes)`.
     """
     from app.core.config import settings
-    from app.modules.agents.domain import alejandria
+    from app.modules.agents.domain import pipeline_templates
     from app.platform.publication_gate.service import evaluate_and_store
 
     from app.platform.projects.resolution import slug_from_state
 
-    config = alejandria.package(slug_from_state(state)).gate
+    config = pipeline_templates.package(slug_from_state(state)).gate
     if config is None:
         assign_published(article, legacy_decision())
         log("✅ Artículo publicado (el proyecto no declara compuerta).")

@@ -7,14 +7,14 @@
 
 ## Contexto
 
-El producto global es **swarm-platform-builder**: una plataforma que debería permitir
+El producto global es **onprem-agent-factory**: una plataforma que debería permitir
 al usuario construir su propia lógica de agentes **sin escribir código** desde el
 front. Hoy solo es **medio no-code**:
 
 - Los agentes "custom" ya se ejecutan desde configuración mediante el runner
   genérico (`backend/app/modules/agents/adapters/generic.py`): modelo, temperatura,
   `prompt_template` con variables, RAG y tools.
-- Pero el proyecto **AlejandrIA Magazine** está **incrustado en el núcleo**:
+- Pero el proyecto **Publicaciones** está **incrustado en el núcleo**:
   - Sus 5 agentes (investigador, redactor, revisor, formateador, publicador) son
     *adapters* Python a medida con lógica específica (EuropePMC, scraping, formato
     científico, maquetación, publicación).
@@ -23,7 +23,7 @@ front. Hoy solo es **medio no-code**:
   - El enrutamiento condicional (bucle revisor→redactor por *score*, `add_source`)
     está hardcodeado (`route_after_revisor`).
   - Los **tipos de proyecto** son un `enum` (`ProjectUseCaseType`) con funciones de
-    *seed* hardcodeadas (`shared/agents_seed.py`); AlejandrIA no es un *template*
+    *seed* hardcodeadas (`shared/agents_seed.py`); Publicaciones no es un *template*
     reutilizable, es código.
 
 Además, la estructura tiene inconsistencias que dificultan el objetivo:
@@ -41,10 +41,10 @@ Además, la estructura tiene inconsistencias que dificultan el objetivo:
   bug corregido en PR #202, donde el documento sembrado "bienvenida" aparecía en
   artículos de cualquier proyecto).
 
-Fuerzas: queremos (1) que el usuario componga lógica sin código; (2) que AlejandrIA
+Fuerzas: queremos (1) que el usuario componga lógica sin código; (2) que Publicaciones
 sea *un proyecto más*, preconfigurado como plantilla; (3) que un developer extienda
 **capacidades** (no tipos de proyecto) en código; (4) aislamiento real entre
-proyectos; (5) no romper AlejandrIA durante la transición.
+proyectos; (5) no romper Publicaciones durante la transición.
 
 ## Decisión
 
@@ -57,7 +57,7 @@ paquetes de proyecto (contenido)** y trata cada proyecto como una unidad
 | Capa | Quién la toca | Qué es |
 |------|---------------|--------|
 | **Capacidades / tools / integraciones** | Developer (código) | *Plugins* registrados: `rag_search`, `external_search`, `web_scrape`, `format`, `publish`, `llm`… con *schema* tipado de entradas/salidas. |
-| **Templates de proyecto** | Datos (clonables) | Un proyecto = agentes + grafo + routing + RAG + canales de salida. AlejandrIA = un *template*. |
+| **Templates de proyecto** | Datos (clonables) | Un proyecto = agentes + grafo + routing + RAG + canales de salida. Publicaciones = un *template*. |
 | **Agentes y flujos** | Usuario (no-code, front) | Compone agentes (prompt + modelo + capacidades + RAG) y los conecta en un grafo con reglas. |
 
 El developer diferencia proyectos por su **paquete/manifiesto**, **no** por un `enum`.
@@ -68,15 +68,15 @@ Cada proyecto vive en `projects/<slug>/` como paquete versionable y autocontenid
 
 ```
 projects/
-  alejandria-magazine/
+  publicaciones/
     template.yaml        # agentes + grafo + routing + rag + canales de salida
     agents/*.agent.md    # definiciones (se mueven aquí desde app/agents)
     capabilities/        # (opcional) capacidades propias del proyecto
     assets/
 ```
 
-Crear un proyecto = elegir un *template* (paquete) y clonarlo a la BD. AlejandrIA se
-empaqueta como `projects/alejandria-magazine/` y el *seed* deja de ser código
+Crear un proyecto = elegir un *template* (paquete) y clonarlo a la BD. Publicaciones se
+empaqueta como `projects/publicaciones/` y el *seed* deja de ser código
 hardcodeado: clona desde el paquete. Los *templates* creados por el usuario en el
 front se guardan en BD; los *templates* base se distribuyen como paquetes en el repo.
 
@@ -112,7 +112,7 @@ backend/app/
 | **Datos** | `project_id` en tablas | Repositorios con *project scoping* obligatorio: toda consulta filtra por proyecto. |
 | **RAG / vectores** | colección única `rag_docs` (fuga) | *Namespace* por proyecto: `rag_<project_id>` o filtro `project_id` en el *payload*. |
 | **Runtime** | estado global + adapters fijos | El motor recibe un **`ProjectContext`** (template, capacidades habilitadas, colección RAG, canales) y nada fuera de él. |
-| **Capacidades** | embebidas en AlejandrIA | Registro global en código; cada proyecto **declara** en su `template.yaml` cuáles usa. |
+| **Capacidades** | embebidas en Publicaciones | Registro global en código; cada proyecto **declara** en su `template.yaml` cuáles usa. |
 
 Resultado: un proyecto es **exportable/importable** y dos proyectos nunca se
 contaminan.
@@ -125,13 +125,13 @@ Separar el *builder* (no-code, reutilizable) del *consumer* (la revista):
 frontend/src/
   app/        # bootstrap + router
   platform/   # builder: flow editor, agent editor, capability picker, template manager
-  projects/   # vistas de consumo (magazine, reader)
+  projects/   # vistas de consumo (publicaciones, lector)
   shared/     # ui (ds), api client, stores
 ```
 
 (El *build* público ya se separó en PR #200; esto lo formaliza.)
 
-### 6. Plan de migración (incremental, sin romper AlejandrIA)
+### 6. Plan de migración (incremental, sin romper Publicaciones)
 
 De menor a mayor riesgo, cada paso es un PR independiente (detalle y criterios en
 SPEC-013):
@@ -139,9 +139,9 @@ SPEC-013):
 1. **chore estructural**: consolidar `config`/`database` duplicados; partir
    `models.py` por módulo; unificar HTTP en un sitio.
 2. **`platform/capabilities` + registry**: mover `rag/scraper/tools/llm` al motor.
-3. **Reescribir los adapters de AlejandrIA como composición de capacidades**, con
+3. **Reescribir los adapters de Publicaciones como composición de capacidades**, con
    **tests de paridad** (mismo input → mismo output) y *feature flag* adapter↔steps.
-4. **`projects/` en filesystem**: extraer AlejandrIA a `projects/alejandria-magazine/`
+4. **`projects/` en filesystem**: extraer Publicaciones a `projects/publicaciones/`
    (mover `.agent.md`, crear `template.yaml`); *loader* de paquetes; el *seed* clona.
 5. **RAG por proyecto** (*namespace*) → cierra la independencia y elimina la fuga.
 6. **Frontend**: extraer `platform/` (builder) de `projects/`.
@@ -162,12 +162,12 @@ SPEC-013):
 ## Consecuencias
 
 - **Positivas:**
-  - El usuario crea lógica sin tocar código; AlejandrIA queda como *template* base.
+  - El usuario crea lógica sin tocar código; Publicaciones queda como *template* base.
   - Aislamiento real entre proyectos (datos + RAG + runtime).
   - El developer extiende **capacidades** (plugins) en vez de tipos de proyecto.
   - Estructura coherente; se eliminan duplicados y ambigüedades de carpetas.
 - **Negativas / coste:**
-  - Refactor transversal con riesgo de regresión en AlejandrIA → mitigado con tests
+  - Refactor transversal con riesgo de regresión en Publicaciones → mitigado con tests
     de paridad y *feature flags*; nada se borra hasta que su reemplazo pasa paridad.
   - Migración de datos (RAG *namespace*, *templates*) requiere cuidado y *rollback*.
 - **Seguimiento:**

@@ -27,7 +27,7 @@ interno accesible sin auth es explotable (incl. vía SSRF, ya mitigada en #159).
     perezosos anti-ciclos. El helper centraliza los puntos que faltaban.
 - **`docker-compose.yml` — no exponer puertos internos + auth**:
   - `qdrant`: `QDRANT__SERVICE__API_KEY` desde el entorno; **sin** `ports:`.
-  - `ollama` y `postgres`: **sin** `ports:` (solo red interna `alejandria_network`).
+  - `ollama` y `postgres`: **sin** `ports:` (solo red interna `agent_factory_network`).
   - `backend`: `QDRANT_API_KEY` desde el entorno (debe coincidir con el de qdrant).
   - Publicados solo `backend:8000` y `frontend:8080` (superficie de la app).
   - `QDRANT_API_KEY` se inyecta con `${QDRANT_API_KEY:?...}`: `docker compose`

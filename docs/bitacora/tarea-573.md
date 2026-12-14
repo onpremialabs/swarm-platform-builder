@@ -8,7 +8,7 @@
 - **Dependencias:** ninguna
 
 ### Dónde estaba el problema
-Solo existía una plantilla de proyecto (`backend/projects/alejandria-magazine/`) y `ProjectUseCaseType` no tenía una opción de paper. `seed_agents_for_project` solo sabía sembrar la revista y `POST /projects` no guardaba ningún flujo, así que el Flow Designer de un proyecto nuevo nacía vacío.
+Solo existía una plantilla de proyecto (`backend/projects/publicaciones/`) y `ProjectUseCaseType` no tenía una opción de paper. `seed_agents_for_project` solo sabía sembrar la revista y `POST /projects` no guardaba ningún flujo, así que el Flow Designer de un proyecto nuevo nacía vacío.
 
 ### Qué se hizo y por qué
 - `backend/projects/paper-cientifico/template.yaml` + `agents/*.agent.md` (5 perfiles propios, orientados a manuscrito: revisión de literatura, IMRaD, revisión por pares contra guía, estilo bibliográfico, publicación). Mismos nombres de agente, adaptadores y capacidades que la revista (el registro global de agentes del motor es por nombre; un test lo garantiza). Secuencia y bucle de revisión **en el YAML**.
@@ -30,14 +30,14 @@ Solo existía una plantilla de proyecto (`backend/projects/alejandria-magazine/`
 ### Fuera de alcance / notas — LIMITACIONES
 1. **Brief (SPEC-033): no implementado.** No hay `study_brief` ni `PUT /articles/{id}/brief` en el código; la plantilla no declara un brief inventado (un test avisa cuando SPEC-033 exista). AC7 queda sin cubrir en ese punto hasta entonces.
 2. **Guías de reporte: contenido pendiente de revisión humana por una persona del dominio** (secciones y enlaces de CONSORT, PRISMA, STROBE; no se han contrastado contra las guías oficiales). Solo se muestran como texto en los perfiles; no hay UI ni endpoint propios para consultarlas.
-3. **El motor sigue leyendo `alejandria.package()`** para lo que no es agentes ni flujo. Para un proyecto «Paper científico» ya creado, **funciona**: crearlo, sus perfiles propios (la ejecución resuelve el perfil por proyecto), el flujo guardado y ejecutar el pipeline con los mismos adaptadores. **No aplican a su plantilla (usan los de la revista)**, por orden de impacto:
+3. **El motor sigue leyendo `pipeline_templates.package()`** para lo que no es agentes ni flujo. Para un proyecto «Paper científico» ya creado, **funciona**: crearlo, sus perfiles propios (la ejecución resuelve el perfil por proyecto), el flujo guardado y ejecutar el pipeline con los mismos adaptadores. **No aplican a su plantilla (usan los de la revista)**, por orden de impacto:
    1. Compuerta de publicación: `adapters/publicador.py:150`, `adapters/redactor.py:408`, `routers/articles.py:269,505,608,882` (también `gate_required`).
-   2. Bucle de revisión y registro: `application/use_cases.py:506-594` (`MAX_REVIEW_LOOPS`, `review_loop()`, `alejandria.register()`, `alejandria.loops()`); hoy coinciden con los del paper porque la plantilla repite umbral 80 / 3 vueltas.
+   2. Bucle de revisión y registro: `application/use_cases.py:506-594` (`MAX_REVIEW_LOOPS`, `review_loop()`, `pipeline_templates.register()`, `pipeline_templates.loops()`); hoy coinciden con los del paper porque la plantilla repite umbral 80 / 3 vueltas.
    3. Abstención del Investigador: `adapters/investigador.py:46-60` (`min_sources`, etc.).
    4. Reglas del Flow Designer: `routers/flows.py:21,38`, `routers/agents.py:1061`.
    5. Fuentes de literatura, planificador y catálogo: `routers/agents.py:537,1236,1289,1341,1384`.
    6. Exportación (formatos y plantilla): `routers/articles.py:860,932`.
-   Por eso la plantilla del paper **no declara** `gate:`, `research:` ni `planner:` (no se aplicarían). Cambiarlo exige un registro de proyectos por artículo/proyecto y se deja como seguimiento (la propia docstring de `alejandria.py` lo anticipa: `register_project(slug)`).
-4. `seed_preloaded_flow` es genérico: también crea un flujo a un proyecto `alejandria_magazine` creado por API (la UI ya lo excluye de la selección).
-5. Catálogo de agentes del frontend (`setAgentCatalog` en `main.jsx`) es el de AlejandrIA; los nodos del flujo usan los mismos `agentId`, por eso se pintan igual.
+   Por eso la plantilla del paper **no declara** `gate:`, `research:` ni `planner:` (no se aplicarían). Cambiarlo exige un registro de proyectos por artículo/proyecto y se deja como seguimiento (la propia docstring de `pipeline_templates.py` lo anticipa: `register_project(slug)`).
+4. `seed_preloaded_flow` es genérico: también crea un flujo a un proyecto `publicaciones` creado por API (la UI ya lo excluye de la selección).
+5. Catálogo de agentes del frontend (`setAgentCatalog` en `main.jsx`) es el de Publicaciones; los nodos del flujo usan los mismos `agentId`, por eso se pintan igual.
 6. Sin cambios en `data-retention.md`: no hay tablas ni rastro nuevos.

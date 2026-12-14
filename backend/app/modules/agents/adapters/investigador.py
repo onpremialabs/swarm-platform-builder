@@ -32,7 +32,7 @@ def _clean_doc_title(filename: str) -> str:
     name = re.sub(r"^\[\d{4}\.\d{4,5}(v\d+)?\]\s*", "", name)  # arXiv id prefix
     name = re.sub(r"[_\-]+", " ", name).strip(" —|")
     name = re.sub(r"\s{2,}", " ", name)
-    # Title-case slug-style names ("bienvenida alejandria magazine" -> "Bienvenida ...")
+    # Title-case slug-style names ("bienvenida paper cientifico" -> "Bienvenida ...")
     if name and name == name.lower():
         name = name.title()
     return name
@@ -44,26 +44,26 @@ def _min_sources(state=None) -> int:
     Deliberadamente **no** se lee de `agent_settings` ni del artículo: el autor no puede
     bajar el listón de evidencia que el proyecto exige (SPEC-034 AC7).
     """
-    from app.modules.agents.domain import alejandria  # perezoso: evita un ciclo de imports
+    from app.modules.agents.domain import pipeline_templates  # perezoso: evita un ciclo de imports
     from app.platform.projects.resolution import slug_from_state
 
-    return alejandria.package(slug_from_state(state)).research.min_sources
+    return pipeline_templates.package(slug_from_state(state)).research.min_sources
 
 
 def _min_substantive_fragments(state=None) -> int:
     """K de la abstención por contenido: de `research.min_substantive_fragments`, y de ningún otro sitio."""
-    from app.modules.agents.domain import alejandria  # perezoso: evita un ciclo de imports
+    from app.modules.agents.domain import pipeline_templates  # perezoso: evita un ciclo de imports
     from app.platform.projects.resolution import slug_from_state
 
-    return alejandria.package(slug_from_state(state)).research.min_substantive_fragments
+    return pipeline_templates.package(slug_from_state(state)).research.min_substantive_fragments
 
 
 def _max_subqueries(state=None) -> int:
     """Tope de sub-preguntas: de `research.max_subqueries` en `template.yaml`, y de ningún otro sitio."""
-    from app.modules.agents.domain import alejandria  # perezoso: evita un ciclo de imports
+    from app.modules.agents.domain import pipeline_templates  # perezoso: evita un ciclo de imports
     from app.platform.projects.resolution import slug_from_state
 
-    return alejandria.package(slug_from_state(state)).research.max_subqueries
+    return pipeline_templates.package(slug_from_state(state)).research.max_subqueries
 
 
 async def _proponer_subpreguntas(state: Dict[str, Any], maximo: int, log) -> List[Dict[str, str]]:

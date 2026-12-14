@@ -4,13 +4,13 @@ SPEC-013 / T8.3 / **AC5** (paridad input→output del flujo
 investigador→…→publicador) y **AC8** (los dos caminos del flag `AGENT_ENGINE`
 producen el mismo resultado hasta retirar los adapters heredados).
 
-Lo que había: el orquestador conocía a AlejandrIA de tres formas —un `dict` con
+Lo que había: el orquestador conocía a Publicaciones de tres formas —un `dict` con
 sus cinco agentes, un `if "revisor" in nodes: add("redactor")` y un
 `if node_name == "revisor"` para colocar la arista condicional—. Con eso, un
 proyecto cuyo revisor se llame `qa` compila un **grafo recto sin bucle** y nadie
 se entera: no hay error, simplemente no hay revisión. Los tests de enrutado de
 abajo usan nombres de agente inventados justamente para comprobar que el motor ya
-no depende de los de AlejandrIA.
+no depende de los de Publicaciones.
 """
 import uuid
 
@@ -22,7 +22,7 @@ from app.modules.agents.adapters import publicador as adapter_publicador
 from app.modules.agents.adapters import redactor as adapter_redactor
 from app.modules.agents.adapters import revisor as adapter_revisor
 from app.modules.agents.application import use_cases as orquestador
-from app.modules.agents.domain import alejandria
+from app.modules.agents.domain import pipeline_templates
 from app.platform.capabilities import binding
 from app.platform.capabilities.binding import MissingCapability, bind, provider
 from app.platform.engine.agents import (
@@ -35,7 +35,7 @@ from app.platform.engine.routing import FIN, ReviewLoop, make_review_router, nex
 # ── Enrutado como datos ──────────────────────────────────────────────────────
 
 def _flujo_generico():
-    """Un proyecto que no es AlejandrIA: si el motor sigue atado a sus nombres, falla."""
+    """Un proyecto que no es Publicaciones: si el motor sigue atado a sus nombres, falla."""
     return ["recopilar", "escribir", "qa", "publicar"]
 
 
@@ -46,7 +46,7 @@ def _bucle_generico():
     )
 
 
-def test_el_bucle_funciona_con_agentes_que_no_son_los_de_alejandria():
+def test_el_bucle_funciona_con_agentes_que_no_son_los_de_publicaciones():
     router = make_review_router(_bucle_generico())
     estado = {"flow_sequence": _flujo_generico(), "approval_score": 50, "loop_count": 0}
     assert router(estado) == "escribir"
@@ -55,7 +55,7 @@ def test_el_bucle_funciona_con_agentes_que_no_son_los_de_alejandria():
 def test_el_umbral_y_el_maximo_de_vueltas_son_del_proyecto():
     router = make_review_router(_bucle_generico())   # umbral 70, máximo 2
     flujo = _flujo_generico()
-    # 75 pasaría el umbral de AlejandrIA (80) pero no debería: aquí es 70.
+    # 75 pasaría el umbral de Publicaciones (80) pero no debería: aquí es 70.
     assert router({"flow_sequence": flujo, "approval_score": 75, "loop_count": 0}) == "publicar"
     # Agotadas las vueltas, avanza aunque la puntuación siga baja.
     assert router({"flow_sequence": flujo, "approval_score": 10, "loop_count": 2}) == "publicar"
@@ -110,14 +110,14 @@ def test_una_secuencia_vacia_es_un_error():
 
 # ── El proyecto declara sus agentes; el motor no los conoce ─────────────────
 
-def test_alejandria_registra_sus_cinco_agentes():
-    alejandria.register()
+def test_publicaciones_registra_sus_cinco_agentes():
+    pipeline_templates.register()
     for nombre in ("investigador", "redactor", "revisor", "formateador", "publicador"):
         assert get_agent(nombre) is not None, nombre
 
 
 def test_un_agente_desconocido_dice_cuales_hay():
-    alejandria.register()
+    pipeline_templates.register()
     with pytest.raises(UnknownAgent) as error:
         resolve_runner("no_existe", lambda _n: None)
     assert "investigador" in str(error.value)
@@ -134,7 +134,7 @@ def test_un_agente_dinamico_se_resuelve_por_el_fallback():
 # ── Capacidades: contrato y resolución ──────────────────────────────────────
 
 def test_cada_agente_declara_las_capacidades_que_compone():
-    alejandria.register()
+    pipeline_templates.register()
     esperado = {
         "investigador": {"rag_results", "llm"},
         "redactor": {"rag_results", "llm", "llm_stream"},
@@ -147,7 +147,7 @@ def test_cada_agente_declara_las_capacidades_que_compone():
 
 
 def test_las_capacidades_declaradas_se_resuelven_de_verdad():
-    alejandria.register()
+    pipeline_templates.register()
     for nombre in ("investigador", "redactor", "revisor", "formateador", "publicador"):
         bundle = bundle_for(nombre)
         assert bundle is not None
@@ -281,7 +281,7 @@ async def test_el_flag_cambia_de_verdad_el_camino(sin_efectos, monkeypatch):
     """Sin esto, la paridad de arriba podría estar comparando el mismo camino.
 
     Con `adapters` no se inyecta nada y cada agente cae a sus imports; con
-    `capabilities` recibe resueltas justo las que declara en `alejandria.py`.
+    `capabilities` recibe resueltas justo las que declara en `pipeline_templates.py`.
     """
     registro_adapters: dict = {}
     await _ejecutar("adapters", monkeypatch, registro_adapters)

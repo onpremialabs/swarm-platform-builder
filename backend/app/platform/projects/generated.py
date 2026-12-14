@@ -3,7 +3,7 @@
 Un proyecto empaquetado es un directorio de `backend/projects/`. Uno generado es una fila de
 `project_templates`, y su slug es `db:<project_id>`. Cuatro reglas lo separan del resto:
 
-* **No cae en AlejandrIA.** Si su plantilla no está o no se puede cargar, falla.
+* **No cae en la plantilla por defecto.** Si su plantilla no está o no se puede cargar, falla.
 * **No se registra en el motor.** El registro de agentes es global y por nombre: dar de alta su
   `redactor` pisaría el de todos los demás. Sus agentes solo existen dentro de `scope(slug)`.
 * **No ejecuta código que no esté en el catálogo.** Sus `entrypoint` se comprueban contra él.

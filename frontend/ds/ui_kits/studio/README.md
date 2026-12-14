@@ -1,9 +1,9 @@
 # Studio — UI Kit
 
-**Studio** is the authenticated authoring workspace of Alexandria Magazine: where
+**Studio** is the authenticated authoring workspace of Onprem Agent Factory: where
 researchers design agent flows, run pipelines, and review/publish articles. A
 high-fidelity, mostly-cosmetic recreation of the product's React app
-(`alejandria-magazine/frontend`), restyled onto the modern light SLDS-blue foundations.
+(`publicaciones/frontend`), restyled onto the modern light SLDS-blue foundations.
 
 ## Run it
 Open `index.html` — an interactive click-through:

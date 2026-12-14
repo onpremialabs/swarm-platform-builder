@@ -15,7 +15,7 @@ from app.core.database import AsyncSessionLocal
 from app.models import ArticleModel, ArticleStatus, PublicationGateReportModel, UserRole
 from app.models.citation_link import CitationLinkModel
 from app.modules.agents.adapters import formateador, publicador
-from app.modules.agents.domain import alejandria
+from app.modules.agents.domain import pipeline_templates
 from app.platform import citations
 from app.platform.publication_gate import gate as gate_module
 from app.platform.publication_gate.service import text_sha256
@@ -196,9 +196,9 @@ async def test_si_el_mapa_no_se_pudo_guardar_queda_not_verified_y_no_se_omite(db
 
 @pytest.mark.asyncio
 async def test_sin_gate_citation_support_declarado_se_comporta_como_antes(db, monkeypatch):
-    pkg = alejandria.package()
+    pkg = pipeline_templates.package()
     sin_soporte = replace(pkg, gate=replace(pkg.gate, citation_support_min_overlap=None))
-    monkeypatch.setattr(alejandria, "package", lambda slug=None: sin_soporte)
+    monkeypatch.setattr(pipeline_templates, "package", lambda slug=None: sin_soporte)
     art = await _articulo()
     _, res = await _ejecutar(art, formatear=True)
     assert _criterio(await _informe(art.id)) is None
@@ -207,8 +207,8 @@ async def test_sin_gate_citation_support_declarado_se_comporta_como_antes(db, mo
     assert res["gate_failed"] is False
 
 
-def test_la_plantilla_de_alejandria_declara_el_criterio_y_el_interruptor_esta_apagado():
-    assert alejandria.package().gate.citation_support_min_overlap == 0.25
+def test_la_plantilla_de_publicaciones_declara_el_criterio_y_el_interruptor_esta_apagado():
+    assert pipeline_templates.package().gate.citation_support_min_overlap == 0.25
     from app.core.config import Settings
     assert Settings.model_fields["CITATION_SUPPORT_ENFORCE"].default is False
 

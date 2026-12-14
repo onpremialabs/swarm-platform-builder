@@ -36,7 +36,7 @@ quedaba sin respaldo: el Redactor, ante un hueco, lo rellenaba con conocimiento 
   conocimiento propio. `AgentState` gana `research_coverage`.
 - Frontend: `ExplainPanel.jsx` muestra las sub-preguntas con sus fragmentos y las secciones sin cobertura
   (claves i18n `explain.decision.subqueries|subquery|uncovered|fullCoverage`, es/en).
-- Docs: `investigador.agent.md`, `backend/README.md`, `docs/projects/alejandria.md`.
+- Docs: `investigador.agent.md`, `backend/README.md`, `docs/projects/publicaciones.md`.
 - Tests: `tests/test_investigador_subqueries.py`; el fixture `entorno` de `test_investigador_verified_only.py`
   separa las llamadas de sub-preguntas (`llm_subpreguntas`) de la síntesis (`llm`) para que sus afirmaciones
   «no se llamó al modelo para sintetizar» sigan significando lo mismo.

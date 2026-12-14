@@ -1,11 +1,11 @@
-"""Las claves de i18n que usa AlejandrIA Magazine existen en su catálogo (SPEC-041 / T29.8).
+"""Las claves de i18n que usa Publicaciones existen en su catálogo (SPEC-041 / T29.8).
 
 No hay tests de componente en el frontend: una clave mal escrita en un `.jsx` no
 rompe nada, solo pinta la clave en pantalla. `check_i18n.py` detecta la clave
 **sin usar** (catálogo -> código); este test cubre el sentido contrario, la clave
 **inexistente** (código -> catálogo), y que cada `{variable}` del mensaje se pase.
 
-Reconoce tres formas de uso en `frontend/src/projects/alejandria-magazine/`:
+Reconoce tres formas de uso en `frontend/src/projects/publicaciones/`:
   * llamadas `t('clave', {...})` / `tr('clave', {...})`;
   * llamadas con plantilla `t(`grupo.${x}`)`: el prefijo debe existir;
   * claves guardadas como dato (`label: 'citations.status.supported'`, que luego
@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 REPO_DIR = Path(__file__).resolve().parents[2]
-PROYECTO = REPO_DIR / "frontend" / "src" / "projects" / "alejandria-magazine"
+PROYECTO = REPO_DIR / "frontend" / "src" / "projects" / "publicaciones"
 I18N = PROYECTO / "i18n"
 
 SUFIJOS_PLURAL = ("zero", "one", "two", "few", "many", "other")

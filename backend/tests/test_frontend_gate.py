@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SRC = REPO / "frontend" / "src" / "projects" / "alejandria-magazine"
+SRC = REPO / "frontend" / "src" / "projects" / "publicaciones"
 BACKEND = REPO / "backend" / "app"
 
 
@@ -146,7 +146,7 @@ def test_lo_nuevo_vive_en_el_proyecto_y_la_plataforma_no_lo_importa():
     plataforma = REPO / "frontend" / "src" / "platform"
     for ruta in plataforma.rglob("*.js*"):
         texto = _leer(ruta)
-        assert "alejandria-magazine/gate" not in texto and "GateReportPanel" not in texto, ruta
+        assert "publicaciones/gate" not in texto and "GateReportPanel" not in texto, ruta
 
 
 # --- T20.17 / #727: aviso de autoaprobación (SPEC-032/AC18) ---

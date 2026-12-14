@@ -31,7 +31,7 @@ import app.platform.llm as llm  # noqa: E402
 from app.core import config  # noqa: E402
 
 ADAPTERS = ROOT_DIR / "app" / "modules" / "agents" / "adapters"
-PERFILES = ROOT_DIR / "projects" / "alejandria-magazine" / "agents"
+PERFILES = ROOT_DIR / "projects" / "publicaciones" / "agents"
 
 #: Los agentes que invocan al LLM. Orquestador y publicador no (SPEC-023/AC4).
 AGENTES_CON_LLM = ("investigador", "redactor", "revisor", "formateador")

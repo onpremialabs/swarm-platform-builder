@@ -1,6 +1,6 @@
 # Code
 
-Cómo instalar y usar el Design System de Alexandria Magazine en código. El sistema es un archivo CSS + convenciones de uso, no un paquete npm.
+Cómo instalar y usar el Design System de Onprem Agent Factory en código. El sistema es un archivo CSS + convenciones de uso, no un paquete npm.
 
 ---
 

@@ -77,7 +77,7 @@ Documentación interactiva completa disponible en **http://localhost:8000/docs**
 
 | Método | Ruta | Auth | Descripción |
 |---|---|:---:|---|
-| `GET` | `/api/v1/magazine` | — | Artículos publicados (sin auth) |
+| `GET` | `/api/v1/publications` | — | Artículos publicados (sin auth) |
 
 ## Configuración (admin)
 

@@ -61,7 +61,7 @@ export default function LectorPage() {
     setError(null);
     const fallo = (err) => setError(mensajeDeCarga(err, tr('lector.loadError')));
     if (user?.role === 'publico') {
-      api.get('/api/v1/magazine')
+      api.get('/api/v1/publications')
         .then(r => setArticles(r.data ?? []))
         .catch(fallo)
         .finally(() => setLoading(false));
@@ -111,7 +111,7 @@ export default function LectorPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <BookOpen size={20} style={{ color: 'var(--brand-primary)' }} />
           <span style={{ fontWeight: 700, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
-            Alej<span style={{ color: 'var(--brand-primary)' }}>andrIA</span> Magazine
+            Onprem <span style={{ color: 'var(--brand-primary)' }}>Agent Factory</span>
           </span>
         </div>
 
@@ -197,7 +197,7 @@ export default function LectorPage() {
       {/* Slideshow */}
       <div style={{ flex: 1, display: 'flex', alignItems: 'stretch', position: 'relative', overflow: 'hidden' }}>
         {articles.length > 1 && (
-          <button onClick={prev} aria-label={t('magazine.previous')} style={{
+          <button onClick={prev} aria-label={t('publications.previous')} style={{
             position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)',
             zIndex: 10, background: 'var(--bg-elevated)', border: '1px solid var(--border-default)',
             borderRadius: '50%', width: 40, height: 40, display: 'flex', alignItems: 'center',
@@ -217,7 +217,7 @@ export default function LectorPage() {
             empty={(
               <EmptyState
                 icon={<BookOpen size={28} />}
-                title={t('magazine.emptyTitle')}
+                title={t('publications.emptyTitle')}
                 description={t('lector.emptyDescription')}
               />
             )}
@@ -234,7 +234,7 @@ export default function LectorPage() {
                   {article.title}
                 </h1>
                 <div style={{ fontSize: 'var(--font-size-sm)', color: 'var(--text-muted)' }}>
-                  {t('magazine.publishedOn', { date: formatDate(article.published_at || article.created_at, { day: '2-digit', month: 'long', year: 'numeric' }) })}
+                  {t('publications.publishedOn', { date: formatDate(article.published_at || article.created_at, { day: '2-digit', month: 'long', year: 'numeric' }) })}
                   {article.author_name && <span style={{ marginLeft: 12 }}>· {article.author_name}</span>}
                 </div>
               </div>
@@ -247,7 +247,7 @@ export default function LectorPage() {
         </div>
 
         {articles.length > 1 && (
-          <button onClick={next} aria-label={t('magazine.next')} style={{
+          <button onClick={next} aria-label={t('publications.next')} style={{
             position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)',
             zIndex: 10, background: 'var(--bg-elevated)', border: '1px solid var(--border-default)',
             borderRadius: '50%', width: 40, height: 40, display: 'flex', alignItems: 'center',
@@ -262,7 +262,7 @@ export default function LectorPage() {
       {articles.length > 1 && (
         <div style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: '16px 0', background: 'var(--bg-surface)', borderTop: '1px solid var(--border-subtle)' }}>
           {articles.map((_, i) => (
-            <button key={i} onClick={() => setCurrent(i)} aria-label={t('magazine.goTo', { n: i + 1 })} style={{
+            <button key={i} onClick={() => setCurrent(i)} aria-label={t('publications.goTo', { n: i + 1 })} style={{
               width: i === current ? 20 : 8, height: 8, borderRadius: 4,
               background: i === current ? 'var(--brand-primary)' : 'var(--border-default)',
               border: 'none', cursor: 'pointer', padding: 0,

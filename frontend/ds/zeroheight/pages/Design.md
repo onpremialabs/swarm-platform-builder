@@ -1,12 +1,12 @@
 # Design
 
-Cómo usar el Design System de Alexandria Magazine como diseñador — fundamentos, estructura, y las dos superficies del producto.
+Cómo usar el Design System de Onprem Agent Factory como diseñador — fundamentos, estructura, y las dos superficies del producto.
 
 ---
 
 ## Base del sistema
 
-Alexandria Magazine Design System está construido sobre **Salesforce Lightning Design System 2 (SLDS2)** — la estructura de tokens (primitivo → alias → semántico), la escala de espaciado rem, y la familia de colores cloud — reenmarcado para una estética editorial y científica.
+Onprem Agent Factory Design System está construido sobre **Salesforce Lightning Design System 2 (SLDS2)** — la estructura de tokens (primitivo → alias → semántico), la escala de espaciado rem, y la familia de colores cloud — reenmarcado para una estética editorial y científica.
 
 Lo que el sistema añade que SLDS no tiene:
 - **Tipografía editorial:** Source Serif 4 para largo lectura + Source Sans 3 para UI
@@ -27,14 +27,14 @@ Siempre diseña sabiendo en qué superficie trabajas:
 
 - Superficies: canvas `#F4F6F9` → cards blancas → sidebar blanco
 - Tipografía: Source Sans 3, 14px body, compacta
-- Color de acción: Alexandria Blue `#0176D3`
+- Color de acción: Factory Blue `#0176D3`
 - Iconos: Lucide, 1.5px stroke, 14–18px inline
 - Layouts: sidebar 248px fijo + topbar 56px + content area scrollable
 - Cards: blancas, radius 12px, shadow-1 → shadow-2 hover
 
 **Páginas principales:** Auth, Flow Designer canvas, lista de artículos, editor de artículo, panel de revisión, configuración
 
-### Magazine — capa de lectura pública
+### Publicaciones — capa de lectura pública
 
 **Vibe:** publicación científica moderna. Serif, generosa, académica.
 
@@ -90,7 +90,7 @@ Usar el plugin de Lucide en Figma. Stroke de 1.5px, rounded caps y joins, sin fi
 ## Logo
 
 - `assets/logomark.svg` — monograma "A" pedimento griego en tile azul. Mínimo 24px. ½ tile de clear space en todos lados.
-- `assets/wordmark.svg` — mark + "Alexandria" en serif + "MAGAZINE" eyebrow.
+- `assets/wordmark.svg` — mark + "Onprem" en serif + "AGENT FACTORY" eyebrow.
 
 En fondos oscuros o fotográficos: usar variante white-on-blue tile.
 
@@ -103,7 +103,7 @@ En fondos oscuros o fotográficos: usar variante white-on-blue tile.
 - Sidebar fijo 248px, topbar 56px
 - Content area: fluida, padding 32px top / 48px lados
 
-**Magazine:**
+**Publicaciones:**
 - Single column centrada a `68ch`
 - Padding top: `64px` (space-3xl)
 - Sin columnas laterales en la vista de artículo

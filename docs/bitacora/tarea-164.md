@@ -17,7 +17,7 @@ producción:
   fail-fast, siguiendo el patrón `"${VAR:?mensaje}"` ya usado para `QDRANT_API_KEY`:
   - `postgres.POSTGRES_PASSWORD` → `"${POSTGRES_PASSWORD:?...}"` (antes `password`).
   - `backend.DATABASE_URL` se **deriva** de `POSTGRES_PASSWORD`
-    (`postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:?...}@postgres:5432/alejandria`),
+    (`postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:?...}@postgres:5432/agent_factory`),
     sin contraseña inline.
   - `backend.SECRET_KEY` → `"${SECRET_KEY:?...}"` (antes
     `local-dev-secret-key-change-in-production`).

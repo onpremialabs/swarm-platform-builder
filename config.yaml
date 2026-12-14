@@ -1,5 +1,5 @@
 app:
-  name: Swarm Platform Builder
+  name: Onprem Agent Factory
   version: 0.2.0
   debug: true
 llm:
@@ -136,7 +136,7 @@ redis:
 # externo. Cada petición y cada paso de agente generan spans anidados.
 otel:
   enabled: false
-  service_name: alejandria-backend
+  service_name: agent-factory-backend
   # Endpoint OTLP/HTTP del colector, p. ej. http://otel-collector:4318
   endpoint: ""
 

@@ -4,7 +4,7 @@
 
 - **Rama:** `fix/ux-002-estado-vacio`
 - **PR:** [#419](https://github.com/onpremialabs/swarm-platform-builder/pull/419) → `develop` (`Closes #414`)
-- **Origen:** informe de pruebas funcionales; plan `plan_fix_alejandria_magazine.md`
+- **Origen:** informe de pruebas funcionales; plan `plan_fix_publicaciones.md`
 - **Dependencias:** ninguna.
 
 ### Dónde estaba el problema

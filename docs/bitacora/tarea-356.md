@@ -24,7 +24,7 @@ menú lateral y cualquier marcador guardado siguen valiendo.
 ### Dónde vive la portada, y por qué no donde decía la spec
 
 SPEC-028 §4 la situaba en `frontend/src/platform/pages/OverviewPage.jsx`, es decir
-en el **builder**. Está en `projects/alejandria-magazine/pages/MetricsDashboardPage.jsx`,
+en el **builder**. Está en `projects/publicaciones/pages/MetricsDashboardPage.jsx`,
 en el proyecto, porque lee dos cosas que son del proyecto: el catálogo de agentes
 (`agentMeta`, para el color y la etiqueta de cada tarjeta) y el store de artículos
 (para los títulos). `platform/` no puede importar de `projects/` —T8.6, con test

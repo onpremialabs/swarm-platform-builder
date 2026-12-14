@@ -1,4 +1,4 @@
-// Catálogo de agentes de AlejandrIA Magazine (SPEC-013 / T8.6 / AC7).
+// Catálogo de agentes de Publicaciones (SPEC-013 / T8.6 / AC7).
 //
 // Qué agentes tiene este proyecto, cómo se llaman y de qué color son. Es
 // **dato del proyecto**, no del builder: otro proyecto trae otros agentes, y el
@@ -16,7 +16,7 @@
 // de un proyecto concreto.
 //
 // El espejo de este fichero en el backend es
-// `backend/projects/alejandria-magazine/template.yaml`. Si se añade un agente
+// `backend/projects/publicaciones/template.yaml`. Si se añade un agente
 // allí, se añade aquí.
 import React from 'react';
 import { Search, PenLine, Eye, FileText, Send, BarChart2 } from 'lucide-react';
@@ -107,7 +107,7 @@ export function agentMeta(agentId) {
 /**
  * Entradas de menú que este proyecto añade al dashboard del builder.
  *
- * «Artículos» es el objeto que produce el pipeline de AlejandrIA; otro proyecto
+ * «Artículos» es el objeto que produce el pipeline de Publicaciones; otro proyecto
  * traerá el suyo, o ninguno. Por eso lo aporta el proyecto y no el menú.
  */
 export const PROJECT_NAV_ITEMS = [
@@ -126,7 +126,7 @@ export const PROJECT_NAV_ITEMS = [
 ];
 
 /**
- * Cómo crea y renombra AlejandrIA lo que produce su pipeline: **artículos**.
+ * Cómo crea y renombra Publicaciones lo que produce su pipeline: **artículos**.
  *
  * El Flow Designer lo pide al pulsar «Ejecutar». Antes lo hacía él mismo,
  * importando el store de artículos desde el builder.

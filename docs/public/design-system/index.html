@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistema de diseño</title>
-<meta name="description" content="Referencia por secciones del sistema de diseño de Swarm Platform Builder (Studio + Magazine), generada a partir de colors_and_type.css.">
+<meta name="description" content="Referencia por secciones del sistema de diseño de Onprem Agent Factory (Studio + Publicaciones), generada a partir de colors_and_type.css.">
 <link rel="icon" type="image/svg+xml" href="assets/logomark.svg">
 <!-- Única fuente de verdad de los tokens: este documento no redefine ningún valor. -->
 <link rel="stylesheet" href="colors_and_type.css">
@@ -324,7 +324,7 @@
     <button class="icon-btn menu-btn" id="menuBtn" aria-label="Abrir índice" aria-expanded="false" aria-controls="toc"><i data-lucide="menu"></i></button>
     <a class="brand" href="#intro">
       <img src="assets/logomark.svg" alt="" aria-hidden="true">
-      <span class="txt"><span class="name">Sistema de diseño</span><span class="sub">SWARM PLATFORM BUILDER</span></span>
+      <span class="txt"><span class="name">Sistema de diseño</span><span class="sub">ONPREM AGENT FACTORY</span></span>
     </a>
   </div>
   <div class="tb-actions">
@@ -372,7 +372,7 @@
   <section class="ds" id="intro">
     <div class="eyebrow">00 · Visión general</div>
     <h1 class="title">Sistema de diseño</h1>
-    <p class="lead">El lenguaje visual compartido de la plataforma: el <b>Studio</b> (el builder donde se diseñan flujos de agentes, se ejecutan y se revisan) y la <b>Magazine</b> (la capa de lectura donde se publica el resultado). Proyecto de referencia: AlejandrIA Magazine.</p>
+    <p class="lead">El lenguaje visual compartido de la plataforma: el <b>Studio</b> (el builder donde se diseñan flujos de agentes, se ejecutan y se revisan) y la <b>Publicaciones</b> (la capa de lectura donde se publica el resultado). Proyecto de referencia: Onprem Agent Factory.</p>
     <div class="grid g3" style="margin-top:22px">
       <div class="panel" style="margin:0">
         <div class="cap">Base</div>
@@ -384,7 +384,7 @@
       </div>
       <div class="panel" style="margin:0">
         <div class="cap">Superficies</div>
-        <p class="t" style="margin-top:6px"><b>Studio</b> — sans, compacto, para trabajar. <b>Magazine</b> — serif, generoso, para leer. Dos registros que no se mezclan.</p>
+        <p class="t" style="margin-top:6px"><b>Studio</b> — sans, compacto, para trabajar. <b>Publicaciones</b> — serif, generoso, para leer. Dos registros que no se mezclan.</p>
       </div>
     </div>
     <div class="tbl-scroll">
@@ -395,7 +395,7 @@
         <tr><td>Referencia de tokens</td><td><code>ds/tokens.md</code></td><td>Arquitectura en tres niveles y patrones de uso</td></tr>
         <tr><td>Accesibilidad</td><td><code>ds/ACCESSIBILITY.md</code></td><td>Reglas WCAG 2.1 AA vinculantes</td></tr>
         <tr><td>Tokens DTCG</td><td><code>ds/zeroheight/tokens.dtcg.json</code></td><td>Exportación para zeroheight</td></tr>
-        <tr><td>UI kits</td><td><code>ds/ui_kits/studio</code>, <code>ds/ui_kits/magazine</code></td><td>Prototipos navegables de cada superficie</td></tr>
+        <tr><td>UI kits</td><td><code>ds/ui_kits/studio</code>, <code>ds/ui_kits/publications</code></td><td>Prototipos navegables de cada superficie</td></tr>
         <tr><td>Previews</td><td><code>ds/preview/*.html</code></td><td>Tarjetas individuales por fundamento y componente</td></tr>
       </tbody>
     </table>
@@ -412,7 +412,7 @@
       <div class="panel" style="margin:0"><div class="row" style="gap:8px"><i data-lucide="list-tree" style="width:18px;color:var(--brand)"></i><h3 class="h" style="margin:0">Jerarquía editorial</h3></div><p class="t">Sans para el chrome, serif para el contenido. h1 → h2 → h3 sin saltos. El estado del artículo siempre es etiqueta + color + icono.</p></div>
       <div class="panel" style="margin:0"><div class="row" style="gap:8px"><i data-lucide="file-text" style="width:18px;color:var(--brand)"></i><h3 class="h" style="margin:0">Contenido primero</h3></div><p class="t">El chrome desaparece al leer o escribir. Columna de lectura a 68ch. La acción IA (violeta) no compite con la primaria (azul).</p></div>
       <div class="panel" style="margin:0"><div class="row" style="gap:8px"><i data-lucide="accessibility" style="width:18px;color:var(--brand)"></i><h3 class="h" style="margin:0">Accesibilidad por defecto</h3></div><p class="t">WCAG 2.1 AA integrado en los tokens: pares de contraste verificados, foco siempre visible, <code>prefers-reduced-motion</code> respetado.</p></div>
-      <div class="panel" style="margin:0"><div class="row" style="gap:8px"><i data-lucide="columns-2" style="width:18px;color:var(--brand)"></i><h3 class="h" style="margin:0">Dos registros</h3></div><p class="t">Studio (<code>.ax</code>, Source Sans 3, 14px, 1.5) frente a Magazine (<code>.prose</code>, Source Serif 4, 16px, 1.7). Mezclarlos es un error, no una variante.</p></div>
+      <div class="panel" style="margin:0"><div class="row" style="gap:8px"><i data-lucide="columns-2" style="width:18px;color:var(--brand)"></i><h3 class="h" style="margin:0">Dos registros</h3></div><p class="t">Studio (<code>.ax</code>, Source Sans 3, 14px, 1.5) frente a Publicaciones (<code>.prose</code>, Source Serif 4, 16px, 1.7). Mezclarlos es un error, no una variante.</p></div>
     </div>
   </section>
 
@@ -459,7 +459,7 @@
     <h2 class="h">Neutros cloud, un azul seguro, restricción en todo lo demás</h2>
     <p class="t">Los valores hex de cada muestra se leen en vivo del CSS calculado: cambian al alternar el tema.</p>
 
-    <h3 class="h">Marca — AlejandrIA Blue</h3>
+    <h3 class="h">Marca — Factory Blue</h3>
     <div class="ramp" data-ramp="--blue-05 --blue-10 --blue-20 --blue-40 --blue-50 --blue-60 --blue-70 --blue-80 --blue-95"></div>
     <div class="grid g4" style="margin-top:14px" data-swatches="--brand:Primaria|--brand-hover:Hover|--brand-active:Activo|--brand-tint:Tinte (selección)|--brand-on-tint:Azul sobre tinte"></div>
 
@@ -548,7 +548,7 @@
         <p style="margin-top:6px">Arrastra agentes desde el panel izquierdo al canvas para crear tu flujo de trabajo. 14px · 1.5.</p>
       </div>
       <div class="panel" style="margin:0">
-        <div class="cap">Magazine · .prose</div>
+        <div class="cap">Publicaciones · .prose</div>
         <div class="prose" style="margin-top:8px"><h3 style="margin-top:0">Recuperación aumentada en ecología marina</h3><p>La generación anclada redujo las afirmaciones sin soporte en un factor de 4,3. 16px · 1.7 · 68ch.</p></div>
       </div>
     </div>
@@ -645,10 +645,10 @@
         <img src="assets/logomark.svg" alt="Logomark: monograma A en frontón" width="64" height="64">
         <img src="assets/logomark.svg" alt="" aria-hidden="true" width="32" height="32">
         <img src="assets/logomark.svg" alt="" aria-hidden="true" width="24" height="24">
-        <p class="small muted">Monograma “A” en frontón (la fachada de la Biblioteca de Alejandría) en tesela azul. Mínimo 24px; margen libre de ½ tesela.</p>
+        <p class="small muted">Monograma “A” en frontón (la fachada de la Biblioteca de Onprem Agent Factory) en tesela azul. Mínimo 24px; margen libre de ½ tesela.</p>
       </div>
       <div class="panel" style="margin:0;display:flex;align-items:center;justify-content:center;background:var(--bg-surface)">
-        <img src="assets/wordmark.svg" alt="Wordmark Alexandria Magazine" style="max-width:100%;height:56px">
+        <img src="assets/wordmark.svg" alt="Wordmark Onprem Agent Factory" style="max-width:100%;height:56px">
       </div>
     </div>
   </section>
@@ -853,7 +853,7 @@
   <section class="ds" id="prose">
     <div class="eyebrow">15 · Content System</div>
     <h2 class="h">La capa de lectura: <code style="font-size:.8em">.prose</code></h2>
-    <p class="t">Render editorial de artículos técnicos y científicos: serif, 68ch, ritmo académico. Así se ve un artículo publicado en la Magazine.</p>
+    <p class="t">Render editorial de artículos técnicos y científicos: serif, 68ch, ritmo académico. Así se ve un artículo publicado en Publicaciones.</p>
     <div class="reader" style="margin-top:16px">
       <article class="prose" lang="es">
         <p class="cap" style="font-family:var(--font-sans);color:var(--brand)">Ecología computacional · Artículo</p>

@@ -1,6 +1,6 @@
 # Designing for Accessibility
 
-La accesibilidad en Alexandria Magazine no es una capa añadida al final — está integrada en los tokens, en los patrones de componentes y en las decisiones tipográficas. Diseñar con este sistema es diseñar accesiblemente por defecto.
+La accesibilidad en Onprem Agent Factory no es una capa añadida al final — está integrada en los tokens, en los patrones de componentes y en las decisiones tipográficas. Diseñar con este sistema es diseñar accesiblemente por defecto.
 
 ---
 
@@ -113,7 +113,7 @@ Al diseñar animaciones, preguntarse siempre: ¿esta animación comunica algo qu
 
 ## Idioma correcto
 
-Alexandria es una plataforma bilingüe. El chrome de UI está en español (`lang="es"`). El contenido científico puede estar en inglés u otro idioma.
+Onprem Agent Factory es una plataforma bilingüe. El chrome de UI está en español (`lang="es"`). El contenido científico puede estar en inglés u otro idioma.
 
 ```html
 <!-- Root en español -->

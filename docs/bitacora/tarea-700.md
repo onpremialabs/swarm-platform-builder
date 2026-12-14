@@ -21,7 +21,7 @@ aparecido al exportar.
 - `loader.py`: `ProjectPackage.output` y `_salida()` que convierte `OutputConfigError` en
   `TemplateError`. Sin bloque: `formats=("html",)`, `template="generic"` (comportamiento actual).
   El cargador no rechaza claves de primer nivel, así que `output` no requirió más cambios.
-- `backend/projects/alejandria-magazine/template.yaml`: `output: {formats: [html, latex], template: generic}`.
+- `backend/projects/publicaciones/template.yaml`: `output: {formats: [html, latex], template: generic}`.
 - `README.md`: menciona el bloque junto a la validación de `template.yaml`.
 - `backend/tests/test_project_output_block.py`: casos de la lista del DoD.
 

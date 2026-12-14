@@ -8,12 +8,12 @@ RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 # ── API: mapear la ruta que usa el frontend al script PHP ──────────────────
-# El frontend llama a /api/v1/magazine; lo servimos con api/magazine.php.
-RewriteRule ^api/v1/magazine/?$ api/magazine.php [L,QSA]
+# El frontend llama a /api/v1/publications; lo servimos con api/publications.php.
+RewriteRule ^api/v1/publications/?$ api/publications.php [L,QSA]
 
 # ── SPA fallback ───────────────────────────────────────────────────────────
 # Cualquier ruta que NO sea un archivo o carpeta real -> index.html
-# (necesario porque la app usa BrowserRouter: /magazine, etc.).
+# (necesario porque la app usa BrowserRouter: /publications, etc.).
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]

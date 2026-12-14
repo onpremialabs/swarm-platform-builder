@@ -8,7 +8,7 @@ La separación solo vale si es **comprobable**. Un import de `platform/` hacia
 descubre el día que alguien intenta montar un segundo proyecto. El test de abajo
 lo convierte en un fallo.
 
-Lo que había: el catálogo de los cinco agentes de AlejandrIA escrito **tres
+Lo que había: el catálogo de los cinco agentes de Publicaciones escrito **tres
 veces** —dentro de `components/flow/AgentNode.jsx` (un componente del builder),
 en `ExecutionPage` y en `ArticleDetailPage`— y la entrada «Artículos» dentro del
 menú del dashboard. Es el equivalente en el frontend de lo que T8.3 quitó del
@@ -29,7 +29,7 @@ FRONT = ROOT_DIR.parent / "frontend"
 FUENTE = FRONT / "src"
 PLATAFORMA = FUENTE / "platform"
 PROYECTOS = FUENTE / "projects"
-CATALOGO = PROYECTOS / "alejandria-magazine" / "catalog.jsx"
+CATALOGO = PROYECTOS / "publicaciones" / "catalog.jsx"
 
 EXTENSIONES = (".js", ".jsx")
 IMPORT = re.compile(r"""(?:from\s+|import\s*\()['"]([^'"]+)['"]""")
@@ -43,7 +43,7 @@ def _ficheros(raiz: Path):
 
 def test_las_dos_capas_existen():
     assert PLATAFORMA.is_dir(), "no hay capa de plataforma"
-    assert (PROYECTOS / "alejandria-magazine").is_dir(), "no hay capa de proyecto"
+    assert (PROYECTOS / "publicaciones").is_dir(), "no hay capa de proyecto"
     assert _ficheros(PLATAFORMA) and _ficheros(PROYECTOS)
 
 
@@ -71,7 +71,7 @@ def test_la_plataforma_no_importa_de_ningun_proyecto():
     )
 
 
-#: Agentes de AlejandrIA cuyo nombre **no** colisiona con nada de la plataforma.
+#: Agentes de Publicaciones cuyo nombre **no** colisiona con nada de la plataforma.
 #: `redactor` se queda fuera a propósito: es también un **rol de usuario**, y
 #: buscarlo señalaría a `UsersPage`, al menú y al store de flujos, que hablan de
 #: permisos y no de agentes.
@@ -168,14 +168,14 @@ def test_el_catalogo_no_esta_duplicado():
 def test_el_catalogo_se_registra_en_los_dos_puntos_de_arranque():
     """El builder pregunta al pintar el primer nodo: si nadie registró, sale gris."""
     for entrada in (FUENTE / "main.jsx",
-                    PROYECTOS / "alejandria-magazine" / "public" / "main.jsx"):
+                    PROYECTOS / "publicaciones" / "public" / "main.jsx"):
         texto = entrada.read_text(encoding="utf-8")
         assert "setAgentCatalog(" in texto, entrada
         assert "setProjectNavItems(" in texto, entrada
 
 
 def test_el_menu_del_dashboard_no_trae_articulos_de_serie():
-    """«Artículos» es el objeto que produce AlejandrIA, no un concepto del builder."""
+    """«Artículos» es el objeto que produce Publicaciones, no un concepto del builder."""
     texto = (PLATAFORMA / "pages" / "DashboardPage.jsx").read_text(encoding="utf-8")
     assert "/dashboard/articles" not in texto
     catalogo = CATALOGO.read_text(encoding="utf-8")

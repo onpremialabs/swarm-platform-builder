@@ -10,7 +10,7 @@
 
 AC1 — Vista de trazabilidad que lee `agent_run_steps` (no OpenTelemetry):
 
-- `frontend/src/projects/alejandria-magazine/pages/TraceabilityPage.jsx` (nuevo):
+- `frontend/src/projects/publicaciones/pages/TraceabilityPage.jsx` (nuevo):
   página de 3 pestañas para un artículo dado:
   1. **Ejecución en tiempo real**: tarjetas de agentes por SSE, terminal de eventos,
      detección del bucle revisor→redactor.
@@ -25,10 +25,10 @@ AC1 — Vista de trazabilidad que lee `agent_run_steps` (no OpenTelemetry):
   `get_project_context`, y `article_id` pertenece al proyecto activo.
   El test de aislamiento de esta ruta ya existe en `test_explain_endpoint.py`.
 
-- `frontend/src/projects/alejandria-magazine/catalog.jsx`: enlace de sidebar con
+- `frontend/src/projects/publicaciones/catalog.jsx`: enlace de sidebar con
   `BarChart2` a `/dashboard/traceability`.
 
-- `frontend/src/projects/alejandria-magazine/pages/MetricsDashboardPage.jsx` (nuevo):
+- `frontend/src/projects/publicaciones/pages/MetricsDashboardPage.jsx` (nuevo):
   vista transversal del proyecto en `/dashboard/traceability` con todos los artículos.
 
 ### Qué NO se hizo

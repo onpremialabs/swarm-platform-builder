@@ -133,7 +133,7 @@ def test_el_lint_no_confunde_hablar_del_patron_con_usarlo(fichero_sembrado):
 #: Tras T8.6 los stores viven separados: los del builder en `platform/`, los del
 #: proyecto con sus vistas de consumo.
 STORES = {
-    "articleStore.js": FUENTE / "projects" / "alejandria-magazine" / "store",
+    "articleStore.js": FUENTE / "projects" / "publicaciones" / "store",
     "flowStore.js": FUENTE / "platform" / "store",
     "projectStore.js": FUENTE / "platform" / "store",
 }

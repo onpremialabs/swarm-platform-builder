@@ -35,7 +35,7 @@ from evals.agent_behavior.models import CaseResult, EvalCase  # noqa: E402
 
 DATASETS = ROOT_DIR / "evals" / "agent_behavior" / "datasets"
 
-#: Los cuatro agentes de AlejandrIA que producen algo evaluable. El publicador
+#: Los cuatro agentes de Publicaciones que producen algo evaluable. El publicador
 #: no: publica, no genera texto ni decide.
 AGENTES = ("investigador", "redactor", "revisor", "formateador")
 

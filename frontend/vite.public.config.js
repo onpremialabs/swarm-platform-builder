@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
 import { renameSync, existsSync } from 'node:fs';
 
-// Standalone build for the PUBLIC magazine only (Hostinger shared hosting).
+// Standalone build for the PUBLIC publications page only (Hostinger shared hosting).
 // Entry is index.public.html → bundles src/public/main.jsx (no admin code).
 // Output goes to dist-public/ and the html is renamed to index.html so it can
 // be dropped straight into public_html/.

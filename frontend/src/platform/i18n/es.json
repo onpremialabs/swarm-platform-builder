@@ -35,8 +35,8 @@
     "nameRequired": "El nombre es requerido",
     "welcomeBack": "¡Bienvenido de vuelta!",
     "accountCreated": "¡Cuenta creada!",
-    "brandLine1": "Swarm",
-    "brandLine2": "Platform Builder",
+    "brandLine1": "Onprem",
+    "brandLine2": "Agent Factory",
     "taglineProject": "Inicia sesión para volver a {project}.",
     "taglineDefault": "Automatiza flujos de trabajo con agentes de inteligencia artificial.",
     "features": {
@@ -115,8 +115,8 @@
   },
   "projects": {
     "useCases": {
-      "alejandria_magazine": {
-        "label": "AlejandrIA Magazine",
+      "publicaciones": {
+        "label": "Publicaciones",
         "description": "Flujo editorial completo para revista científica."
       },
       "paper_cientifico": {
@@ -214,7 +214,7 @@
   },
   "dashboard": {
     "useCase": {
-      "alejandria_magazine": "Revista científica",
+      "publicaciones": "Publicaciones",
       "paper_cientifico": "Paper científico",
       "desarrollo": "Desarrollo de software",
       "marketing": "Marketing",

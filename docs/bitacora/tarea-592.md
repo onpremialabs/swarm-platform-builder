@@ -7,7 +7,7 @@
 
 ## Qué se hizo
 
-- Se tradujeron los dos `en.json` (builder y AlejandrIA Magazine). Lo que sigue igual que en
+- Se tradujeron los dos `en.json` (builder y Publicaciones). Lo que sigue igual que en
   español son nombres propios, siglas, unidades y términos que no cambian (`Ollama`, `DOI`,
   `Chunk size`).
 - Las etapas «Compuerta», «Aprobación humana» y «Publicado», que estaban escritas en
@@ -24,7 +24,7 @@
 
 Por eso esta tarea **no cierra #592**: el AC6 pide que cambie toda cadena visible.
 
-- `projects/alejandria-magazine/gate.js`: explicaciones de la compuerta, siguiente paso y
+- `projects/publicaciones/gate.js`: explicaciones de la compuerta, siguiente paso y
   motivos por los que no se puede aprobar.
 - Algunos mensajes de error de reserva en `store/*.js`, `platform/api/errors.js` y
   `platform/flowValidation.js`.

@@ -39,7 +39,7 @@ subproceso**; descartados contenedor aparte y tectonic.
   servidor en el toast (el error de un blob se reabre como JSON).
 - `backend/Dockerfile`: `texlive-latex-base`, `-recommended`, `-extra` (adjustbox) y
   `texlive-fonts-recommended`, con `--no-install-recommends`.
-- `template.yaml` de alejandria-magazine: **`pdf` NO activado por defecto**; queda documentado cómo
+- `template.yaml` de publicaciones: **`pdf` NO activado por defecto**; queda documentado cómo
   activarlo. Motivo: la compilación real no se ha verificado en la imagen; activarlo es decisión
   explícita del despliegue. Sin motor, declararlo no rompe nada.
 - `docs/specs/SPEC-044-...md`: Clarifications 2026-12-01 (Q2 cerrada), ADR relacionado, AC13/§4/§5

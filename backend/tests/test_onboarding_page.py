@@ -1,6 +1,6 @@
 """La guía para colaboradores se genera desde las specs y no se queda atrás.
 
-`docs/public/onboarding/alejandria-por-dentro.html` sale de `scripts/build_onboarding.py`,
+`docs/public/onboarding/agent-factory-por-dentro.html` sale de `scripts/build_onboarding.py`,
 que lee tareas, dependencias y criterios de las specs, y lo editorial de
 `docs/onboarding/*.yaml`. Estos tests fallan si el contenido editorial apunta a tareas
 o componentes que ya no existen, o si el lector de specs deja de entender su formato.

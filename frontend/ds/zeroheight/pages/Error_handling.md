@@ -1,6 +1,6 @@
 # Error Handling
 
-Los errores en Alexandria Magazine son directos, sin culpar al usuario, y siempre en texto más icono. Nunca solo color. El objetivo es darle al usuario exactamente lo que necesita para continuar.
+Los errores en Onprem Agent Factory son directos, sin culpar al usuario, y siempre en texto más icono. Nunca solo color. El objetivo es darle al usuario exactamente lo que necesita para continuar.
 
 ---
 

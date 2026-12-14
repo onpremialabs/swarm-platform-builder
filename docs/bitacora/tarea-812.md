@@ -19,7 +19,7 @@ aislamiento no se toca: solo cambia lo que se le dice a la persona.
 
 ## Verificación
 
-- En el navegador, con «AlejandrIA Magazine» activo y un artículo de «Paper científico»: sale el
+- En el navegador, con «Publicaciones» activo y un artículo de «Paper científico»: sale el
   aviso, el botón cambia de proyecto y carga el historial. Un artículo inexistente muestra el
   error de siempre.
 - `npm run build`, `npm run build:public` y `scripts/check_i18n.py` en verde.

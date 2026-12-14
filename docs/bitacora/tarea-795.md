@@ -13,7 +13,7 @@
   con `generated.save_template`.
 - `app/platform/projects/generated.py`: lee la fila, la valida con el mismo cargador que las
   plantillas empaquetadas y le da el slug `db:<project_id>`.
-- `resolution.slug_for_project`: un proyecto generado nunca cae en AlejandrIA. Sin plantilla
+- `resolution.slug_for_project`: un proyecto generado nunca cae en Publicaciones. Sin plantilla
   utilizable lanza `GeneratedTemplateError`, que la API responde como 409.
 - Ámbito de proyecto (`generated.scope`): durante la ejecución, la comprobación de modelos y el
   juez de citas, solo se ven los agentes y perfiles de ese proyecto.
@@ -21,7 +21,7 @@
 ## Por qué así
 
 El registro de agentes es global y por nombre, y los perfiles se buscaban por nombre en todos
-los proyectos. Un proyecto generado con un `redactor` habría ejecutado el de AlejandrIA, y
+los proyectos. Un proyecto generado con un `redactor` habría ejecutado el de Publicaciones, y
 registrar el suyo habría pisado el de todos. Un ámbito por contexto de ejecución lo resuelve sin
 pasar el proyecto a cada una de las llamadas que ya existen.
 

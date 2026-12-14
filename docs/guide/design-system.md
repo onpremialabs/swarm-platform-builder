@@ -1,7 +1,7 @@
 # Sistema de diseño
 
 El lenguaje visual compartido de la plataforma: el **Studio** (el builder donde se
-diseñan, ejecutan y revisan flujos de agentes) y la **Magazine** (la capa de lectura
+diseñan, ejecutan y revisan flujos de agentes) y **Publicaciones** (la capa de lectura
 donde se publica el resultado).
 
 <a href="/design-system/index.html" target="_self"><strong>Abrir la referencia visual del sistema de diseño →</strong></a>
@@ -44,4 +44,4 @@ Viven en `frontend/ds/`, junto a los tokens:
 - `README.md`: fundamentos visuales, voz e iconografía.
 - `tokens.md`: arquitectura de tokens y patrones.
 - `ACCESSIBILITY.md`: reglas WCAG 2.1 AA.
-- `preview/` y `ui_kits/`: fichas por componente y prototipos de Studio y Magazine.
+- `preview/` y `ui_kits/`: fichas por componente y prototipos de Studio y Publicaciones.

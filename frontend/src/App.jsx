@@ -11,26 +11,26 @@ import DashboardPage     from './platform/pages/DashboardPage';
 import FlowDesignerPage  from './platform/pages/FlowDesignerPage';
 import FlowsPage         from './platform/pages/FlowsPage';
 import AgentsPage        from './platform/pages/AgentsPage';
-import ArticlesPage      from './projects/alejandria-magazine/pages/ArticlesPage';
-import ArticleDetailPage from './projects/alejandria-magazine/pages/ArticleDetailPage';
+import ArticlesPage      from './projects/publicaciones/pages/ArticlesPage';
+import ArticleDetailPage from './projects/publicaciones/pages/ArticleDetailPage';
 import ConfigPage        from './platform/pages/ConfigPage';
 import DocumentsPage     from './platform/pages/DocumentsPage';
-import ExecutionPage     from './projects/alejandria-magazine/pages/ExecutionPage';
-import TraceabilityPage    from './projects/alejandria-magazine/pages/TraceabilityPage';
-import ArticleTraceHistoryPage from './projects/alejandria-magazine/pages/ArticleTraceHistoryPage';
-import MetricsDashboardPage from './projects/alejandria-magazine/pages/MetricsDashboardPage';
+import ExecutionPage     from './projects/publicaciones/pages/ExecutionPage';
+import TraceabilityPage    from './projects/publicaciones/pages/TraceabilityPage';
+import ArticleTraceHistoryPage from './projects/publicaciones/pages/ArticleTraceHistoryPage';
+import MetricsDashboardPage from './projects/publicaciones/pages/MetricsDashboardPage';
 import UsersPage         from './platform/pages/UsersPage';
-import MagazinePage      from './projects/alejandria-magazine/pages/MagazinePage';
-import LectorPage        from './projects/alejandria-magazine/pages/LectorPage';
-import PaperViewPage     from './projects/alejandria-magazine/pages/PaperViewPage';
-import PaperDesignPage   from './projects/alejandria-magazine/pages/PaperDesignPage';
+import PublicationsPage      from './projects/publicaciones/pages/PublicationsPage';
+import LectorPage        from './projects/publicaciones/pages/LectorPage';
+import PaperViewPage     from './projects/publicaciones/pages/PaperViewPage';
+import PaperDesignPage   from './projects/publicaciones/pages/PaperDesignPage';
 
 function RouteTitleHandler() {
   const location = useLocation();
 
   useEffect(() => {
     // La revista conserva su nombre; el resto es la plataforma (#863).
-    document.title = location.pathname.endsWith('/magazine') ? 'AlejandrIA Magazine' : 'Swarm Platform Builder';
+    document.title = location.pathname.endsWith('/publications') ? 'Publicaciones' : 'Onprem Agent Factory';
   }, [location]);
 
   return null;
@@ -129,7 +129,7 @@ export default function App() {
         <Routes>
           {/* Fully public — no auth needed */}
           <Route path="/auth"     element={<PublicRoute><AuthPage /></PublicRoute>} />
-          <Route path="/magazine" element={<MagazinePage />} />
+          <Route path="/publications" element={<PublicationsPage />} />
 
           {/* Lector reader view */}
           <Route path="/reader" element={

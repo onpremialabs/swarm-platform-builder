@@ -26,7 +26,7 @@ Crear un proyecto para un caso de uso nuevo exige hoy escribirlo a mano en el re
 - **Solo hay dos tipos con contenido.** `POST /api/v1/projects` siembra agentes y flujo según
   `use_case_type` (`backend/app/routers/projects.py:101-104`); un proyecto sin plantilla
   empaquetada nace **vacío** (`backend/app/shared/agents_seed.py:194-196`) y, para la
-  compuerta, el bucle de revisión y la investigación, **cae en la plantilla de AlejandrIA**
+  compuerta, el bucle de revisión y la investigación, **cae en la plantilla de Publicaciones**
   (`backend/app/platform/projects/resolution.py:30-39`).
 - **El planificador no crea nada.** SPEC-043 elige agentes de un catálogo cerrado, pero ese
   catálogo son los que el proyecto **ya declara**.
@@ -161,7 +161,7 @@ Crear un proyecto para un caso de uso nuevo exige hoy escribirlo a mano en el re
 ### Ejecución, aislamiento y traza
 
 - [ ] **AC15** — *Given* un proyecto generado *When* se ejecuta un artículo suyo *Then* el
-  motor usa **su** plantilla y **sus** perfiles; nunca cae en la plantilla de AlejandrIA
+  motor usa **su** plantilla y **sus** perfiles; nunca cae en la plantilla de Publicaciones
   ni toma el perfil de un agente homónimo de otro proyecto. Si su plantilla no se puede
   cargar, la ejecución falla.
 - [ ] **AC16** — *Given* un proyecto generado *Then* queda guardado qué pidió la persona,

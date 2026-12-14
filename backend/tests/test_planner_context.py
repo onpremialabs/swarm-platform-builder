@@ -79,9 +79,9 @@ def llm(monkeypatch):
 # ── Plantilla: tope y caducidad declarados y validados ──────────────────────
 
 def test_la_plantilla_declara_tope_y_caducidad():
-    cfg = loader.load("alejandria-magazine").planner
+    cfg = loader.load("publicaciones").planner
     assert cfg.context_max_turns >= 1 and cfg.context_ttl_minutes >= 1
-    assert "context_max_turns" in (ROOT_DIR / "projects" / "alejandria-magazine"
+    assert "context_max_turns" in (ROOT_DIR / "projects" / "publicaciones"
                                    / "template.yaml").read_text(encoding="utf-8")
 
 
@@ -100,8 +100,8 @@ def test_un_valor_roto_falla_al_cargar(crudo):
 
 def test_el_loader_convierte_el_error_en_template_error(tmp_path):
     import shutil
-    origen = loader.PROJECTS_ROOT / "alejandria-magazine"
-    destino = tmp_path / "alejandria-magazine"
+    origen = loader.PROJECTS_ROOT / "publicaciones"
+    destino = tmp_path / "publicaciones"
     shutil.copytree(origen, destino)
     plantilla = destino / "template.yaml"
     texto = plantilla.read_text(encoding="utf-8").replace(

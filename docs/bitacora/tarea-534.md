@@ -22,7 +22,7 @@ fragmento concreto. El texto se citaba «por fuente», no por pasaje.
 - `redactor.py`: pasa de la capacidad `rag` a `rag_results`, filtra de nuevo por `sources`, ofrece cada fragmento con su `[F#]` y la regla de cita (también en modo corrección, cuyo prompt no lleva `research_data`) y devuelve `citation_map`, `citations`, `citations_unresolved`, `citations_text_hash`.
 - `capabilities/rag.py`: los resultados de búsqueda exponen `chunk_index` (3 rutas) para que el identificador sea estable.
 - `domain/entities.py`: claves nuevas en `AgentState` (si no, LangGraph las descarta).
-- `projects/alejandria-magazine/template.yaml` y `tests/test_engine_capability_parity.py`: el redactor declara `rag_results` en lugar de `rag` (paridad adapters/capabilities intacta).
+- `projects/publicaciones/template.yaml` y `tests/test_engine_capability_parity.py`: el redactor declara `rag_results` en lugar de `rag` (paridad adapters/capabilities intacta).
 - `tests/test_redactor_citations.py` (nuevo).
 - Se respetan `resolve_agent_model` / `resolve_agent_temperature` (sin tocar).
 
