@@ -14,7 +14,7 @@ import subprocess
 import sys
 
 OWNER = "onpremialabs"
-REPO = "onpremialabs/swarm-platform-builder"
+REPO = "onpremialabs/onprem-agent-factory"
 PROJECT_TITLE = "Hardening & Platform Backlog"
 
 

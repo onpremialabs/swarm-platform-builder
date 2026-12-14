@@ -33,8 +33,6 @@ primer caso de uso es Paper científico.
 
 - Las migraciones ya aplicadas (`0001`, `0021`), la `0022` y su test: necesitan el valor antiguo.
 - `scripts/migrate_docker_names.sh`: necesita los nombres antiguos de volúmenes y base.
-- Las URL y referencias a `onpremialabs/swarm-platform-builder`: el repositorio de GitHub no se ha
-  renombrado.
 - `backend/data/dev.db.bak-20261021114823`, binario versionado que no se ha tocado.
 
 ## Sin verificar

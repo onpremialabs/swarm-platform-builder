@@ -3,7 +3,7 @@
 ## 2026-10-21 — Completada ✅ (pendiente de revisión visual)
 
 - **Rama:** `fix/ux-002-estado-vacio`
-- **PR:** [#419](https://github.com/onpremialabs/swarm-platform-builder/pull/419) → `develop` (`Closes #414`)
+- **PR:** [#419](https://github.com/onpremialabs/onprem-agent-factory/pull/419) → `develop` (`Closes #414`)
 - **Origen:** informe de pruebas funcionales; plan `plan_fix_publicaciones.md`
 - **Dependencias:** ninguna.
 

@@ -1,9 +1,9 @@
 # Tarea #810 — Vista previa en PDF real y compuerta traducida
 
 - **Fecha:** 2026-12-10
-- **Issue:** [#810](https://github.com/onpremialabs/swarm-platform-builder/issues/810)
+- **Issue:** [#810](https://github.com/onpremialabs/onprem-agent-factory/issues/810)
 - **Rama:** `feat/vista-previa-pdf` → `develop`
-- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/811
+- **PR:** https://github.com/onpremialabs/onprem-agent-factory/pull/811
 
 ## Qué se hizo
 

@@ -1,9 +1,9 @@
 # Tarea #592 — Catálogos en inglés (T29.9)
 
 - **Fecha:** 2026-12-10
-- **Issue:** [#592](https://github.com/onpremialabs/swarm-platform-builder/issues/592)
+- **Issue:** [#592](https://github.com/onpremialabs/onprem-agent-factory/issues/592)
 - **Rama:** `feat/592-catalogos-ingles` → `develop`
-- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/809
+- **PR:** https://github.com/onpremialabs/onprem-agent-factory/pull/809
 
 ## Qué se hizo
 

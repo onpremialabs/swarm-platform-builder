@@ -1,9 +1,9 @@
 # Tarea #786 — Los agentes creados desde la interfaz no se ejecutaban
 
 - **Fecha:** 2026-12-10
-- **Issue:** [#786](https://github.com/onpremialabs/swarm-platform-builder/issues/786)
+- **Issue:** [#786](https://github.com/onpremialabs/onprem-agent-factory/issues/786)
 - **Rama:** `fix/786-agentes-de-la-interfaz` → `develop`
-- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/787
+- **PR:** https://github.com/onpremialabs/onprem-agent-factory/pull/787
 
 ## Qué se hizo
 

@@ -1,9 +1,9 @@
 # Tarea #788 — El resultado de un flujo con agentes propios no se guardaba
 
 - **Fecha:** 2026-12-10
-- **Issue:** [#788](https://github.com/onpremialabs/swarm-platform-builder/issues/788)
+- **Issue:** [#788](https://github.com/onpremialabs/onprem-agent-factory/issues/788)
 - **Rama:** `fix/788-guardar-resultado` → `develop`
-- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/789
+- **PR:** https://github.com/onpremialabs/onprem-agent-factory/pull/789
 
 ## Qué se hizo
 

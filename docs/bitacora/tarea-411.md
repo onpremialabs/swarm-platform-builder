@@ -3,7 +3,7 @@
 ## 2026-10-21 — Completada ✅
 
 - **Rama:** `fix/val-004-pipeline-order` (apilada sobre `fix/bug-001-self-loop`)
-- **PR:** [#416](https://github.com/onpremialabs/swarm-platform-builder/pull/416) → `develop` (`Closes #411`)
+- **PR:** [#416](https://github.com/onpremialabs/onprem-agent-factory/pull/416) → `develop` (`Closes #411`)
 - **Origen:** informe de pruebas funcionales; plan `plan_fix_publicaciones.md`
 - **Dependencias:** #410 (comparte la capa de validación). Mergear después de #415.
 

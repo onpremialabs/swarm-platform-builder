@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-10
 - **Rama:** `docs/adr-0015-generador-proyectos` → `develop`
-- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/790
+- **PR:** https://github.com/onpremialabs/onprem-agent-factory/pull/790
 
 ## Qué se hizo
 

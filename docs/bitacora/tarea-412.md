@@ -3,7 +3,7 @@
 ## 2026-10-21 — Completada ✅ (verificación pendiente en navegador)
 
 - **Rama:** `fix/bug-003-delete-connections` (apilada sobre `fix/val-004-pipeline-order`)
-- **PR:** [#417](https://github.com/onpremialabs/swarm-platform-builder/pull/417) → `develop` (`Closes #412`)
+- **PR:** [#417](https://github.com/onpremialabs/onprem-agent-factory/pull/417) → `develop` (`Closes #412`)
 - **Origen:** informe de pruebas funcionales; plan `plan_fix_publicaciones.md`
 - **Dependencias:** #411 (al eliminar una conexión se revalida el grafo). Mergear después de #416.
 

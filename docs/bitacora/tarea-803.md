@@ -1,9 +1,9 @@
 # Tarea #803 — Los textos que pone la plataforma siguen el idioma del artículo
 
 - **Fecha:** 2026-12-10
-- **Issue:** [#803](https://github.com/onpremialabs/swarm-platform-builder/issues/803)
+- **Issue:** [#803](https://github.com/onpremialabs/onprem-agent-factory/issues/803)
 - **Rama:** `fix/803-textos-segun-idioma` → `develop`
-- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/804
+- **PR:** https://github.com/onpremialabs/onprem-agent-factory/pull/804
 
 ## Qué pasaba
 

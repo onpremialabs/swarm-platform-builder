@@ -1,9 +1,9 @@
 # Tarea #782 — En estilos numéricos, las citas del .tex/PDF apuntaban a la fuente equivocada
 
 - **Fecha:** 2026-12-10
-- **Issue:** [#782](https://github.com/onpremialabs/swarm-platform-builder/issues/782) (encontrado en la verificación de #708)
+- **Issue:** [#782](https://github.com/onpremialabs/onprem-agent-factory/issues/782) (encontrado en la verificación de #708)
 - **Rama:** `fix/782-numeracion-citas-latex` → `develop`
-- **PR:** [#783](https://github.com/onpremialabs/swarm-platform-builder/pull/783)
+- **PR:** [#783](https://github.com/onpremialabs/onprem-agent-factory/pull/783)
 
 ## Qué se hizo
 
