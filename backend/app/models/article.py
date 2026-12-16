@@ -31,6 +31,11 @@ class ArticleModel(Base):
     # from the allowlists in paper_layout; it overrides the format preset and the
     # project theme (SPEC-022/T11.2). Empty dict = inherit everything.
     theme = Column(JSON, default=dict, nullable=False)
+    # Tipo de paper (SPEC-046): `NULL` = el tipo por defecto de la plantilla. Solo lo cambia una
+    # ejecución del pipeline. Con él se guardan la descripción y los componentes de la ejecución.
+    paper_type = Column(String(50))
+    run_description = Column(Text)
+    components = Column(JSON(none_as_null=True))  # [{"name", "status": implemented|planned}]
     author_id = Column(SA_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     reviewer_id = Column(SA_UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
     cover_url = Column(String(1024))
@@ -109,6 +114,7 @@ class ArticleResponse(BaseModel):
     approved_by: UUID | None = None
     approved_at: datetime | None = None
     self_approved: bool = False
+    paper_type: str | None = None
 
     @field_validator('authors', mode='before')
     @classmethod

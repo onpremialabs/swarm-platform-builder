@@ -348,6 +348,8 @@ def make_node_wrapper(agent_name: str, run_fn):
         # `agent_runs` y no en `agent_run_steps`: un paso nuevo rompería `group_executions`.
         if state.get("plan_id"):
             input_data["plan_id"] = str(state["plan_id"])
+        if state.get("paper_type"):
+            input_data["paper_type"] = state["paper_type"]
 
         def log_fn(message: str, level: str = "info") -> None:
             """Emit a detailed SSE log event for this agent's execution."""
@@ -806,6 +808,8 @@ class Orchestrator:
         resume: bool = False,
         plan_id: Optional[uuid.UUID] = None,
         launch_notes: Optional[List[str]] = None,
+        paper_type: Optional[str] = None,
+        components: Optional[List[Dict[str, str]]] = None,
     ) -> Dict[str, Any]:
         """Execute the compiled LangGraph flow and return the final state.
 
@@ -862,6 +866,8 @@ class Orchestrator:
             agent_settings=agent_settings or {},
             context_description=context_description,
             article_outline=article_outline,
+            paper_type=paper_type,
+            components=components or [],
             plan_id=str(plan_id) if plan_id else None,
             unattended=plan_id is not None,
         )

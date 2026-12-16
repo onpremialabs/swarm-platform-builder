@@ -346,7 +346,10 @@ def params_of(agent_name: str, state: Dict[str, Any]) -> Dict[str, Any]:
         "scientific_format", "rag_collection", "rag_top_k", "graph_rag_enabled",
         "semantic_search_enabled",
     )
-    return {clave: ajustes[clave] for clave in interesantes if clave in ajustes}
+    params = {clave: ajustes[clave] for clave in interesantes if clave in ajustes}
+    if state.get("paper_type"):
+        params["paper_type"] = state["paper_type"]
+    return params
 
 
 # ── Lectura de la traza (SPEC-014 / T9.2 / AC2) ─────────────────────────────

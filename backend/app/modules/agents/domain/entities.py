@@ -64,6 +64,10 @@ class AgentState(TypedDict):
     # Optional context/focus description provided by the user when launching the pipeline
     context_description: str
     article_outline: str
+    # Tipo de paper de la ejecución (SPEC-046): identificador efectivo, o `None` si el proyecto
+    # no declara tipos. `components` es la lista que declaró la persona.
+    paper_type: Optional[str]
+    components: List[Dict[str, str]]
     # Human-in-the-loop coherence gate (revisor):
     coherent: bool                  # whether the revisor judged the draft coherent
     user_decision: Optional[str]    # "add_source" | "continue" | None (per revisor pass)

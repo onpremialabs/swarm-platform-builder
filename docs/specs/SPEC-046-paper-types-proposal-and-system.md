@@ -164,9 +164,17 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   `origin` es `literature`, `author`, `summary` o `bibliography`; cada sección `literature` tiene
   al menos una sub-pregunta con `{titulo}`; las secciones opcionales se marcan con `optional` y
   ocupan su lugar en la lista. El bloque exige `gate.structure` con títulos.
+  `requires_components: true` (T34.2; opcional, no en el tipo por defecto) marca los tipos que no
+  se ejecutan sin lista de componentes.
 - **Datos.** Columna `articles.paper_type` (nula = tipo por defecto), descripción de la ejecución
   y lista de componentes con estado, por migración Alembic. La descripción se guarda para que
   reevaluar la compuerta dé el mismo resultado.
+- **Ejecución** (T34.2, `platform/paper_run.py`). Sin `paper_type` se usa el del artículo; sin
+  `components`, la lista guardada (`[]` la vacía). Elegir el tipo por defecto guarda `NULL`. Una
+  reanudación usa lo guardado y rechaza con 409 un tipo distinto. La descripción guardada solo se
+  recupera con un tipo distinto del por defecto. Al cambiar de tipo, además de anular la
+  aprobación, el artículo en `published`, `approved` o `in_review` vuelve a `draft`, y el informe
+  de compuerta de otro tipo deja de estar vigente. Redactor = `writer_agents` del catálogo.
 - **API.** `AgentRunRequest` admite `paper_type` y `components` (máximo 50, con nombres de hasta
   200 caracteres). Un tipo no declarado → 422. Al lanzar un plan del planificador (SPEC-043) el
   tipo se elige igual, en el lanzamiento.

@@ -10,6 +10,7 @@ Declara los tipos de paper que un proyecto sabe producir y cuál se usa cuando n
         - id: design_proposal
           name: Propuesta de diseño
           min_sources: 3                 # opcional; sin él, `research.min_sources`
+          requires_components: true      # opcional; sin lista de componentes no se ejecuta
           sections:                      # en el orden en que van en el manuscrito
             - id: problem
               titles: {es: [Problema], en: [Problem]}
@@ -62,7 +63,7 @@ _KEYS_TYPE_REQUIRED = (
     "id", "name", "sections", "forbidden_sections", "subqueries",
     "writer_instructions", "review_criteria",
 )
-_KEYS_TYPE = _KEYS_TYPE_REQUIRED + ("min_sources",)
+_KEYS_TYPE = _KEYS_TYPE_REQUIRED + ("min_sources", "requires_components")
 _KEYS_SECTION = ("id", "titles", "origin", "optional")
 _KEYS_FORBIDDEN = ("id", "titles")
 _KEYS_SUBQUERY = ("section", "question")
@@ -105,6 +106,8 @@ class PaperType:
     review_criteria: Tuple[str, ...] = ()
     #: `None` = el mínimo del proyecto (`research.min_sources`).
     min_sources: Optional[int] = None
+    #: sin lista de componentes no se puede ejecutar con este tipo (AC8).
+    requires_components: bool = False
 
 
 @dataclass(frozen=True)
@@ -276,6 +279,8 @@ def _full_type(raw: dict, type_id: str, where: str) -> PaperType:
     owners: Dict[str, str] = {}
     sections = _sections(raw["sections"], f"{where}.sections", ids, owners)
     criteria = _list(raw["review_criteria"], f"{where}.review_criteria")
+    requires_components = raw.get("requires_components", False)
+    _require(isinstance(requires_components, bool), f"'{where}.requires_components' debe ser true o false")
     return PaperType(
         id=type_id,
         name=_text(raw["name"], f"{where}.name"),
@@ -287,6 +292,7 @@ def _full_type(raw: dict, type_id: str, where: str) -> PaperType:
         writer_instructions=_text(raw["writer_instructions"], f"{where}.writer_instructions"),
         review_criteria=tuple(_text(c, f"{where}.review_criteria") for c in criteria),
         min_sources=_min_sources(raw.get("min_sources"), f"{where}.min_sources"),
+        requires_components=requires_components,
     )
 
 

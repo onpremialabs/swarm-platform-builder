@@ -1,5 +1,6 @@
 """Agent run ORM model and DTOs."""
 from datetime import datetime
+from typing import Literal
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -25,6 +26,14 @@ class AgentRunModel(Base):
     finished_at = Column(DateTime)
 
 
+class RunComponent(BaseModel):
+    """Componente del sistema con el estado que declara la persona (SPEC-046/AC7, AC22)."""
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(..., min_length=1, max_length=200)
+    status: Literal["implemented", "planned"] = "planned"
+
+
 class AgentRunRequest(BaseModel):
     """Request for running the agent pipeline."""
     flow_sequence: list[str] = Field(default_factory=list)
@@ -35,6 +44,10 @@ class AgentRunRequest(BaseModel):
     # SPEC-043 / T31.5: ejecutar el plan aprobado. Con `plan_id` la secuencia sale del plan
     # y `flow_sequence` (si llega) se ignora; sin él, el comportamiento de siempre.
     plan_id: UUID | None = None
+    # SPEC-046: sin `paper_type` se usa el del artículo (o el por defecto). `components`
+    # ausente conserva la lista guardada; `[]` la vacía.
+    paper_type: str | None = None
+    components: list[RunComponent] | None = Field(default=None, max_length=50)
 
 
 class AgentRunDetailResponse(BaseModel):
