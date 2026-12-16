@@ -39,8 +39,12 @@ async def latest_report(session: AsyncSession, article_id: UUID) -> Optional[Pub
 
 
 def is_current(report: Optional[PublicationGateReportModel], article: ArticleModel) -> bool:
-    """¿El informe describe el texto actual del artículo?"""
-    return report is not None and report.text_sha256 == text_sha256(article.body)
+    """¿El informe describe el texto actual del artículo y su tipo de paper (SPEC-046/AC13)?"""
+    return (
+        report is not None
+        and report.text_sha256 == text_sha256(article.body)
+        and (report.criteria or {}).get("paper_type") == getattr(article, "paper_type", None)
+    )
 
 
 async def _run_judge(citations, config: GateConfig, agent_settings, judge_call, progress=None) -> None:
@@ -105,6 +109,8 @@ async def evaluate_and_store(
         # La revisión que acompañó a este texto: `can_publish` la lee de aquí, porque
         # fuera del pipeline ya no queda rastro de ella (SPEC-032/AC10).
         criteria["review"] = review
+    if getattr(article, "paper_type", None):
+        criteria["paper_type"] = article.paper_type
     row = PublicationGateReportModel(
         article_id=article.id,
         run_id=run_id,

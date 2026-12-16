@@ -39,7 +39,8 @@ def gate_problem(article: Any, report: Any) -> Optional[Denial]:
                       "El artículo no tiene informe de compuerta: hay que evaluarlo antes de aprobar")
     if not is_current(report, article):
         return Denial(409, "text_changed",
-                      "El texto cambió desde la última evaluación de la compuerta: hay que reevaluarlo")
+                      "El texto o el tipo de paper cambió desde la última evaluación de la compuerta: "
+                      "hay que reevaluarlo")
     if not (report.criteria or {}).get("passed", False):
         return Denial(409, "gate_blockers",
                       "El último informe de la compuerta tiene bloqueantes")

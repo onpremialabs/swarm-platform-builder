@@ -42,6 +42,7 @@ from app.modules.agents.domain import pipeline_templates
 from app.platform.generator import get_catalog
 from app.platform.projects import generated
 from app.platform.projects.resolution import slug_for_project
+from app.platform import paper_run
 from app.platform.flow_validation import blocking, relax_dependencies, validate_sequence
 from app.core.stream_auth import issue_ticket, consume_ticket
 from app.modules.agents.application.use_cases import (
@@ -1012,7 +1013,9 @@ async def _comprobar_modelos(session, project, secuencia, agent_settings, modelo
             secuencia, ajustes, agents=paquete.agents, judge=juez)
 
 
-async def _resolver_plan_a_lanzar(session, article, project, req, token_data, resume, x_project_id):
+async def _resolver_plan_a_lanzar(
+    session, article, project, req, token_data, resume, x_project_id, paper,
+):
     """Plan aprobado a ejecutar y avisos del lanzamiento (SPEC-043 / T31.5, AC7).
 
     Fija `req.flow_sequence` a la del plan: lo que mande el cliente se ignora con aviso en el
@@ -1045,6 +1048,9 @@ async def _resolver_plan_a_lanzar(session, article, project, req, token_data, re
         catalogo, rag = await _catalogo_y_rag(session, project, secuencia)
         validacion = validate_plan(secuencia, catalogo, bool((article.body or "").strip()))
         motivos = plan_launch.denial_reasons(validacion, rag)
+        sin_redactor = paper.writer_missing(secuencia, catalogo.writer_agents, article.body)
+        if sin_redactor:
+            motivos = [*motivos, {"rule": sin_redactor.code, "message": sin_redactor.message}]
         if motivos:
             await plan_launch.record_launch(
                 session, fila, by=usuario_id, outcome="denied", resume=resume, sequence=secuencia,
@@ -1110,12 +1116,20 @@ async def run_agent_pipeline(
     usuario = await usuario_actual(session, token_data)
     project = await load_project_context(session, usuario, article.project_id)
 
+    # El tipo de paper (SPEC-046) se resuelve antes que nada: un tipo no declarado o una lista
+    # que falta no deja rastro (ni siquiera el lanzamiento de un plan) ni corre ningún agente.
+    paquete = pipeline_templates.package(await slug_for_project(session, project.project_id))
+    try:
+        paper = paper_run.resolve(article, paquete.paper_types, req, resume)
+    except paper_run.PaperRunError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail)
+
     plan_row = None
     launch_notes: list[str] = []
     model_warnings: list[str] = []
     if req.plan_id is not None:
         plan_row, launch_notes, model_warnings = await _resolver_plan_a_lanzar(
-            session, article, project, req, token_data, resume, x_project_id)
+            session, article, project, req, token_data, resume, x_project_id, paper)
     elif not req.flow_sequence:
         raise HTTPException(status_code=422, detail="Indica flow_sequence o un plan_id")
 
@@ -1124,7 +1138,7 @@ async def run_agent_pipeline(
     if not resume and plan_row is None:
         issues = validate_sequence(
             req.flow_sequence,
-            pipeline_templates.package(await slug_for_project(session, project.project_id)).flow_rules,
+            paquete.flow_rules,
             existing_output=bool((article.body or "").strip()),
         )
         if not settings.FLOW_RULES_ENFORCE:
@@ -1138,6 +1152,11 @@ async def run_agent_pipeline(
                     "issues": [issue.as_dict() for issue in errors],
                 },
             )
+        from app.platform.planner import build_catalog
+        sin_redactor = paper.writer_missing(
+            req.flow_sequence, build_catalog(paquete).writer_agents, article.body)
+        if sin_redactor:
+            raise HTTPException(status_code=sin_redactor.status, detail=sin_redactor.detail)
 
     # Antes de lanzar nada (#732): un modelo sin descargar fallaba a mitad del pipeline.
     # Con plan ya se comprobó en `_resolver_plan_a_lanzar`.
@@ -1163,6 +1182,14 @@ async def run_agent_pipeline(
         session.add(article)
         await session.commit()
 
+    # Guarda el tipo, la descripción y los componentes; si el tipo cambia, anula la aprobación
+    # (SPEC-046/AC13). Una reanudación usa lo guardado y no escribe nada.
+    if not resume:
+        paper.apply_to(article)
+        session.add(article)
+        await session.commit()
+    context_description = paper.description
+
     # Use provided keywords if given; otherwise extract from title as fallback
     title = article.title
     if req.keywords:
@@ -1173,12 +1200,12 @@ async def run_agent_pipeline(
             keywords = ["scientific", "research"]
 
     # Prepend context description to the initial research data if provided
-    if req.context_description:
+    if context_description:
         # Inject into agent_settings so investigador can use it
         req.agent_settings.setdefault("investigador", {})
         existing = req.agent_settings["investigador"].get("context_hint", "")
         if not existing:
-            req.agent_settings["investigador"]["context_hint"] = req.context_description
+            req.agent_settings["investigador"]["context_hint"] = context_description
 
     # Load stored agent profiles and merge into agent_settings as fallback.
     # This ensures persisted values (e.g. target_word_count, output_language)
@@ -1267,7 +1294,9 @@ async def run_agent_pipeline(
         scientific_format=scientific_format,
         flow_sequence=req.flow_sequence,
         agent_settings=req.agent_settings,
-        context_description=req.context_description,
+        context_description=context_description,
+        paper_type=paper.effective_type,
+        components=paper.components,
         # Pass existing body so re-runs (e.g. only revisor+formateador) start with
         # the already-generated content instead of an empty draft.
         initial_draft_text=article.body or "",
