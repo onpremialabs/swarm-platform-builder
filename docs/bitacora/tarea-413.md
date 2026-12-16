@@ -3,7 +3,7 @@
 ## 2026-10-21 — Completada ✅ (causa probable, pendiente de confirmar en navegador)
 
 - **Rama:** `fix/bug-005-volver-un-clic`
-- **PR:** [#418](https://github.com/onpremialabs/swarm-platform-builder/pull/418) → `develop` (`Closes #413`)
+- **PR:** [#418](https://github.com/onpremialabs/onprem-agent-factory/pull/418) → `develop` (`Closes #413`)
 - **Origen:** informe de pruebas funcionales; plan `plan_fix_publicaciones.md`
 - **Dependencias:** ninguna.
 

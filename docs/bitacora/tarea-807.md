@@ -1,9 +1,9 @@
 # Tarea #807 — Acciones del artículo: Vista previa, Trazabilidad y Pipeline
 
 - **Fecha:** 2026-12-10
-- **Issue:** [#807](https://github.com/onpremialabs/swarm-platform-builder/issues/807)
+- **Issue:** [#807](https://github.com/onpremialabs/onprem-agent-factory/issues/807)
 - **Rama:** `fix/acciones-del-articulo` → `develop`
-- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/808
+- **PR:** https://github.com/onpremialabs/onprem-agent-factory/pull/808
 
 ## Qué se hizo
 

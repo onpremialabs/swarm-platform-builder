@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-10
 - **Issue:** #819 (sigue abierto)
 - **Rama:** sec/819-excepcion-orjson
-- **PR:** https://github.com/onpremialabs/swarm-platform-builder/pull/820
+- **PR:** https://github.com/onpremialabs/onprem-agent-factory/pull/820
 
 ## Qué se hizo
 

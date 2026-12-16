@@ -24,7 +24,7 @@ vivo desde los tokens.
 ## De dónde salen los valores
 
 La fuente de verdad **no** está en `docs/`: es
-[`frontend/ds/colors_and_type.css`](https://github.com/onpremialabs/swarm-platform-builder/blob/develop/frontend/ds/colors_and_type.css),
+[`frontend/ds/colors_and_type.css`](https://github.com/onpremialabs/onprem-agent-factory/blob/develop/frontend/ds/colors_and_type.css),
 el archivo que importa la aplicación. Esta página usa una **copia idéntica** que deja
 junto a ella:
 

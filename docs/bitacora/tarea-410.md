@@ -3,7 +3,7 @@
 ## 2026-10-21 — Completada ✅
 
 - **Rama:** `fix/bug-001-self-loop`
-- **PR:** [#415](https://github.com/onpremialabs/swarm-platform-builder/pull/415) → `develop` (`Closes #410`)
+- **PR:** [#415](https://github.com/onpremialabs/onprem-agent-factory/pull/415) → `develop` (`Closes #410`)
 - **Origen:** informe de pruebas funcionales (Pantoja, Molina); plan `plan_fix_publicaciones.md`
 - **Dependencias:** ninguna. VAL-004 (#411) se apila sobre esta rama.
 

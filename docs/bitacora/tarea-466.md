@@ -4,15 +4,15 @@
 
 - **Rama:** `chore/repo-onpremialabs`
 - **PR:** la de esta rama → `develop` (`Closes #466`)
-- **Origen:** el repositorio vive en `onpremialabs/swarm-platform-builder`; la cuenta `luxinopanyvino` ya no existe ni debe volver a usarse. El
+- **Origen:** el repositorio vive en `onpremialabs/onprem-agent-factory`; la cuenta `luxinopanyvino` ya no existe ni debe volver a usarse. El
   remoto local aún apuntaba al nombre antiguo y, al redirigir, las ramas empujadas no llegaban a la PR a tiempo (la CI de #465 no arrancó
   con el commit nuevo).
 
 ### Qué se hizo y dónde
 
-- **Remoto local:** `origin` → `https://github.com/onpremialabs/swarm-platform-builder.git` (configuración de cada clon, no se versiona).
+- **Remoto local:** `origin` → `https://github.com/onpremialabs/onprem-agent-factory.git` (configuración de cada clon, no se versiona).
 - **Agentes y comandos de desarrollo** (`.claude/agents/sdd-sync.md`, `task-runner.md`, `.claude/commands/resolve-task.md`): el `--repo` de los
-  `gh` pasa a `onpremialabs/swarm-platform-builder`.
+  `gh` pasa a `onpremialabs/onprem-agent-factory`.
 - **`.github/CODEOWNERS`** y **`claude-daily-digest.yml`** (`DIGEST_RECIPIENT`): propietario `@onpremialabs`.
 - **Scripts** (`build_onboarding.py`, `seed_github_project.py`, `delete_github_project.py`), **README**, la página de onboarding generada y tres
   bitácoras antiguas: enlaces a issues y proyectos con el propietario nuevo.
@@ -21,7 +21,7 @@
 ### Definition of Done
 
 - [x] Ninguna referencia a `luxinopanyvino` en el árbol versionado.
-- [ ] La CI de esta PR corre contra `onpremialabs/swarm-platform-builder`.
+- [ ] La CI de esta PR corre contra `onpremialabs/onprem-agent-factory`.
 
 ### Fuera de alcance / notas
 
