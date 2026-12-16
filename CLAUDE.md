@@ -8,9 +8,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 El proyecto de sistema es **Paper científico**; **Publicaciones** es la página pública donde se
 publica, y también un tipo de proyecto: un pipeline de 5 agentes
 (investigador → redactor → revisor → formateador → publicador) para producir
-artículos científicos. El README documenta exhaustivamente el producto, la API y
-el pipeline editorial; **no lo repitas aquí** — consúltalo cuando trabajes en esa
-funcionalidad.
+artículos científicos. El producto y el pipeline editorial están en
+`docs/guide/pipeline.md` y la API en `docs/api/endpoints.md`; **no lo repitas aquí** —
+consúltalos cuando trabajes en esa funcionalidad.
 
 Dos sentidos de "agente" conviven en el repo, no los confundas:
 - **Agentes de producto**: perfiles en BD + `backend/app/agents/*.agent.md`,
