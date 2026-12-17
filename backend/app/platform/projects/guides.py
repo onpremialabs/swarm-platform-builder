@@ -10,6 +10,7 @@ crear un proyecto desde la plantilla.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Tuple
 
@@ -23,9 +24,26 @@ class ReportingGuide:
     id: str
     name: str
     study_type: str
+    #: ids de tipo de estudio a los que aplica (T21.2 / SPEC-033 AC2); lo que el autor elige.
+    study_types: Tuple[str, ...]
     reference: str
     sections: Tuple[str, ...]
     agents: Tuple[str, ...]
+
+
+_ID = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+
+
+@dataclass(frozen=True)
+class GuideItem:
+    """Unidad de la guía que se asocia a un artículo: un grupo de ítems de la guía oficial.
+
+    Es la **sección** de la guía (no se transcriben los ítems de la guía oficial); `ref` es
+    estable (`<guía>:<sección>`) para que la compuerta (T21.6) mida cobertura por ella.
+    """
+    guide_id: str
+    section: str
+    ref: str
 
 
 def _texto(crudo: Dict[str, Any], clave: str, donde: str) -> str:
@@ -56,6 +74,17 @@ def parse_guides(crudo: Any, agentes: Iterable[str]) -> Tuple[ReportingGuide, ..
         if (not isinstance(secciones, list) or not secciones
                 or not all(isinstance(s, str) and s.strip() for s in secciones)):
             raise GuidesConfigError(f"{donde}: 'sections' debe ser una lista no vacía de textos")
+        tipos = entrada.get("study_types")
+        if (not isinstance(tipos, list) or not tipos
+                or not all(isinstance(t, str) and _ID.match(t) for t in tipos)
+                or len(set(tipos)) != len(tipos)):
+            raise GuidesConfigError(
+                f"{donde}: 'study_types' debe ser una lista no vacía, sin repetidos, de ids "
+                "en minúsculas (a-z, 0-9, _ y -)"
+            )
+        secciones = [s.strip() for s in secciones]
+        if len(set(secciones)) != len(secciones):
+            raise GuidesConfigError(f"{donde}: 'sections' tiene secciones repetidas")
         destino = entrada.get("agents") or []
         if not isinstance(destino, list) or not destino:
             raise GuidesConfigError(f"{donde}: 'agents' debe nombrar al menos un agente")
@@ -68,11 +97,30 @@ def parse_guides(crudo: Any, agentes: Iterable[str]) -> Tuple[ReportingGuide, ..
             id=gid,
             name=_texto(entrada, "name", donde),
             study_type=_texto(entrada, "study_type", donde),
+            study_types=tuple(tipos),
             reference=_texto(entrada, "reference", donde),
-            sections=tuple(s.strip() for s in secciones),
+            sections=tuple(secciones),
             agents=tuple(destino),
         ))
     return tuple(guias)
+
+
+def study_type_options(guias: Iterable[ReportingGuide]) -> Tuple[str, ...]:
+    """Tipos de estudio que el catálogo sabe ofrecer, en orden de declaración y sin repetir."""
+    vistos: List[str] = []
+    for g in guias:
+        vistos.extend(t for t in g.study_types if t not in vistos)
+    return tuple(vistos)
+
+
+def guides_for_study_type(guias: Iterable[ReportingGuide], study_type: str) -> Tuple[ReportingGuide, ...]:
+    """Solo las guías aplicables al tipo de estudio elegido; `()` si ninguna (o id desconocido)."""
+    return tuple(g for g in guias if study_type in g.study_types)
+
+
+def items_of(guia: ReportingGuide) -> Tuple[GuideItem, ...]:
+    """Los ítems (grupos de la guía) que quedan asociados al artículo al elegir `guia`."""
+    return tuple(GuideItem(guia.id, sec, f"{guia.id}:{sec}") for sec in guia.sections)
 
 
 def render_for_agent(guias: Iterable[ReportingGuide], agente: str) -> str:
