@@ -286,7 +286,9 @@
       "pipelineFailed": "Pipeline failed: {error}",
       "started": "▶ {agent} started",
       "stoppedAbstained": "Pipeline stopped because the Researcher abstained",
-      "unknownError": "unknown error"
+      "unknownError": "unknown error",
+      "coverageGap_one": "Notice: {count} section without substantive evidence.",
+      "coverageGap_other": "Notice: {count} sections without substantive evidence."
     },
     "noPublisher": "The pipeline does not include a publisher. Assign a reviewer to validate the article.",
     "preview": {
@@ -324,7 +326,14 @@
     },
     "uploadSource": "Upload another source and retry",
     "viewArticle": "View article",
-    "viewDraft": "View draft"
+    "viewDraft": "View draft",
+    "paperRunError": {
+      "components_required": "No agent was run: the paper type needs the list of components. Go back to the designer and add it before running.",
+      "description_required": "No agent was run: the paper type needs a description of what is proposed or described. Go back to the designer and write it before running.",
+      "unknown_paper_type": "No agent was run: the project does not declare the chosen paper type.",
+      "paper_type_needs_writer": "No agent was run: the article is already written and changing its type needs a flow that includes a writer agent.",
+      "paper_type_changed_on_resume": "No agent was run: a resume uses the run's type. To change it, run again."
+    }
   },
   "gate": {
     "andMore": "… and {count} more",
@@ -864,5 +873,30 @@
     },
     "title": "Traceability and observability",
     "waitingEvents": "Waiting for pipeline events…"
+  },
+  "coverage": {
+    "title_one": "{count} section without evidence.",
+    "title_other": "{count} sections without evidence.",
+    "body": "The sources provide no substantive evidence for them: the text says so and invents no citations. The pipeline did not stop.",
+    "queries": "Queries that would be searched:",
+    "checking": "Checking whether literature search is available…",
+    "configError": "Literature search could not be checked.",
+    "retry": "Retry",
+    "disabled": "Candidate search is not available: {reason}",
+    "disabledDefault": "it is disabled in this environment.",
+    "search": "Search verified candidates",
+    "searching": "Searching and verifying…",
+    "searchError": "The search could not be completed.",
+    "someFailed": "A search failed; review the candidates that did arrive.",
+    "noNew": "No new verified candidates were found.",
+    "newCandidates_one": "{count} new verified candidate.",
+    "newCandidates_other": "{count} new verified candidates.",
+    "alreadyIn_one": "{count} was already in the library.",
+    "alreadyIn_other": "{count} were already in the library.",
+    "nextSteps": "Nothing is cited unless you accept it: candidates stay in the library until you accept them in Documents, and the text only uses them after a re-run.",
+    "nextAfterSearch": "The candidates are not cited yet. Accept the ones you want in Documents and re-run so the text takes them into account.",
+    "review": "Review candidates in Documents",
+    "rerun": "Re-run with the accepted candidates",
+    "rerunWhenDone": "You can re-run when this run finishes."
   }
 }

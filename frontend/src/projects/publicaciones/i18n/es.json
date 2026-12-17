@@ -286,7 +286,9 @@
       "pipelineFailed": "Pipeline fallido: {error}",
       "started": "▶ {agent} iniciado",
       "stoppedAbstained": "Pipeline detenido por abstención del Investigador",
-      "unknownError": "error desconocido"
+      "unknownError": "error desconocido",
+      "coverageGap_one": "Aviso: {count} sección sin evidencia sustantiva.",
+      "coverageGap_other": "Aviso: {count} secciones sin evidencia sustantiva."
     },
     "noPublisher": "El pipeline no incluye un publicador. Asigna un revisor para validar el artículo.",
     "preview": {
@@ -324,7 +326,14 @@
     },
     "uploadSource": "Subir otra fuente y reintentar",
     "viewArticle": "Ver artículo",
-    "viewDraft": "Ver borrador"
+    "viewDraft": "Ver borrador",
+    "paperRunError": {
+      "components_required": "No se lanzó ningún agente: el tipo de paper necesita la lista de componentes. Vuelve al diseñador y añádela antes de ejecutar.",
+      "description_required": "No se lanzó ningún agente: el tipo de paper necesita una descripción de lo que se propone o se describe. Vuelve al diseñador y escríbela antes de ejecutar.",
+      "unknown_paper_type": "No se lanzó ningún agente: el proyecto no declara el tipo de paper elegido.",
+      "paper_type_needs_writer": "No se lanzó ningún agente: el artículo ya está redactado y para cambiar su tipo el flujo debe incluir un agente que lo redacte.",
+      "paper_type_changed_on_resume": "No se lanzó ningún agente: una reanudación usa el tipo de la ejecución. Para cambiarlo, vuelve a ejecutar."
+    }
   },
   "gate": {
     "andMore": "… y {count} más",
@@ -864,5 +873,30 @@
     },
     "title": "Trazabilidad y observabilidad",
     "waitingEvents": "Esperando eventos del pipeline…"
+  },
+  "coverage": {
+    "title_one": "{count} sección sin evidencia.",
+    "title_other": "{count} secciones sin evidencia.",
+    "body": "Las fuentes no aportan evidencia sustantiva para ellas: el texto lo dice y no inventa citas. El pipeline no se detuvo.",
+    "queries": "Consultas con las que se buscaría:",
+    "checking": "Comprobando si la búsqueda de literatura está disponible…",
+    "configError": "No se pudo comprobar la búsqueda de literatura.",
+    "retry": "Reintentar",
+    "disabled": "La búsqueda de candidatos no está disponible: {reason}",
+    "disabledDefault": "está desactivada en este entorno.",
+    "search": "Buscar candidatos verificados",
+    "searching": "Buscando y verificando…",
+    "searchError": "No se pudo completar la búsqueda.",
+    "someFailed": "Alguna búsqueda falló; revisa los candidatos que sí llegaron.",
+    "noNew": "No se encontraron candidatos nuevos verificados.",
+    "newCandidates_one": "{count} candidato nuevo verificado.",
+    "newCandidates_other": "{count} candidatos nuevos verificados.",
+    "alreadyIn_one": "{count} ya estaba en la biblioteca.",
+    "alreadyIn_other": "{count} ya estaban en la biblioteca.",
+    "nextSteps": "Nada se cita sin que lo aceptes: los candidatos quedan en la biblioteca hasta que los aceptes en Documentos, y para que el texto los use hay que reejecutar.",
+    "nextAfterSearch": "Los candidatos no se citan todavía. Acepta en Documentos los que quieras usar y reejecuta para que el texto los tenga en cuenta.",
+    "review": "Revisar candidatos en Documentos",
+    "rerun": "Reejecutar con los candidatos aceptados",
+    "rerunWhenDone": "Podrás reejecutar cuando termine esta ejecución."
   }
 }

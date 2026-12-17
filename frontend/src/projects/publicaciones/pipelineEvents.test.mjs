@@ -30,3 +30,31 @@ test('solo los pasos en espera pasan a no ejecutado', () => {
   ]);
   assert.deepEqual(out.map((s) => s.status), ['abstained', 'not_run', 'completed']);
 });
+
+import { coverageGapSections, isCoverageGapEvent, mergeCoverageGaps } from './pipelineEvents.js';
+
+test('coverage_gap: se reconoce y se sanean las secciones y sus consultas', () => {
+  assert.equal(isCoverageGapEvent({ type: 'coverage_gap' }), true);
+  assert.equal(isCoverageGapEvent({ type: 'done' }), false);
+  const secciones = coverageGapSections({
+    type: 'coverage_gap',
+    sections: [
+      { section: 'problem', label: 'Problema', queries: ['q1', ' q1 ', '', 3, 'q2'] },
+      { section: 'related_work', queries: undefined },
+      { label: 'sin id' },
+      null,
+    ],
+  });
+  assert.deepEqual(secciones, [
+    { section: 'problem', label: 'Problema', queries: ['q1', 'q2'] },
+    { section: 'related_work', label: 'related_work', queries: [] },
+  ]);
+  assert.deepEqual(coverageGapSections({}), []);
+  assert.deepEqual(coverageGapSections({ sections: 'x' }), []);
+});
+
+test('coverage_gap: una reejecución sustituye la sección en vez de duplicarla', () => {
+  const a = [{ section: 'a', label: 'A', queries: ['x'] }, { section: 'b', label: 'B', queries: [] }];
+  const b = [{ section: 'a', label: 'A', queries: ['y'] }];
+  assert.deepEqual(mergeCoverageGaps(a, b).map((s) => [s.section, s.queries]), [['a', ['y']], ['b', []]]);
+});

@@ -224,6 +224,20 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   confirma. Mientras #841 no exista, la escribe a mano.
 - **Cambio de tipo.** El tipo de un artículo ya redactado solo cambia reejecutando el pipeline,
   y eso anula la aprobación.
+- **Interfaz del modal (T34.5).** Los tipos salen de `GET /api/v1/flows/paper-types`, que lee
+  `paper_types` del proyecto activo (lista vacía si no declara); el modal no nombra ningún tipo.
+  El selector aparece solo con más de un tipo. La lista de componentes se ofrece con los tipos
+  distintos del por defecto; el que declara `requires_components` la exige y todo tipo propio
+  exige descripción. Se comprueba **antes** de crear el artículo, así que sin lista no hay
+  artículo ni ejecución (AC8); el 422 del servidor queda como red de seguridad y las pantallas de
+  ejecución lo explican. Los límites (50 componentes, 200 caracteres) los sirve esa misma
+  respuesta. El tipo y la lista se recuerdan con lo último escrito, por persona y proyecto.
+  El nombre del tipo es el de la plantilla y no se traduce.
+- **Oferta de candidatos (T34.5).** El evento `coverage_gap` se pinta en las dos pantallas con
+  stream. Buscar es una acción de la persona sobre las consultas de cada sección y solo crea
+  candidatos en la biblioteca; aceptarlos se hace en Documentos y para que cuenten hay que
+  reejecutar. El aviso viaja por SSE y no se guarda: al salir de la pantalla el panel se pierde y
+  queda lo que lista el informe de la compuerta.
 
 ## 5. Riesgos y mitigaciones
 
