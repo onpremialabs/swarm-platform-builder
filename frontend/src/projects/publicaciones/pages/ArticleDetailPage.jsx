@@ -12,6 +12,7 @@ import { agentsApi } from '../../../platform/api/agents';
 import { articlesApi } from '../api/articles';
 import toast from 'react-hot-toast';
 import AuthorProposalCard from '../components/AuthorProposalCard';
+import ProposalTablesPanel from '../components/ProposalTablesPanel';
 import GateReportPanel from '../components/GateReportPanel';
 import PipelineStages from '../components/PipelineStages';
 import ExportMenu from '../components/ExportMenu';
@@ -67,6 +68,7 @@ export default function ArticleDetailPage() {
   const { user } = useAuthStore();
   const { currentArticle, fetchArticle, approveArticle, rejectArticle, assignReviewer, updateArticle, publishArticle, error,
     gateReport, fetchGateReport, reevaluateGate, setSourceDoi, declareResponsibleAuthor } = useArticleStore();
+  const [proposalInfo, setProposalInfo] = useState(null);
   const [gateLoading, setGateLoading] = useState(true);
   const [gateError, setGateError] = useState(null);
   const [runs, setRuns] = useState([]);
@@ -437,6 +439,12 @@ export default function ArticleDetailPage() {
         {/* Por qué este resultado (SPEC-014 / T9.2). Debajo del cuerpo y no en la
             barra lateral: la traza es contenido ancho —línea de tiempo, fuentes,
             comentarios del revisor— y en 280 px no se lee. */}
+        {isAuthor && article.status !== 'published' && proposalInfo && (
+          <div className="card">
+            <ProposalTablesPanel articleId={article.id} refreshKey={proposalInfo.uploaded_at} />
+          </div>
+        )}
+
         <ExplainPanel articleId={id} />
 
         </div>{/* /columna principal */}
@@ -462,7 +470,7 @@ export default function ArticleDetailPage() {
           )}
 
           {isAuthor && article.status !== 'published' && (
-            <AuthorProposalCard articleId={article.id} />
+            <AuthorProposalCard articleId={article.id} onChange={setProposalInfo} />
           )}
 
           {/* Compuerta de publicación y autor responsable (SPEC-032) */}

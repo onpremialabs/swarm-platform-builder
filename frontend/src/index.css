@@ -2151,3 +2151,44 @@ textarea.input { resize: vertical; min-height: 80px; line-height: var(--leading-
   .metrics-exec-thead { display: none; }
   .metrics-exec-row { grid-template-columns: 1fr auto; }
 }
+
+/* ── Tablas de la propuesta del autor (SPEC-046 / T34.8) ── */
+.proposal-tables { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); }
+.proposal-tables-title { font-weight: var(--weight-semibold); font-size: var(--font-size-sm); color: var(--text-primary); }
+.proposal-tables-summary { font-size: var(--font-size-xs); color: var(--text-secondary); }
+.proposal-table-hint { display: block; font-size: var(--font-size-xs); color: var(--text-muted); }
+.proposal-table {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+.proposal-table-summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3); cursor: pointer; font-size: var(--font-size-sm);
+}
+.proposal-table-name { font-weight: var(--weight-semibold); color: var(--text-primary); }
+.proposal-table-meta { font-size: var(--font-size-xs); color: var(--text-muted); }
+.proposal-table-body {
+  display: flex; flex-direction: column; gap: var(--space-3);
+  padding: var(--space-3); border-top: 1px solid var(--border-subtle);
+}
+.proposal-table-note {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
+  background: var(--warning-bg); color: var(--warning); font-size: var(--font-size-xs);
+}
+.proposal-table-note-error { background: var(--error-bg); color: var(--error); }
+.proposal-table-raw pre {
+  max-height: 200px; overflow: auto; margin: var(--space-2) 0 0; padding: var(--space-2);
+  background: var(--bg-inset); border-radius: var(--radius-md);
+  font-size: var(--font-size-xs); color: var(--text-secondary); white-space: pre-wrap;
+}
+.proposal-grid-wrap { overflow-x: auto; border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+.proposal-grid { border-collapse: collapse; width: 100%; font-size: var(--font-size-xs); }
+.proposal-grid th, .proposal-grid td { padding: var(--space-1); border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+.proposal-grid th { background: var(--bg-inset); text-align: left; min-width: 7rem; }
+.proposal-grid .input { padding: var(--space-1) var(--space-2); font-size: var(--font-size-xs); }
+.proposal-table-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.proposal-table-place { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+.proposal-table-check { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--font-size-sm); color: var(--text-primary); padding-top: var(--space-5); }
+@media (max-width: 640px) { .proposal-table-place { grid-template-columns: 1fr; } .proposal-table-check { padding-top: 0; } }

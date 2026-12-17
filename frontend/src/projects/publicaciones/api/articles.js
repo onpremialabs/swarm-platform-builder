@@ -34,6 +34,14 @@ export const articlesApi = {
     }).then(r => r.data);
   },
   deleteProposal: (id) => api.delete(`/api/v1/articles/${id}/proposal`),
+  // Tablas de la propuesta (SPEC-046/T34.8): se revisan antes de ejecutar y la revisión se guarda.
+  getProposalTables: (id, paperType) =>
+    api.get(`/api/v1/articles/${id}/proposal/tables`, { params: paperType ? { paper_type: paperType } : {} })
+      .then(r => r.data),
+  reviewProposalTable: (id, tableId, changes) =>
+    api.patch(`/api/v1/articles/${id}/proposal/tables/${tableId}`, changes).then(r => r.data),
+  discardProposalTables: (id, ids) =>
+    api.post(`/api/v1/articles/${id}/proposal/tables/discard`, { ids }).then(r => r.data),
   // Autor humano responsable (FW V13): sin él no se puede aprobar.
   setResponsibleAuthor: (id, userId) =>
     api.put(`/api/v1/articles/${id}/responsible-author`, { user_id: userId }).then(r => r.data),

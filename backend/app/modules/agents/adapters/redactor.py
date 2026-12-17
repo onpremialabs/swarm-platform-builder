@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 
 from app.core.config import settings
 from app.platform.capabilities.binding import provider
@@ -11,7 +11,7 @@ from app.platform import citations as citas
 from app.platform.citation_attribution import check_source_attribution
 from app.platform.statistical_support import check_statistical_support
 from app.platform.capabilities import subqueries as citas_cobertura
-from app.platform import author_proposal, component_status, draft_integrity, explainability, paper_type_rules, prompt_trim, review_budget
+from app.platform import author_proposal, author_tables, component_status, draft_integrity, explainability, paper_type_rules, prompt_trim, review_budget
 from app.platform.llm import (
     call_llm, call_llm_stream, enlarge_output_budget, last_stop_reason,
     reset_stop_reason, resolve_agent_max_output_tokens, resolve_agent_model,
@@ -168,14 +168,29 @@ _ORIGIN_RULES = {
 }
 
 
-def _type_block(paper_type, language: str) -> str:
-    """Las secciones del tipo, en orden y con el origen de cada una (AC4, AC5, AC20)."""
+def _type_block(paper_type, language: str, measurements: Optional[bool] = None) -> str:
+    """Las secciones del tipo, en orden y con el origen de cada una (AC4, AC5, AC20).
+
+    `measurements` dice si el autor aportó tablas de mediciones (T34.8, AC18): la sección que las
+    recibe existe solo entonces, y las tablas las inserta la plataforma. `None` = no se sabe.
+    """
     es = language == "es"
     rules = _ORIGIN_RULES["es" if es else "en"]
     lines = []
     for section in paper_type_rules.written_sections(paper_type):
         line = f"## {paper_type_rules.title(section, language)} — {rules[section.origin]}"
-        if section.optional:
+        if section.measurements and measurements is not None:
+            if measurements:
+                line += (" (OPCIONAL: inclúyela en este lugar con un párrafo breve que presente las tablas "
+                         "de mediciones del autor; la plataforma inserta las tablas, no las copies ni "
+                         "repitas sus cifras)" if es else
+                         " (OPTIONAL: include it here with a short paragraph introducing the author's "
+                         "measurement tables; the platform inserts the tables, do not copy them or "
+                         "repeat their figures)")
+            else:
+                line += (" (NO la escribas: el autor no aportó mediciones)" if es else
+                         " (do NOT write it: the author gave no measurements)")
+        elif section.optional:
             line += (" (OPCIONAL: inclúyela en este lugar solo si el material del autor aporta datos "
                      "para ella; si no, omítela)" if es else
                      " (OPTIONAL: include it here only if the author material has data for it; "
@@ -314,6 +329,19 @@ async def run_redactor(state: Dict[str, Any]) -> Dict[str, Any]:
     # Secciones sin evidencia sustantiva (SPEC-034/AC18): se declaran al modelo como hueco, también
     # con plantilla propia del autor, y se le prohíbe rellenarlas con conocimiento propio.
     paper_type = paper_type_rules.type_of_state(state)
+    # T34.8: tablas de la propuesta que revisó la persona; las inserta la plataforma, no el modelo.
+    tablas_autor = state.get("author_tables") or []
+    secciones_tabla: list = []
+    if tablas_autor or paper_type is not None:
+        from app.modules.agents.domain import pipeline_templates as _plantillas
+        from app.platform.projects.resolution import slug_from_state as _slug
+        try:
+            secciones_tabla = author_tables.target_sections(
+                _plantillas.package(_slug(state)), state.get("paper_type"))
+        except KeyError:
+            secciones_tabla = []
+    medidas = (author_tables.has_measurements(tablas_autor, secciones_tabla)
+               if author_tables.measurements_section(secciones_tabla) else None)
     aviso_cobertura = citas_cobertura.render_gaps(
         (state.get("research_coverage") or {}).get("coverage"), language,
         keep_headings=paper_type is not None,
@@ -397,6 +425,9 @@ async def run_redactor(state: Dict[str, Any]) -> Dict[str, Any]:
                 f"{article_outline}"
             )
 
+    aviso_tablas = author_tables.prompt_block(tablas_autor, secciones_tabla, language)
+    if aviso_tablas:
+        context_parts.append(aviso_tablas)
     # SPEC-046/AC7: la lista de componentes con su estado; la tabla la inserta la plataforma.
     estado_componentes = component_status.prompt_block(state.get("components"), language)
     if estado_componentes:
@@ -510,7 +541,7 @@ async def run_redactor(state: Dict[str, Any]) -> Dict[str, Any]:
             )
         if paper_type is not None:
             # Va al final de cualquiera de las tres formas: una plantilla propia no las cambia.
-            texto += _type_block(paper_type, language)
+            texto += _type_block(paper_type, language, medidas)
         return with_project_instructions("redactor", texto), mapa, bloque
 
     margen = review_budget.writer_output_margin(max_output, target_word_count)
@@ -685,7 +716,7 @@ async def run_redactor(state: Dict[str, Any]) -> Dict[str, Any]:
                     f"EXPANDED DRAFT ({target_word_count} words):"
                 )
             if paper_type is not None:
-                expand_prompt += (_type_block(paper_type, language) + "\n\n"
+                expand_prompt += (_type_block(paper_type, language, medidas) + "\n\n"
                                   + _author_material(state, context_description, language))
             try:
                 # La ampliación lleva el borrador entero: también se dimensiona (AC13). Si no cabe
@@ -759,6 +790,18 @@ async def run_redactor(state: Dict[str, Any]) -> Dict[str, Any]:
         for h in sin_respaldo:
             log(f"⚠️ Sin respaldo en las fuentes ({h['kind']}{': ' + str(h['value']) if h['value'] else ''}): "
                 f"«{h['sentence'][:120]}».", "warning")
+        # SPEC-046/AC15 y AC18: las tablas del autor, tal cual, en su sección y sin LLM.
+        if tablas_autor or medidas is not None:
+            composicion = author_tables.compose(draft_text, tablas_autor, secciones_tabla, language)
+            draft_text = composicion.text
+            comprobacion["author_tables"] = composicion.report()
+            if composicion.inserted:
+                log(f"📊 {len(composicion.inserted)} tabla(s) del autor insertada(s) sin pasar por el modelo.")
+            for sec in composicion.removed_sections:
+                log(f"ℹ️ Se quitó la sección «{sec}»: el autor no aportó tablas de mediciones.")
+            for aviso in composicion.warnings:
+                log(f"⚠️ {author_tables.warning_text(aviso, language)}", "warning")
+            leidas = citas.extract_citations(draft_text, citation_map)
         # SPEC-046/AC7: la tabla de estado se compone aquí, sin LLM, desde la lista declarada.
         if component_status.normalize(state.get("components")):
             draft_text = component_status.insert_table(draft_text, state.get("components"), language)

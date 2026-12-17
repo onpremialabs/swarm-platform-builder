@@ -70,6 +70,8 @@ class AgentState(TypedDict):
     components: List[Dict[str, str]]
     # Propuesta del autor (T34.10): texto que guía al Redactor; nunca es una fuente.
     author_proposal: str
+    # Tablas de la propuesta con la revisión de la persona (T34.8): se insertan sin pasar por el LLM.
+    author_tables: List[Dict[str, Any]]
     # Human-in-the-loop coherence gate (revisor):
     coherent: bool                  # whether the revisor judged the draft coherent
     user_decision: Optional[str]    # "add_source" | "continue" | None (per revisor pass)

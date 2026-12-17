@@ -4,10 +4,10 @@ import toast from 'react-hot-toast';
 import { articlesApi } from '../api/articles';
 import { useT } from '../i18n/useT';
 
-const KNOWN = ['proposal_format_unsupported', 'proposal_unreadable', 'proposal_too_large'];
+const KNOWN = ['proposal_format_unsupported', 'proposal_unreadable', 'proposal_too_large', 'proposal_too_many_tables'];
 
 // Propuesta del autor (SPEC-046/AC21): guía el texto, pero no es una fuente.
-export default function AuthorProposalCard({ articleId, disabled = false }) {
+export default function AuthorProposalCard({ articleId, disabled = false, onChange }) {
   const { t } = useT();
   const input = useRef(null);
   const [proposal, setProposal] = useState(null);
@@ -17,6 +17,8 @@ export default function AuthorProposalCard({ articleId, disabled = false }) {
     articlesApi.getProposal(articleId).then(d => setProposal(d.proposal)).catch(() => setProposal(null));
   }, [articleId]);
   useEffect(() => { load(); }, [load]);
+  // La página pinta las tablas de la propuesta en la columna ancha: la tarjeta le dice cuál hay.
+  useEffect(() => { onChange?.(proposal); }, [proposal]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fail = (err) => {
     const code = err?.response?.data?.detail?.code;

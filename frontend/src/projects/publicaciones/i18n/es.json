@@ -332,7 +332,9 @@
       "description_required": "No se lanzó ningún agente: el tipo de paper necesita una descripción de lo que se propone o se describe. Vuelve al diseñador y escríbela antes de ejecutar.",
       "unknown_paper_type": "No se lanzó ningún agente: el proyecto no declara el tipo de paper elegido.",
       "paper_type_needs_writer": "No se lanzó ningún agente: el artículo ya está redactado y para cambiar su tipo el flujo debe incluir un agente que lo redacte.",
-      "paper_type_changed_on_resume": "No se lanzó ningún agente: una reanudación usa el tipo de la ejecución. Para cambiarlo, vuelve a ejecutar."
+      "paper_type_changed_on_resume": "No se lanzó ningún agente: una reanudación usa el tipo de la ejecución. Para cambiarlo, vuelve a ejecutar.",
+      "too_many_tables": "No se lanzó ningún agente: la propuesta tiene más de 20 tablas por revisar. Descarta las que sobran en la página del artículo.",
+      "too_many_cells": "No se lanzó ningún agente: las tablas de la propuesta suman más de 2 000 celdas. Descarta las que sobran en la página del artículo."
     }
   },
   "gate": {
@@ -884,16 +886,88 @@
     "remove": "Quitar",
     "uploading": "Subiendo…",
     "uploaded": "Propuesta guardada",
-    "replaced": "Propuesta sustituida: la lista de componentes confirmada se anuló",
+    "replaced": "Propuesta sustituida: la lista de componentes y las tablas confirmadas se anularon",
     "removed": "Propuesta quitada",
-    "confirmReplace": "Ya hay una propuesta. Subir otra la sustituye y anula la lista de componentes confirmada. ¿Continuar?",
-    "confirmRemove": "¿Quitar la propuesta? También se anula la lista de componentes confirmada.",
+    "confirmReplace": "Ya hay una propuesta. Subir otra la sustituye y anula la lista de componentes y la revisión de las tablas. ¿Continuar?",
+    "confirmRemove": "¿Quitar la propuesta? También se anulan la lista de componentes y la revisión de las tablas.",
     "errors": {
       "proposal_format_unsupported": "Formato no admitido: sube un archivo LaTeX (.tex), Markdown (.md) o PDF.",
       "proposal_unreadable": "No se pudo leer el archivo: debe ser texto legible en uno de esos formatos.",
       "proposal_too_large": "El archivo es demasiado grande (máx. 10 MB).",
-      "fallback": "No se pudo guardar la propuesta."
+      "fallback": "No se pudo guardar la propuesta.",
+      "proposal_too_many_tables": "La propuesta tiene demasiadas tablas (máx. 200 tablas o 20 000 celdas): divídela o quita las que no aporten."
     }
+  },
+  "proposalTables": {
+    "title": "Tablas de la propuesta",
+    "help": "Revisa cada tabla antes de ejecutar: corrige sus celdas, elige la sección donde va o descártala. Se insertan tal cual, sin pasar por el modelo. Una tabla de PDF no se usa hasta que la confirmes.",
+    "loading": "Cargando las tablas de la propuesta",
+    "loadError": "No se pudieron cargar las tablas de la propuesta",
+    "none": "No se encontraron tablas en la propuesta.",
+    "summary": "{active} tablas por revisar · {cells} celdas · {pending} sin confirmar",
+    "forType": "Secciones del tipo de paper",
+    "untitled": "Tabla {number} (sin título)",
+    "page": "pág. {page}",
+    "size_one": "{count} fila × {cols} col.",
+    "size_other": "{count} filas × {cols} col.",
+    "foundUnder": "Estaba bajo el encabezado «{heading}» de la propuesta.",
+    "original": "Texto original",
+    "caption": "Título de la tabla",
+    "headerCell": "Cabecera de la columna {col}",
+    "cell": "Fila {row}, columna {col}",
+    "removeRow": "Quitar la fila {row}",
+    "removeColumn": "Quitar la columna {col}",
+    "addRow": "Añadir fila",
+    "addColumn": "Añadir columna",
+    "section": "Sección donde va",
+    "chooseSection": "Elige una sección",
+    "measurements": "Son mediciones",
+    "measurementsGoesTo": "Irá a «{section}», que solo existe si marcas alguna.",
+    "measurementsNoSection": "Este tipo de paper no tiene sección de mediciones: irá a la sección elegida.",
+    "confirm": "Confirmar",
+    "saveConfirmed": "Guardar cambios",
+    "save": "Guardar",
+    "discard": "Descartar",
+    "restore": "Recuperar",
+    "discardPending": "Descartar las no confirmadas",
+    "confirmDiscardPending": "¿Descartar {count} tablas que no están confirmadas?",
+    "notUsedUntilConfirmed": "No se usará hasta que la confirmes.",
+    "noSection": "Elige la sección donde va: sin ella no se inserta.",
+    "suggestionUnsaved": "Sección sugerida por el encabezado de la propuesta: guarda para aplicarla.",
+    "unknownSection": "Su sección no existe en este tipo de paper: elige otra o no se inserta.",
+    "state": {
+      "confirmed": "Confirmada",
+      "pending": "Sin confirmar",
+      "unreadable": "Sin leer",
+      "discarded": "Descartada"
+    },
+    "source": {
+      "markdown": "Markdown",
+      "latex": "LaTeX",
+      "pdf": "PDF"
+    },
+    "problems": {
+      "ragged_rows": "No se pudo leer con seguridad: las filas no tienen las mismas celdas (¿celdas vacías o combinadas?). Corrígela celda a celda, guarda la corrección y después confírmala; no se usa tal cual.",
+      "unsupported_latex": "Usa construcciones de LaTeX que no se convierten con exactitud (celdas combinadas, macros). Revisa cada celda, guarda la corrección y después confírmala; no se usa hasta entonces.",
+      "empty": "La tabla está vacía.",
+      "cell_too_long": "Alguna celda es demasiado larga.",
+      "too_large": "La tabla es demasiado grande."
+    },
+    "problem": {
+      "too_many_tables": "Hay {active} tablas por revisar y el máximo para ejecutar es {maxTables}. Descarta las que sobran para poder ejecutar.",
+      "too_many_cells": "Las tablas suman {cells} celdas y el máximo para ejecutar es {maxCells}. Descarta las que sobran para poder ejecutar."
+    },
+    "errors": {
+      "table_unreadable": "Esta tabla no se pudo leer: corrígela antes de confirmarla.",
+      "table_ragged_rows": "Todas las filas deben tener tantas celdas como columnas.",
+      "table_empty": "La tabla no puede estar vacía.",
+      "table_cell_too_long": "Una celda supera el largo permitido.",
+      "table_too_large": "La tabla supera el tamaño permitido.",
+      "table_invalid": "Los datos de la tabla no son válidos.",
+      "table_not_found": "La tabla ya no existe: la propuesta cambió.",
+      "fallback": "No se pudo guardar la revisión de la tabla."
+    },
+    "saveCorrection": "Guardar corrección"
   },
   "coverage": {
     "title_one": "{count} sección sin evidencia.",
