@@ -29,7 +29,8 @@ from app.models import (  # noqa: E402
 )
 from app.platform.projects import loader  # noqa: E402
 from app.platform.projects.guides import (  # noqa: E402
-    GuidesConfigError, parse_guides, preloaded_flow, render_for_agent,
+    GuidesConfigError, guides_for_study_type, items_of, parse_guides, preloaded_flow,
+    render_for_agent, study_type_options,
 )
 
 SLUG = "paper-cientifico"
@@ -138,10 +139,38 @@ def test_una_guia_que_apunta_a_un_agente_no_declarado_falla_al_cargar(copia):
     "no es una lista",
     [{"id": "x", "name": "X", "study_type": "t", "reference": "r", "sections": [], "agents": ["redactor"]}],
     [{"id": "x", "name": "X", "study_type": "t", "sections": ["A"], "agents": ["redactor"]}],
+    # T21.2: study_types ausente, vacío, mal formado o repetido; secciones repetidas.
+    [{"id": "x", "name": "X", "study_type": "t", "reference": "r", "sections": ["A"], "agents": ["redactor"]}],
+    [{"id": "x", "name": "X", "study_type": "t", "study_types": [], "reference": "r", "sections": ["A"], "agents": ["redactor"]}],
+    [{"id": "x", "name": "X", "study_type": "t", "study_types": ["Mal Id"], "reference": "r", "sections": ["A"], "agents": ["redactor"]}],
+    [{"id": "x", "name": "X", "study_type": "t", "study_types": ["a", "a"], "reference": "r", "sections": ["A"], "agents": ["redactor"]}],
+    [{"id": "x", "name": "X", "study_type": "t", "study_types": ["a"], "reference": "r", "sections": ["A", "A"], "agents": ["redactor"]}],
 ])
 def test_parse_guides_rechaza_bloques_mal_formados(malo):
     with pytest.raises(GuidesConfigError):
         parse_guides(malo, ["redactor"])
+
+
+def test_se_ofrecen_solo_las_guias_aplicables_al_tipo_de_estudio():
+    """SPEC-033 AC2: el catálogo viene del YAML y el tipo de estudio filtra las guías."""
+    guias = loader.load(SLUG).reporting_guides
+    assert study_type_options(guias) == ("rct", "systematic_review", "observational")
+    assert [g.id for g in guides_for_study_type(guias, "rct")] == ["consort"]
+    assert [g.id for g in guides_for_study_type(guias, "observational")] == ["strobe"]
+    assert guides_for_study_type(guias, "desconocido") == ()
+
+
+def test_los_items_asociados_son_los_grupos_de_la_guia_elegida():
+    guia = guides_for_study_type(loader.load(SLUG).reporting_guides, "systematic_review")[0]
+    items = items_of(guia)
+    assert [i.section for i in items] == list(guia.sections)
+    assert items[0].ref == "prisma:Title" and {i.guide_id for i in items} == {"prisma"}
+
+
+def test_un_study_type_inexistente_en_la_plantilla_no_ofrece_nada_y_uno_mal_escrito_falla(copia):
+    _editar(copia, lambda d: d["reporting_guides"][0].update(study_types=["RCT"]))
+    with pytest.raises(loader.TemplateError, match="study_types"):
+        loader.load_from(copia)
 
 
 def test_la_guia_se_anexa_solo_a_los_agentes_a_los_que_apunta():
