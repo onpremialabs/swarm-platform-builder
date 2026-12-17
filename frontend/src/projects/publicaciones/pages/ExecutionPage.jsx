@@ -9,7 +9,9 @@ import { useArticleStore } from '../store/articleStore';
 import toast from 'react-hot-toast';
 import { agentLabel, CRITERION_LABELS } from '../gate';
 import { tr, useT } from '../i18n/useT';
-import { isAbstainedEvent, isAbstainedDone, abstentionNotice, settleUnrunSteps } from '../pipelineEvents';
+import { isAbstainedEvent, isAbstainedDone, abstentionNotice, settleUnrunSteps, isCoverageGapEvent, coverageGapSections, mergeCoverageGaps } from '../pipelineEvents';
+import { paperRunFields, runErrorCode } from '../../../platform/paperRun';
+import CoverageGapPanel from '../components/CoverageGapPanel';
 
 
 const STATUS_ICON = {
@@ -35,6 +37,10 @@ export default function ExecutionPage() {
   const runKeywords = location.state?.keywords || [];
   const contextDescription = location.state?.contextDescription || '';
   const articleOutline = location.state?.articleOutline || '';
+  // SPEC-046: tipo y componentes elegidos en el modal; una reejecución desde aquí usa los mismos.
+  const paperFields = paperRunFields(location.state);
+  // AC10: secciones sin evidencia que avisó el Investigador (el pipeline no se pausa por ello).
+  const [coverageGaps, setCoverageGaps] = useState([]);
   const [steps, setSteps] = useState(
     flowSequence.map(id => ({ id, status: 'waiting', output: '' }))
   );
@@ -152,6 +158,9 @@ export default function ExecutionPage() {
           setPendingDecision(null);
           setDecisionBusy(false);
           addLog(tr('execution.log.decision', { decision: tr(data.timed_out || data.decision === 'no_response' ? 'execution.log.decisionNoResponse' : data.decision === 'add_source' ? 'execution.log.decisionAddSource' : 'execution.log.decisionContinue') }), 'info');
+        } else if (isCoverageGapEvent(data)) {
+          setCoverageGaps((current) => mergeCoverageGaps(current, coverageGapSections(data)));
+          addLog(tr('execution.log.coverageGap', { count: coverageGapSections(data).length }), 'warn');
         } else if (data.type === 'gate_failed') {
           // SPEC-032/AC14: la compuerta bloqueó el texto final; el artículo vuelve a borrador.
           const lista = (data.blockers || []).map((b) => b.criterion).join(', ');
@@ -244,6 +253,7 @@ export default function ExecutionPage() {
         keywords: runKeywords,
         context_description: contextDescription,
         article_outline: articleOutline,
+        ...paperFields,
       };
       const request = isResume
         ? agentsApi.resume(articleId, payload)
@@ -255,6 +265,17 @@ export default function ExecutionPage() {
         // Modelos sin descargar (#732): no se lanzó nada; se dice cuáles faltan.
         if (err?.response?.data?.detail?.code === 'missing_models') {
           const { message } = err.response.data.detail;
+          evtSourceRef.current?.close();
+          setDone(true);
+          setPipelineFailed(true);
+          addLog(message, 'error');
+          toast.error(message, { duration: 15000 });
+          return;
+        }
+        // El servidor rechazó el tipo o la lista (AC8): no corrió ningún agente; se dice por qué.
+        const rejected = runErrorCode(err);
+        if (rejected) {
+          const message = tr(`execution.paperRunError.${rejected}`);
           evtSourceRef.current?.close();
           setDone(true);
           setPipelineFailed(true);
@@ -285,6 +306,7 @@ export default function ExecutionPage() {
   };
 
   const handleRerun = () => {
+    setCoverageGaps([]);
     setSteps(flowSequence.map(id => ({ id, status: 'waiting', output: '' })));
     setLogs([]);
     setPreview('');
@@ -447,6 +469,9 @@ export default function ExecutionPage() {
             )}
           </div>
         )}
+
+        {/* Secciones sin evidencia y oferta de candidatos (SPEC-046/AC10) */}
+        <CoverageGapPanel sections={coverageGaps} done={done && !cancelled} onRerun={handleRerun} />
 
         {/* Human-in-the-loop decision panel */}
         {pendingDecision && !done && (

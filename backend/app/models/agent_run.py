@@ -26,11 +26,17 @@ class AgentRunModel(Base):
     finished_at = Column(DateTime)
 
 
+#: Límites de la lista de componentes (SPEC-046/AC22). La interfaz los lee de
+#: `GET /flows/paper-types` para no copiarlos.
+MAX_COMPONENTS = 50
+MAX_COMPONENT_NAME = 200
+
+
 class RunComponent(BaseModel):
     """Componente del sistema con el estado que declara la persona (SPEC-046/AC7, AC22)."""
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    name: str = Field(..., min_length=1, max_length=200)
+    name: str = Field(..., min_length=1, max_length=MAX_COMPONENT_NAME)
     status: Literal["implemented", "planned"] = "planned"
 
 
@@ -47,7 +53,7 @@ class AgentRunRequest(BaseModel):
     # SPEC-046: sin `paper_type` se usa el del artículo (o el por defecto). `components`
     # ausente conserva la lista guardada; `[]` la vacía.
     paper_type: str | None = None
-    components: list[RunComponent] | None = Field(default=None, max_length=50)
+    components: list[RunComponent] | None = Field(default=None, max_length=MAX_COMPONENTS)
 
 
 class AgentRunDetailResponse(BaseModel):

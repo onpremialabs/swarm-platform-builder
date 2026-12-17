@@ -13,6 +13,7 @@ from app.routers.auth import get_current_user
 from app.core.config import settings
 from app.modules.agents.domain import pipeline_templates
 from app.platform.projects.resolution import DEFAULT_SLUG, slug_for_project
+from app.platform import paper_run
 from app.platform.flow_validation import blocking, relax_dependencies, validate_flow
 
 router = APIRouter(prefix="/api/v1/flows", tags=["flows"])
@@ -53,6 +54,22 @@ async def flow_rules(
         project_id = None
     slug = await slug_for_project(session, project_id)
     return pipeline_templates.package(slug).flow_rules.as_dict()
+
+
+@router.get("/paper-types")
+async def paper_types(
+    token_data=Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+    x_project_id: Optional[str] = Header(default=None, alias="X-Project-Id"),
+):
+    """Tipos de paper que declara el proyecto activo, para el selector del modal de ejecución
+    (SPEC-046/T34.5). Mismo criterio de proyecto que `/rules`; sin tipos, lista vacía."""
+    try:
+        project_id = UUID(x_project_id) if x_project_id else None
+    except ValueError:
+        project_id = None
+    slug = await slug_for_project(session, project_id)
+    return paper_run.catalog(pipeline_templates.package(slug).paper_types)
 
 
 @router.get("", response_model=list[SavedFlowResponse])
