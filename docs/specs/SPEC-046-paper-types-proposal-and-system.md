@@ -244,7 +244,32 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
 - **Mínimo de fuentes.** Cada tipo declara su `min_sources`; si no lo declara, vale el del
   proyecto (3 por defecto). Sigue siendo de la plantilla: el autor no lo baja desde el artículo.
 - **Lista de componentes.** Se propone desde la propuesta del autor (#841) y la persona la
-  confirma. Mientras #841 no exista, la escribe a mano.
+  confirma; también puede escribirla a mano.
+- **Propuesta de la lista (T34.7).** La hace un modelo por el dispatcher único (`call_llm` con
+  `resolve_agent_model`/`resolve_agent_temperature` del agente `components`, temperatura 0,1 si no
+  se fija otra), no una heurística: los nombres de componente son texto libre en cualquier idioma y
+  formato. El código **acota** lo que devuelve: cada componente trae una cita que debe aparecer
+  literalmente (salvo mayúsculas y espacios) en la propuesta, o se descarta y se cuenta;
+  `implemented` solo con esa cita y cualquier otro valor queda `planned`; nombres de 1 a 200
+  caracteres, sin duplicados, máximo 50. La cita es una comprobación de que el componente existe en
+  el texto, no de que el estado sea cierto: por eso la interfaz muestra la cita junto a cada
+  componente y avisa de que revise el estado. La propuesta del autor va delimitada como dato y
+  recortada a 30 000 caracteres. API (autor o admin, proyecto activo, solo artículos cuyo tipo
+  guardado es propio y no el por defecto):
+  `POST /api/v1/articles/{id}/components/propose` **no guarda nada** y devuelve
+  `{components, dropped, truncated, reason, based_on}`; si el modelo falla responde 200 con la lista
+  vacía y `reason` (`model_unavailable`, `invalid_output`, `no_components`), así que no bloquea nada;
+  `PUT .../components` es lo único que escribe `articles.components` (lo confirma o corrige la
+  persona) y, si trae `based_on` y la propuesta cambió entretanto, da 409 `proposal_changed`;
+  `GET .../components` devuelve la lista vigente y los límites. Sin propuesta, 409
+  `proposal_missing`; con un tipo sin componentes, 409 `type_without_components`; una lista vacía
+  con un tipo que la exige, 422 `components_required`. Una ejecución solo usa `articles.components`
+  o lo que la petición manda explícitamente, nunca una propuesta; subir otra propuesta o quitarla
+  anula la lista confirmada (T34.10). La interfaz es una sección dentro de la tarjeta «Propuesta del
+  autor» (`ComponentsFromProposal.jsx`), que reutiliza el editor de lista del modal
+  (`ComponentListEditor.jsx`). Límite conocido: el modal de ejecución crea el artículo al lanzar y
+  el tipo se elige ahí, así que la lista propuesta se ofrece sobre un artículo ya creado cuyo tipo la
+  usa; no hay forma de cambiar el tipo desde la página del artículo.
 - **Cambio de tipo.** El tipo de un artículo ya redactado solo cambia reejecutando el pipeline,
   y eso anula la aprobación.
 - **Interfaz del modal (T34.5).** Los tipos salen de `GET /api/v1/flows/paper-types`, que lee

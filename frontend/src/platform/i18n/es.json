@@ -588,6 +588,7 @@
         "componentPlaceholder": "Ej: API de ingesta",
         "removeComponent": "Quitar el componente {n}",
         "addComponent": "Añadir componente",
+        "evidence": "Cita de la propuesta: «{text}»",
         "count": "{count} de {max}",
         "status": {
           "implemented": "Implementado",

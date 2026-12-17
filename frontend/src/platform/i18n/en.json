@@ -588,6 +588,7 @@
         "componentPlaceholder": "E.g. Ingestion API",
         "removeComponent": "Remove component {n}",
         "addComponent": "Add component",
+        "evidence": "Quote from the proposal: “{text}”",
         "count": "{count} of {max}",
         "status": {
           "implemented": "Implemented",
