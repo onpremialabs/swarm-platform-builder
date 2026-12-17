@@ -62,7 +62,7 @@ def _cargar_incorporadas() -> None:
     # Import perezoso para evitar el ciclo módulo↔registro.
     from evals.agent_behavior.metrics import (  # noqa: F401
         abstention, budget, calibration, citation_support, citations, coherence, format_compliance,
-        planner, reference_completeness, source_verification,
+        paper_type_conformance, planner, reference_completeness, source_verification,
     )
 
 

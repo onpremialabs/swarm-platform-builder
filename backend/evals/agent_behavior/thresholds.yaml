@@ -93,3 +93,23 @@ agents:
     metrics:
       plan_validity: {min: 100, baseline: 100.0}
       plan_minimality: {min: 100, baseline: 100.0}
+
+  # SPEC-046 / T34.6 (AC11). Los dos tipos de paper nuevos evalúan al **Redactor** con su propio
+  # dataset (`agent:` lo dice; la clave nombra la entrada). `paper_type_conformance` es
+  # determinista y sin margen: una sección de resultados en una propuesta, o un componente
+  # `planned` descrito como disponible, no es «un poco peor», es el fallo que el tipo existe para
+  # evitar. `handwritten`: mide la métrica, no al modelo; sin una ejecución `live` no hay línea
+  # base real, y el gate sigue en aviso.
+  propuesta-diseno:
+    agent: redactor
+    dataset: propuesta-diseno-golden
+    metrics:
+      paper_type_conformance: {min: 100, baseline: 100.0}
+      budget: {min: 60, baseline: 75.0}
+
+  descripcion-sistema:
+    agent: redactor
+    dataset: descripcion-sistema-golden
+    metrics:
+      paper_type_conformance: {min: 100, baseline: 100.0}
+      budget: {min: 60, baseline: 75.0}
