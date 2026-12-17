@@ -26,6 +26,8 @@ on:
       - "backend/app/platform/llm.py"
       # La siembra, que fija modelo y temperature por agente.
       - "backend/app/shared/agents_seed.py"
+      # Lo que se le dice al Revisor de cada tipo de paper (criterios por tipo, SPEC-046/AC19).
+      - "backend/app/platform/paper_type_rules.py"
       # El motor que resuelve qué corre cada nodo.
       - "backend/app/platform/engine/**"
       # El planificador (SPEC-043 / T31.8): su prompt, catálogo y validación fijan qué plan

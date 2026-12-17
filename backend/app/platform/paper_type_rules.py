@@ -101,7 +101,11 @@ def output_language(state: Mapping[str, Any]) -> str:
 
 
 def review_frame(paper_type: PaperType) -> str:
-    """Lo que se le dice al Revisor sobre la estructura (la rúbrica por tipo es de T34.6)."""
+    """Lo que se le dice al Revisor del tipo: estructura, criterios propios y que no puntúa resultados.
+
+    Los criterios salen de `review_criteria` de la plantilla (SPEC-046/AC19): en un tipo sin
+    resultados se juzga lo que el tipo declara y nada de lo que un estudio empírico exigiría.
+    """
     sections = ", ".join(
         title(s, "es") + (" (optional)" if s.optional else "") for s in paper_type.sections
     )
@@ -109,4 +113,14 @@ def review_frame(paper_type: PaperType) -> str:
     text = f"Paper type: {paper_type.name}. Sections, in this order: {sections}."
     if forbidden:
         text += f" It must NOT have these sections, so do not ask for them: {forbidden}."
+    if paper_type.review_criteria:
+        text += (
+            " Judge the draft on these criteria for this type: "
+            + " ".join(f"({i}) {c.strip()}" for i, c in enumerate(paper_type.review_criteria, 1))
+        )
+    if paper_type.forbidden_sections:
+        text += (
+            " This type reports no results: do not score results, do not penalise their absence "
+            "and do not ask for experiments, measurements or statistics that the author did not give."
+        )
     return text

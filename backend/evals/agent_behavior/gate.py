@@ -111,13 +111,16 @@ async def evaluar(
 
     for agente, config in (datos.get("agents") or {}).items():
         dataset = (config or {}).get("dataset") or f"{agente}-golden"
+        # `agent` permite que varias entradas evalúen al mismo agente con otro dataset (los tipos
+        # de paper de SPEC-046 evalúan al Redactor): la clave nombra la entrada, `agent` al agente.
+        evaluado = (config or {}).get("agent") or agente
         declaradas = (config or {}).get("metrics") or {}
         if not declaradas:
             resultado.errores.append(f"{agente}: no declara ninguna métrica en los umbrales")
             continue
 
         try:
-            informe = await runner.run(dataset, mode="replay", agent=agente)
+            informe = await runner.run(dataset, mode="replay", agent=evaluado)
         except Exception as error:
             resultado.errores.append(
                 f"{agente}: no se pudo evaluar '{dataset}': {error.__class__.__name__}: {error}"

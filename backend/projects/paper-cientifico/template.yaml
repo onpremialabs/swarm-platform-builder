@@ -266,10 +266,11 @@ gate:
 # `measurements: true` (solo en una opcional de origen `author`, una por tipo) la designa como
 # destino de las tablas que el autor marca como «mediciones» (T34.8): sin ellas no existe. `min_sources` es opcional
 # (sin él, `research.min_sources`). Se valida al cargar (platform/projects/paper_types.py).
-# CONTENIDO PENDIENTE DE REVISIÓN: las instrucciones y criterios se afinan con T34.6.
+# CONTENIDO PENDIENTE DE REVISIÓN POR UNA PERSONA DEL DOMINIO: las instrucciones y criterios están
+# afinados con T34.6 pero solo se han probado con datasets escritos a mano (ver su bitácora).
 # Con un tipo distinto del por defecto, las secciones, las sub-preguntas, `min_sources`, las
-# instrucciones del Redactor y la compuerta salen de aquí (T34.3). `review_criteria` todavía no
-# la usa el Revisor (T34.6).
+# instrucciones del Redactor, los criterios del Revisor (`review_criteria`, AC19) y la compuerta
+# salen de aquí (T34.3, T34.6). Ningún criterio puntúa resultados: estos tipos no los tienen.
 paper_types:
   default: empirical
   types:
