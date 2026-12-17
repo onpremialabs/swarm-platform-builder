@@ -365,7 +365,7 @@
       "reference_structure": "Las referencias están completas",
       "retractions": "Sin referencias retractadas",
       "placeholders": "Sin marcadores de posición",
-      "imrad_structure": "Estructura IMRaD",
+      "imrad_structure": "Estructura del tipo",
       "citation_support": "Las citas respaldan lo que se afirma"
     },
     "status": {
@@ -423,7 +423,9 @@
       "noRetractions": "Ninguna referencia retractada ni con expresión de preocupación.",
       "placeholdersFound": "{n} marcadores de posición en el texto.",
       "noPlaceholders": "Ningún marcador de posición en el texto.",
-      "sections": "Secciones comprobadas, en orden: {sections}."
+      "sections": "Secciones comprobadas, en orden: {sections}.",
+      "paperType": "Tipo de paper: {type}.",
+      "uncovered": "Sin evidencia en las fuentes: {sections}."
     },
     "next": {
       "evaluate": "Aún no hay informe: evalúa la compuerta.",

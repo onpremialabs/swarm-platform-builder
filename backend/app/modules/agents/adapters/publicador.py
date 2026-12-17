@@ -7,6 +7,7 @@ from sqlalchemy import select
 from app.core.database import AsyncSessionLocal
 from app.models import ArticleModel, ArticleStatus
 from app.modules.agents.adapters.paper_layout import build_paper_html
+from app.platform import paper_type_rules
 from app.platform.capabilities.binding import provider
 from app.platform.manuscript_metadata import strip_llm_metadata, system_authors, system_date
 from app.platform.publication_gate.decision import assign_published, legacy_decision
@@ -56,6 +57,11 @@ async def run_publicador(state: Dict[str, Any]) -> Dict[str, Any]:
                 final_text, descartadas = strip_llm_metadata(final_text)
                 if descartadas:
                     log(f"🧹 Descartados {len(descartadas)} campos de autoría/fecha escritos por el modelo.")
+                # SPEC-046/AC6: el manuscrito declara su tipo en la cabecera.
+                paper_type = paper_type_rules.type_of_state(state)
+                if paper_type is not None:
+                    final_text = paper_type_rules.declare_type(
+                        final_text, paper_type, paper_type_rules.output_language(state))
                 article.body = final_text
                 fmt = state.get("scientific_format")
                 if fmt and fmt != "none":
@@ -175,12 +181,18 @@ async def _apply_gate(session, article, state: Dict[str, Any], log) -> tuple:
             "approval_score": state.get("approval_score"),
             "coherent": state.get("coherent"),
         }
+    cobertura = state.get("research_coverage")
+    sin_cobertura = None if cobertura is None else [
+        {"section": c["section"], "label": c["label"]}
+        for c in cobertura.get("coverage") or [] if not c.get("covered")
+    ]
     mapa_perdido = False
     if config.citation_support_min_overlap is not None:
         mapa_perdido = not await _save_citation_map(session, article, state, log)
     row, report = await evaluate_and_store(
         session, article, config, state.get("sources") or [],
         run_id=state.get("_run_id"), review=review, citation_map_unavailable=mapa_perdido,
+        uncovered_sections=sin_cobertura,
         # Con decenas de citas el juez tarda minutos: sin avance parece colgado (#838).
         judge_progress=lambda n, total: log(f"⚖️ Juez de citas: cita {n} de {total}."),
     )

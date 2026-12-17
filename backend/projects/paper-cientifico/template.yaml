@@ -264,8 +264,9 @@ gate:
 # confirmada), `summary` (resume las demás) o `bibliography`. `min_sources` es opcional
 # (sin él, `research.min_sources`). Se valida al cargar (platform/projects/paper_types.py).
 # CONTENIDO PENDIENTE DE REVISIÓN: las instrucciones y criterios se afinan con T34.6.
-# La ejecución guarda el tipo y los componentes (T34.2), pero las secciones, las sub-preguntas,
-# las instrucciones y la compuerta todavía NO cambian según el tipo (llega con T34.3).
+# Con un tipo distinto del por defecto, las secciones, las sub-preguntas, `min_sources`, las
+# instrucciones del Redactor y la compuerta salen de aquí (T34.3). `review_criteria` todavía no
+# la usa el Revisor (T34.6).
 paper_types:
   default: empirical
   types:

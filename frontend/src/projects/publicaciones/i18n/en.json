@@ -365,7 +365,7 @@
       "reference_structure": "The references are complete",
       "retractions": "No retracted references",
       "placeholders": "No placeholders",
-      "imrad_structure": "IMRaD structure",
+      "imrad_structure": "Type structure",
       "citation_support": "Citations support the claims"
     },
     "status": {
@@ -423,7 +423,9 @@
       "noRetractions": "No reference is retracted or has an expression of concern.",
       "placeholdersFound": "{n} placeholders in the text.",
       "noPlaceholders": "No placeholders in the text.",
-      "sections": "Sections checked, in order: {sections}."
+      "sections": "Sections checked, in order: {sections}.",
+      "paperType": "Paper type: {type}.",
+      "uncovered": "No evidence in the sources: {sections}."
     },
     "next": {
       "evaluate": "There is no report yet: evaluate the gate.",

@@ -18,7 +18,9 @@ from app.models.publication_gate_report import PublicationGateReportModel
 from app.platform.publication_gate.config import GateConfig
 from app.platform.publication_gate.gate import GateReport, evaluate_gate
 from app.platform.publication_gate.reference_resolver import CRITERION as EXISTENCE
+from app.platform.publication_gate.structure import CRITERION as STRUCTURE
 from app.platform.publication_gate.types import CriterionResult, CriterionStatus
+from app.platform.paper_type_rules import full_type
 
 
 logger = logging.getLogger(__name__)
@@ -36,6 +38,23 @@ async def latest_report(session: AsyncSession, article_id: UUID) -> Optional[Pub
         .limit(1)
     )
     return result.scalars().first()
+
+
+async def _paper_type(session: AsyncSession, article: ArticleModel) -> tuple:
+    """`(tipo, desconocido)`: el tipo de paper del artículo según su plantilla."""
+    stored = getattr(article, "paper_type", None)
+    if not stored:
+        return None, False
+    from app.modules.agents.domain import pipeline_templates  # perezoso: evita un ciclo de imports
+    from app.platform.projects.resolution import slug_for_article
+
+    package = pipeline_templates.package(await slug_for_article(session, article))
+    if package.paper_types is None:
+        return None, True
+    try:
+        return full_type(package, stored), False
+    except KeyError:
+        return None, True
 
 
 def is_current(report: Optional[PublicationGateReportModel], article: ArticleModel) -> bool:
@@ -76,9 +95,15 @@ async def evaluate_and_store(
     agent_settings: Optional[dict] = None,
     judge_call: Any = None,
     judge_progress: Any = None,
+    uncovered_sections: Optional[list] = None,
     **resolver_kwargs: Any,
 ) -> tuple[PublicationGateReportModel, GateReport]:
-    """Evalúa el texto actual del artículo y guarda el informe (sin hacer commit)."""
+    """Evalúa el texto actual del artículo y guarda el informe (sin hacer commit).
+
+    La estructura que se exige es la del tipo de paper del artículo (SPEC-046/AC6).
+    `uncovered_sections` son las que la investigación dejó sin evidencia; sin ellas (una
+    reevaluación) se conservan las del informe anterior del mismo tipo (AC10).
+    """
     citations = None
     if config.citation_support_min_overlap is not None:
         from app.platform.citations import current_citation_map
@@ -91,11 +116,20 @@ async def evaluate_and_store(
 
             with generated.scope(await slug_for_article(session, article)):
                 await _run_judge(citations, config, agent_settings, judge_call, judge_progress)
+    paper_type, unknown_type = await _paper_type(session, article)
     report = await evaluate_gate(
         article.body or "", sources or [], config,
         created_at=getattr(article, "created_at", None), citations=citations,
-        **resolver_kwargs,
+        paper_type=paper_type, **resolver_kwargs,
     )
+    if unknown_type:
+        # La plantilla ya no declara el tipo guardado: no se comprueba contra otro.
+        report.criteria = [
+            c if c.criterion != STRUCTURE else CriterionResult(
+                STRUCTURE, CriterionStatus.NOT_VERIFIED,
+                [{"section": article.paper_type, "problem": "unknown_paper_type"}])
+            for c in report.criteria
+        ]
     if not sources:
         # Sin fuentes estructuradas no hay nada que resolver, y un manuscrito sin
         # referencias comprobables no se aprueba por ausencia (ADR-0011).
@@ -111,6 +145,15 @@ async def evaluate_and_store(
         criteria["review"] = review
     if getattr(article, "paper_type", None):
         criteria["paper_type"] = article.paper_type
+        if uncovered_sections is None:
+            previous = await latest_report(session, article.id)
+            previous_criteria = (previous.criteria or {}) if previous else {}
+            if previous_criteria.get("paper_type") == article.paper_type:
+                uncovered_sections = previous_criteria.get("uncovered_sections")
+        criteria["uncovered_sections"] = list(uncovered_sections or [])
+        for c in criteria["criteria"]:
+            if c["criterion"] == STRUCTURE and criteria["uncovered_sections"]:
+                c["summary"]["uncovered"] = [u["label"] for u in criteria["uncovered_sections"]]
     row = PublicationGateReportModel(
         article_id=article.id,
         run_id=run_id,

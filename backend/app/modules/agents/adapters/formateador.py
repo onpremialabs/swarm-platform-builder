@@ -2,6 +2,7 @@ import logging
 import re
 from typing import Dict, Any, List, Optional
 
+from app.platform import paper_type_rules
 from app.core.config import settings
 from app.modules.agents.adapters.paper_latex import labels
 from app.platform.capabilities.binding import provider
@@ -438,6 +439,12 @@ async def run_formateador(state: Dict[str, Any]) -> Dict[str, Any]:
     else:
         final_text = f"{body_before}{tail}"
         log("ℹ️ No se encontraron fuentes en el estado del artículo para generar la bibliografía.")
+
+    # SPEC-046/AC6: el manuscrito declara su tipo en la cabecera.
+    paper_type = paper_type_rules.type_of_state(state)
+    if paper_type is not None:
+        final_text = paper_type_rules.declare_type(
+            final_text, paper_type, paper_type_rules.output_language(state))
 
     return {
         "formatted_text": final_text,

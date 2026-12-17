@@ -1045,7 +1045,7 @@ async def _resolver_plan_a_lanzar(
         logger.warning("Artículo %s: %s", article.id, nota)
 
     if not resume:
-        catalogo, rag = await _catalogo_y_rag(session, project, secuencia)
+        catalogo, rag = await _catalogo_y_rag(session, project, secuencia, paper.effective_type)
         validacion = validate_plan(secuencia, catalogo, bool((article.body or "").strip()))
         motivos = plan_launch.denial_reasons(validacion, rag)
         sin_redactor = paper.writer_missing(secuencia, catalogo.writer_agents, article.body)
@@ -1467,7 +1467,7 @@ async def _articulo_del_plan(article_id, session, project, token_data):
     return article
 
 
-async def _catalogo_y_rag(session, project, plan_agents):
+async def _catalogo_y_rag(session, project, plan_agents, paper_type=None):
     """Catálogo del proyecto y comprobación de RAG para `plan_agents` (sin LLM)."""
     from app.platform.planner import build_catalog, check_rag_readiness
 
@@ -1477,7 +1477,7 @@ async def _catalogo_y_rag(session, project, plan_agents):
                   if "rag_results" in a.capabilities and a.name not in catalogo.writer_agents]
     ready = await check_rag_readiness(
         session, project.project_id, plan_agents, research_agents=investigan,
-        min_sources=paquete.research.min_sources,
+        min_sources=paquete.min_sources_for(paper_type),
         min_substantive_fragments=paquete.research.min_substantive_fragments,
     )
     return catalogo, ready
