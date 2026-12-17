@@ -4,12 +4,13 @@ Se evalúa sobre el **texto final** (el que se publicaría) y no nombra agentes 
 disciplinas: lo que se aplica y con qué parámetros lo declara el proyecto.
 Orden (FW §20, los criterios sin LLM primero): 1) resolver y enriquecer las
 referencias, 2) validar su estructura, 3) marcadores, 4) estructura IMRaD,
-5) retractaciones (si el proyecto las declara), 6) criterios `not_implemented`.
+5) cifras sin origen (solo los tipos de paper que lo declaran), 6) retractaciones (si el proyecto
+las declara), 7) criterios `not_implemented`.
 """
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 import logging
-from typing import Any
+from typing import Any, Optional, Sequence
 
 from app.platform.metrics import observe_gate_criterion
 from app.platform.projects.paper_types import PaperType
@@ -25,6 +26,7 @@ from app.platform.publication_gate.retractions import check_retractions
 from app.platform.publication_gate.structure import CRITERION as STRUCTURE
 from app.platform.publication_gate.structure import check_structure, check_type_structure
 from app.platform.publication_gate.types import CriterionResult
+from app.platform.publication_gate.unsourced_figures import check_unsourced_figures
 
 
 logger = logging.getLogger(__name__)
@@ -79,6 +81,7 @@ async def evaluate_gate(
     citations: list | None = None,
     citation_support_enforce: bool | None = None,
     paper_type: PaperType | None = None,
+    figure_origins: Optional[Sequence[str]] = None,
     **resolver_kwargs: Any,
 ) -> GateReport:
     """`created_at` es el dato de creación del artículo (lo pasa el servicio; la
@@ -95,6 +98,9 @@ async def evaluate_gate(
         check_structure(text, config.sections, config.titles) if paper_type is None
         else check_type_structure(text, paper_type),
     ]
+    if paper_type is not None and paper_type.unsourced_figures:
+        # AC17: sin LLM. Los orígenes los reúne el servicio; sin ellos no se aprueba por ausencia.
+        criteria.append(check_unsourced_figures(text, figure_origins, citations))
     if config.citation_support_min_overlap is not None:
         # `citations=None` (no se pudo leer el mapa) -> not_verified, no se omite.
         soporte = check_citation_support(

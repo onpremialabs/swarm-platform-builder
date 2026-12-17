@@ -374,6 +374,7 @@
       "reference_structure": "The references are complete",
       "retractions": "No retracted references",
       "placeholders": "No placeholders",
+      "unsourced_figures": "Figures have a source",
       "imrad_structure": "Type structure",
       "citation_support": "Citations support the claims"
     },
@@ -399,6 +400,8 @@
     },
     "actionFailed": "The action could not be completed",
     "evidence": {
+      "figure": "\"{figure}\" (line {line}) is not in the proposal, the description, the components, the tables or a cited source: {sentence}",
+      "originsUnavailable": "The author material needed to check the figures could not be gathered.",
       "citation": "Citation {key}: {reason}",
       "missing": "“{title}”: missing {fields}",
       "pattern": "{pattern} (line {line}, column {column})",
@@ -421,6 +424,8 @@
       "editText": "Edit the text"
     },
     "summary": {
+      "figuresFound": "{n} figure(s) without a source: the author proposal, the description, the components, the tables and the cited source do not contain them.",
+      "noFiguresFound": "Every figure in the text comes from the author material or a cited source.",
       "resolved": "{ok} of {total} references resolved in Crossref/OpenAlex.",
       "suppliedWarn": "“{title}”: document supplied by the author, without identifier (warning, not blocking).",
       "suppliedBlock": "“{title}”: document supplied by the author, without identifier (blocking).",

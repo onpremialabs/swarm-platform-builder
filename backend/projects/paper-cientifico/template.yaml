@@ -255,6 +255,7 @@ gate:
     placeholders: redactor
     citation_support: redactor
     imrad_structure: redactor
+    unsourced_figures: redactor
 
 # ── Tipos de paper (SPEC-046) ───────────────────────────────────────────────
 # `default` es el que se usa cuando no se elige tipo: solo lleva `id` y `name`, y sus
@@ -275,6 +276,9 @@ paper_types:
 
     - id: design_proposal
       name: Propuesta de diseño
+      # La compuerta bloquea cada cifra que no venga de la propuesta, la descripción, los
+      # componentes, las tablas confirmadas o el fragmento citado (SPEC-046/AC17).
+      unsourced_figures: true
       sections:
         - id: abstract
           titles: {es: [Resumen], en: [Abstract]}
@@ -326,6 +330,7 @@ paper_types:
     - id: system_description
       name: Descripción de sistema
       requires_components: true
+      unsourced_figures: true
       sections:
         - id: abstract
           titles: {es: [Resumen], en: [Abstract]}

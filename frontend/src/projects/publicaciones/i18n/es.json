@@ -374,6 +374,7 @@
       "reference_structure": "Las referencias están completas",
       "retractions": "Sin referencias retractadas",
       "placeholders": "Sin marcadores de posición",
+      "unsourced_figures": "Las cifras tienen origen",
       "imrad_structure": "Estructura del tipo",
       "citation_support": "Las citas respaldan lo que se afirma"
     },
@@ -399,6 +400,8 @@
     },
     "actionFailed": "No se pudo completar la acción",
     "evidence": {
+      "figure": "«{figure}» (línea {line}) no viene de la propuesta, la descripción, los componentes, las tablas ni una fuente citada: {sentence}",
+      "originsUnavailable": "No se pudo reunir el material del autor con el que comprobar las cifras.",
       "citation": "Cita {key}: {reason}",
       "missing": "«{title}»: falta {fields}",
       "pattern": "{pattern} (línea {line}, columna {column})",
@@ -421,6 +424,8 @@
       "editText": "Editar el texto"
     },
     "summary": {
+      "figuresFound": "{n} cifra(s) sin origen: la propuesta del autor, la descripción, los componentes, las tablas y la fuente citada no las contienen.",
+      "noFiguresFound": "Todas las cifras del texto vienen del material del autor o de una fuente citada.",
       "resolved": "{ok} de {total} referencias resueltas en Crossref/OpenAlex.",
       "suppliedWarn": "«{title}»: documento aportado por el autor, sin identificador (aviso, no bloquea).",
       "suppliedBlock": "«{title}»: documento aportado por el autor, sin identificador (bloquea).",
