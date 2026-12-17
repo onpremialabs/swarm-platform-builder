@@ -24,6 +24,16 @@ export const articlesApi = {
   // Confirmación manual del autor: registra quién y cuándo, sin cambiar el veredicto automático.
   confirmCitation: (id, linkId) =>
     api.post(`/api/v1/articles/${id}/citations/${linkId}/confirm`).then(r => r.data),
+  // Propuesta del autor (SPEC-046/AC21): guía el texto y no es una fuente. Subir otra la sustituye.
+  getProposal: (id) => api.get(`/api/v1/articles/${id}/proposal`).then(r => r.data),
+  uploadProposal: (id, file) => {
+    const form = new FormData();
+    form.append('file', file);
+    return api.post(`/api/v1/articles/${id}/proposal`, form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }).then(r => r.data);
+  },
+  deleteProposal: (id) => api.delete(`/api/v1/articles/${id}/proposal`),
   // Autor humano responsable (FW V13): sin él no se puede aprobar.
   setResponsibleAuthor: (id, userId) =>
     api.put(`/api/v1/articles/${id}/responsible-author`, { user_id: userId }).then(r => r.data),

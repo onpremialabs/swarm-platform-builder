@@ -11,6 +11,7 @@ import { useAuthStore } from '../../../platform/store/authStore';
 import { agentsApi } from '../../../platform/api/agents';
 import { articlesApi } from '../api/articles';
 import toast from 'react-hot-toast';
+import AuthorProposalCard from '../components/AuthorProposalCard';
 import GateReportPanel from '../components/GateReportPanel';
 import PipelineStages from '../components/PipelineStages';
 import ExportMenu from '../components/ExportMenu';
@@ -458,6 +459,10 @@ export default function ArticleDetailPage() {
                 {t('detail.publishNoteBefore')} <strong>{t('detail.status.published')}</strong> {t('detail.publishNoteAfter')}
               </div>
             </div>
+          )}
+
+          {isAuthor && article.status !== 'published' && (
+            <AuthorProposalCard articleId={article.id} />
           )}
 
           {/* Compuerta de publicación y autor responsable (SPEC-032) */}

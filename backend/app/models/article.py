@@ -36,6 +36,11 @@ class ArticleModel(Base):
     paper_type = Column(String(50))
     run_description = Column(Text)
     components = Column(JSON(none_as_null=True))  # [{"name", "status": implemented|planned}]
+    # Propuesta del autor (SPEC-046/AC21): como mucho una por artículo. Vive aquí y no en la
+    # biblioteca ni en el RAG a propósito: lo que no está en ninguno de los dos no se puede citar.
+    proposal_filename = Column(String(255))
+    proposal_text = Column(Text)
+    proposal_uploaded_at = Column(DateTime)
     author_id = Column(SA_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     reviewer_id = Column(SA_UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
     cover_url = Column(String(1024))

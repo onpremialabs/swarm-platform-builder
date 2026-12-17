@@ -1427,6 +1427,84 @@ async def upload_article_asset(
     }
 
 
+async def _article_for_proposal(
+    session: AsyncSession, article_id: UUID, token_data: dict, project: ProjectContext,
+) -> ArticleModel:
+    """El artículo del proyecto activo, para quien puede cambiar su propuesta (autor o admin)."""
+    if token_data.get("role") not in (UserRole.ADMIN, UserRole.REDACTOR):
+        raise HTTPException(status_code=403, detail="Sin permisos para subir la propuesta")
+    article = (await session.execute(
+        select(ArticleModel).where(ArticleModel.id == article_id))).scalars().first()
+    if not article or article.project_id != project.project_id:
+        raise HTTPException(status_code=404, detail="Article not found")
+    if token_data.get("role") != UserRole.ADMIN and str(article.author_id) != token_data["user_id"]:
+        raise HTTPException(status_code=403, detail="Forbidden")
+    return article
+
+
+@router.get("/{article_id}/proposal")
+async def get_author_proposal(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
+):
+    """Metadatos de la propuesta del autor (`null` si no hay). No devuelve el texto."""
+    from app.platform import author_proposal
+
+    article = await _article_in_project(session, article_id, token_data, project)
+    return {"proposal": author_proposal.summary(article)}
+
+
+@router.post("/{article_id}/proposal", status_code=201)
+async def upload_author_proposal(
+    article_id: UUID,
+    file: UploadFile = File(...),
+    token_data=Depends(get_current_user),
+    project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
+):
+    """Sube la propuesta del autor (LaTeX, Markdown o PDF) y la marca como tal (SPEC-046/AC21).
+
+    No se indexa ni crea ficha de biblioteca: guía el texto, pero no es una fuente y no se cita.
+    Una segunda subida sustituye a la primera y anula la lista de componentes confirmada.
+    """
+    from app.platform import author_proposal
+
+    article = await _article_for_proposal(session, article_id, token_data, project)
+    if article.status == ArticleStatus.PUBLISHED:
+        raise HTTPException(status_code=409, detail="El artículo ya está publicado")
+    raw = await file.read(author_proposal.MAX_BYTES + 1)
+    try:
+        text = author_proposal.parse(file.filename, raw)
+    except author_proposal.ProposalError as error:
+        raise HTTPException(status_code=error.status, detail=error.detail)
+    replaced = author_proposal.store(article, file.filename, text)
+    session.add(article)
+    await session.commit()
+    await session.refresh(article)
+    return {"proposal": author_proposal.summary(article), "replaced": replaced}
+
+
+@router.delete("/{article_id}/proposal", status_code=204)
+async def delete_author_proposal(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
+):
+    """Quita la propuesta del autor y lo confirmado a partir de ella."""
+    from app.platform import author_proposal
+
+    article = await _article_for_proposal(session, article_id, token_data, project)
+    if article.status == ArticleStatus.PUBLISHED:
+        raise HTTPException(status_code=409, detail="El artículo ya está publicado")
+    author_proposal.clear(article)
+    session.add(article)
+    await session.commit()
+    return Response(status_code=204)
+
+
 @router.post("/{article_id}/preview", response_class=HTMLResponse)
 async def preview_article_paper(
     article_id: UUID,

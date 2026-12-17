@@ -874,6 +874,27 @@
     "title": "Trazabilidad y observabilidad",
     "waitingEvents": "Esperando eventos del pipeline…"
   },
+  "proposal": {
+    "title": "Propuesta del autor",
+    "help": "Sube tu borrador (LaTeX, Markdown o PDF). Guía el contenido y la estructura del texto, pero no es una fuente: no se cita, no aparece en la bibliografía y no cuenta para el mínimo de fuentes.",
+    "current": "Propuesta actual: {filename}",
+    "none": "Sin propuesta.",
+    "upload": "Subir propuesta",
+    "replace": "Sustituir propuesta",
+    "remove": "Quitar",
+    "uploading": "Subiendo…",
+    "uploaded": "Propuesta guardada",
+    "replaced": "Propuesta sustituida: la lista de componentes confirmada se anuló",
+    "removed": "Propuesta quitada",
+    "confirmReplace": "Ya hay una propuesta. Subir otra la sustituye y anula la lista de componentes confirmada. ¿Continuar?",
+    "confirmRemove": "¿Quitar la propuesta? También se anula la lista de componentes confirmada.",
+    "errors": {
+      "proposal_format_unsupported": "Formato no admitido: sube un archivo LaTeX (.tex), Markdown (.md) o PDF.",
+      "proposal_unreadable": "No se pudo leer el archivo: debe ser texto legible en uno de esos formatos.",
+      "proposal_too_large": "El archivo es demasiado grande (máx. 10 MB).",
+      "fallback": "No se pudo guardar la propuesta."
+    }
+  },
   "coverage": {
     "title_one": "{count} sección sin evidencia.",
     "title_other": "{count} secciones sin evidencia.",
