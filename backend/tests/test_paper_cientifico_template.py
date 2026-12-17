@@ -1,7 +1,7 @@
 """Proyecto «Paper científico» (SPEC-039 / T27.6 / AC7).
 
 AC7: un proyecto nuevo creado desde «Paper científico» trae agentes, guías de reporte y un
-flujo precargado en el Flow Designer. El brief (SPEC-033) NO está implementado en el código y
+flujo precargado en el Flow Designer. El brief (SPEC-033) se valida contra `reporting_guides` (T21.3) y
 esta plantilla no lo inventa: ver `test_el_brief_no_se_declara_hasta_que_exista_spec_033`.
 """
 import os
@@ -87,7 +87,7 @@ def test_las_guias_son_reales_y_sin_items_transcritos():
 def test_el_brief_aun_no_se_declara_en_la_plantilla():
     """T21.1 (#516) añadió la columna `study_brief`; la plantilla sigue sin bloque `brief`.
 
-    Este guardián solo cubre la plantilla. Cuando la API del brief (T21.3, #518) lo declare
+    Este guardián solo cubre la plantilla. La API del brief (T21.3, #518) no declara bloque propio: usa `reporting_guides`. Si algún día se declara
     ahí, se actualiza aquí en la misma PR.
     """
     assert "brief" not in yaml.safe_load((RAIZ / "template.yaml").read_text(encoding="utf-8"))

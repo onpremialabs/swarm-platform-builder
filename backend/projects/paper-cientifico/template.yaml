@@ -6,10 +6,10 @@
 # `.agent.md`, las guías de reporte y el flujo precargado.
 #
 # LÍMITES CONOCIDOS (ver docs/bitacora/tarea-573.md y tarea-713.md):
-#  * Brief del paper (SPEC-033): NO está implementado en el código (no existe
-#    `study_brief`, ni `PUT /articles/{id}/brief`). Esta plantilla no declara un brief
-#    inventado; cuando SPEC-033 exista, se declarará aquí. Hasta entonces el enfoque lo
-#    da la persona en el modal de ejecución, como en cualquier proyecto.
+#  * Brief del paper (SPEC-033): la API existe desde T21.3 (`PUT /articles/{id}/brief`,
+#    `POST /articles/{id}/results`) y se valida contra el bloque `reporting_guides` de abajo; no hay
+#    un bloque `brief:` propio en la plantilla. Un proyecto que declare `reporting_guides` exige la
+#    ficha para lanzar. Falta el frontend (T21.4) y el contexto del Redactor (T21.5).
 #  * La compuerta, la abstención del Investigador, las reglas del Flow Designer, el
 #    planificador y la exportación las lee el motor del paquete **del proyecto del
 #    artículo** (T27.6c, #713), no del de Publicaciones: los bloques `gate:`/`research:`/

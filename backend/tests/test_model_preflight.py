@@ -90,6 +90,13 @@ async def test_run_sin_el_juez_se_lanza_con_aviso(db, client, monkeypatch):
         return "paper-cientifico"
 
     monkeypatch.setattr(agents_router, "slug_for_project", _paper)
+    # Con la plantilla del paper el lanzamiento exige la ficha del estudio (SPEC-033/T21.3).
+    from app.core.database import AsyncSessionLocal
+    from app.models import ArticleModel
+    async with AsyncSessionLocal() as s:
+        (await s.get(ArticleModel, art)).study_brief = {
+            "question": "¿Q?", "study_type": "rct", "reporting_guide": "consort"}
+        await s.commit()
     resp, lanzados = await _run(
         client, autora, proyecto, art, ["redactor", "revisor", "publicador"], monkeypatch)
     assert resp.status_code == 200, resp.text
