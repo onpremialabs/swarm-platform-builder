@@ -81,23 +81,28 @@ graph:
 # Solo nombres de guías reales y su estructura por secciones (los grupos de ítems de la
 # propia guía). NO se transcriben ítems: la guía oficial es la fuente. CONTENIDO
 # PENDIENTE DE REVISIÓN POR UNA PERSONA DEL DOMINIO antes de darlo por bueno.
+# `study_types` son los ids que el autor elige (SPEC-033 AC2): solo se le ofrecen las guías que
+# los declaran, y los ítems asociados al artículo son los grupos (`sections`) de la guía.
 # `agents` son los agentes cuyo perfil recibe la guía al sembrar el proyecto.
 reporting_guides:
   - id: consort
     name: CONSORT 2010
     study_type: ensayo clínico aleatorizado
+    study_types: [rct]
     reference: https://www.consort-statement.org/
     sections: [Title and abstract, Introduction, Methods, Results, Discussion, Other information]
     agents: [redactor, revisor]
   - id: prisma
     name: PRISMA 2020
     study_type: revisión sistemática y metaanálisis
+    study_types: [systematic_review]
     reference: https://www.prisma-statement.org/
     sections: [Title, Abstract, Introduction, Methods, Results, Discussion, Other information]
     agents: [redactor, revisor]
   - id: strobe
     name: STROBE
     study_type: estudio observacional (cohortes, casos y controles, transversal)
+    study_types: [observational]
     reference: https://www.strobe-statement.org/
     sections: [Title and abstract, Introduction, Methods, Results, Discussion, Other information]
     agents: [redactor, revisor]

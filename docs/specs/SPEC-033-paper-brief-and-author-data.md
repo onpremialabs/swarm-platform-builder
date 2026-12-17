@@ -86,7 +86,7 @@ comprobar que una cita existe, pero no que una cifra sea cierta.
   (extracción de números de Resultados y cotejo con `results_items`).
 - **Frontend:** paso «Brief» en el modal y panel «Datos del estudio» en
   `ArticleDetailPage`.
-- **Catálogo de guías:** `gate.reporting_guides` en `template.yaml`, validado al
+- **Catálogo de guías:** `reporting_guides` (con `study_types` por guía) en `template.yaml` —el bloque ya vivía en la raíz desde SPEC-039, no bajo `gate`—, validado al
   cargar como el resto de la plantilla.
 
 ## 5. Riesgos y mitigaciones
