@@ -376,6 +376,7 @@
       "reference_structure": "The references are complete",
       "retractions": "No retracted references",
       "placeholders": "No placeholders",
+      "unsourced_figures": "Figures have a source",
       "imrad_structure": "Type structure",
       "citation_support": "Citations support the claims"
     },
@@ -401,6 +402,8 @@
     },
     "actionFailed": "The action could not be completed",
     "evidence": {
+      "figure": "\"{figure}\" (line {line}) is not in the proposal, the description, the components, the tables or a cited source: {sentence}",
+      "originsUnavailable": "The author material needed to check the figures could not be gathered.",
       "citation": "Citation {key}: {reason}",
       "missing": "“{title}”: missing {fields}",
       "pattern": "{pattern} (line {line}, column {column})",
@@ -423,6 +426,8 @@
       "editText": "Edit the text"
     },
     "summary": {
+      "figuresFound": "{n} figure(s) without a source: the author proposal, the description, the components, the tables and the cited source do not contain them.",
+      "noFiguresFound": "Every figure in the text comes from the author material or a cited source.",
       "resolved": "{ok} of {total} references resolved in Crossref/OpenAlex.",
       "suppliedWarn": "“{title}”: document supplied by the author, without identifier (warning, not blocking).",
       "suppliedBlock": "“{title}”: document supplied by the author, without identifier (blocking).",
@@ -875,6 +880,39 @@
     },
     "title": "Traceability and observability",
     "waitingEvents": "Waiting for pipeline events…"
+  },
+  "proposalComponents": {
+    "title": "System components",
+    "help": "Propose the component list from the proposal. It is only a suggestion: nothing is used until you confirm it, and you can correct it first.",
+    "confirmedTitle": "Confirmed list",
+    "noneConfirmed": "There is no confirmed list yet.",
+    "propose": "Propose from the proposal",
+    "proposing": "Proposing…",
+    "editConfirmed": "Edit confirmed list",
+    "draftTitle": "Proposed list (unconfirmed)",
+    "draftHelp": "Review each component and its status. A component is implemented only if the proposal says so: when in doubt, leave it as planned.",
+    "confirm": "Confirm list",
+    "confirming": "Confirming…",
+    "discard": "Discard",
+    "confirmed": "Component list confirmed",
+    "dropped_one": "{count} candidate from the model was discarded for lacking a quote in the proposal.",
+    "dropped_other": "{count} candidates from the model were discarded for lacking a quote in the proposal.",
+    "truncated": "The model proposed more components than allowed; the first ones are shown.",
+    "loading": "Loading the component list…",
+    "loadError": "The component list could not be loaded.",
+    "retry": "Retry",
+    "errors": {
+      "model_unavailable": "The model is not available right now. You can write the list by hand.",
+      "invalid_output": "The model did not return a usable list. You can write it by hand or try again.",
+      "no_components": "No components backed by the proposal were found. You can write them by hand.",
+      "proposal_changed": "The proposal changed while you were editing: propose the list again.",
+      "components_required": "This type needs at least one component with its status.",
+      "too_many_components": "There are too many components: the maximum is {max}.",
+      "component_name_too_long": "A component name exceeds {maxName} characters.",
+      "proposal_missing": "Upload the author proposal first.",
+      "type_without_components": "This article's paper type does not use a component list.",
+      "fallback": "The component list operation could not be completed."
+    }
   },
   "proposal": {
     "title": "Author proposal",

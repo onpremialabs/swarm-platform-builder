@@ -67,6 +67,12 @@ def _summary(c: CriterionResult, sources: Sequence[dict], sections: Sequence[str
         return out
     if c.criterion == "placeholders":
         return {"code": "placeholders", "found": len(c.evidence)}
+    if c.criterion == "unsourced_figures":
+        found = [e for e in c.evidence if e.get("figure")]
+        return {
+            "code": "unsourced_figures", "found": len(found),
+            "figures": sorted({e["figure"] for e in found}),
+        }
     if c.criterion == "citation_support":
         return {
             "code": "citation_support", "found": len(c.evidence),

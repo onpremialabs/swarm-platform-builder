@@ -17,11 +17,13 @@ from app.models import (
 from app.core.config import settings
 from app.core.database import get_session
 from app.platform.audit import AuditAction, record_audit
+from app.platform import author_tables  # noqa: F401  (registra las tablas del autor como origen de cifras, T34.9)
 from app.routers.auth import get_current_user, require_redactor
 from app.platform.project_access import get_project_context
 from app.platform.project_context import ProjectContext
 from app.platform.projects.resolution import slug_for_article
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from app.models.agent_run import MAX_COMPONENT_NAME, MAX_COMPONENTS, RunComponent
 
 
 router = APIRouter(prefix="/api/v1/articles", tags=["articles"])
@@ -1503,6 +1505,115 @@ async def delete_author_proposal(
     session.add(article)
     await session.commit()
     return Response(status_code=204)
+
+
+class ConfirmComponents(BaseModel):
+    """Lista de componentes que la persona confirma o corrige (SPEC-046/AC14)."""
+    components: list[RunComponent] = Field(default_factory=list, max_length=MAX_COMPONENTS)
+    #: `proposal_uploaded_at` de la propuesta de la que salió la lista, si salió de una. Si la
+    #: propuesta cambió entretanto, la lista ya no vale (409).
+    based_on: str | None = None
+
+
+async def _components_type(session: AsyncSession, article: ArticleModel):
+    """Tipo vigente del artículo y si usa componentes (es un tipo propio, no el por defecto)."""
+    from app.modules.agents.domain import pipeline_templates
+
+    types = pipeline_templates.package(await slug_for_article(session, article)).paper_types
+    if types is None or not article.paper_type:
+        return None
+    try:
+        declared = types.get(article.paper_type)
+    except KeyError:
+        return None
+    return declared if declared.id != types.default else None
+
+
+@router.get("/{article_id}/components")
+async def get_article_components(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
+):
+    """Lista de componentes confirmada del artículo y si su tipo la usa (SPEC-046/AC14)."""
+    article = await _article_in_project(session, article_id, token_data, project)
+    declared = await _components_type(session, article)
+    return {
+        "paper_type": article.paper_type,
+        "uses_components": declared is not None,
+        "requires_components": bool(declared and declared.requires_components),
+        "components": list(article.components or []),
+        "max_components": MAX_COMPONENTS,
+        "max_component_name": MAX_COMPONENT_NAME,
+    }
+
+
+@router.post("/{article_id}/components/propose")
+async def propose_article_components(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
+):
+    """Propone la lista de componentes extraída de la propuesta del autor (SPEC-046/AC14).
+
+    Es solo una propuesta: no se guarda ni cambia la lista confirmada. Si el modelo falla,
+    responde 200 con `components: []` y el motivo en `reason`: la lista se escribe a mano.
+    """
+    from app.platform import component_proposal
+
+    article = await _article_for_proposal(session, article_id, token_data, project)
+    if article.status == ArticleStatus.PUBLISHED:
+        raise HTTPException(status_code=409, detail="El artículo ya está publicado")
+    if not (article.proposal_text or "").strip():
+        raise HTTPException(status_code=409, detail={
+            "code": "proposal_missing",
+            "message": "Sube primero la propuesta del autor para proponer los componentes"})
+    if await _components_type(session, article) is None:
+        raise HTTPException(status_code=409, detail={
+            "code": "type_without_components",
+            "message": "El tipo de paper del artículo no usa lista de componentes"})
+    result = await component_proposal.propose(article.proposal_text)
+    return {
+        "components": result.components,
+        "dropped": result.dropped,
+        "truncated": result.truncated,
+        "reason": result.reason,
+        "based_on": article.proposal_uploaded_at.isoformat() if article.proposal_uploaded_at else None,
+    }
+
+
+@router.put("/{article_id}/components")
+async def confirm_article_components(
+    article_id: UUID,
+    body: ConfirmComponents,
+    token_data=Depends(get_current_user),
+    project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
+):
+    """La persona confirma (o corrige) la lista: solo aquí se guarda y empieza a usarse."""
+    article = await _article_for_proposal(session, article_id, token_data, project)
+    if article.status == ArticleStatus.PUBLISHED:
+        raise HTTPException(status_code=409, detail="El artículo ya está publicado")
+    declared = await _components_type(session, article)
+    if declared is None:
+        raise HTTPException(status_code=409, detail={
+            "code": "type_without_components",
+            "message": "El tipo de paper del artículo no usa lista de componentes"})
+    current = article.proposal_uploaded_at.isoformat() if article.proposal_uploaded_at else None
+    if body.based_on is not None and body.based_on != current:
+        raise HTTPException(status_code=409, detail={
+            "code": "proposal_changed",
+            "message": "La propuesta cambió: vuelve a proponer la lista"})
+    if declared.requires_components and not body.components:
+        raise HTTPException(status_code=422, detail={
+            "code": "components_required",
+            "message": f"El tipo '{declared.name}' necesita la lista de componentes"})
+    article.components = [c.model_dump() for c in body.components] or None
+    session.add(article)
+    await session.commit()
+    return {"components": list(article.components or [])}
 
 
 class ProposalTablePatch(BaseModel):

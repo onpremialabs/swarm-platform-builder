@@ -26,6 +26,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from app.platform import proposal_tables as pt
 from app.platform.manuscript import split_references_section
+from app.platform.publication_gate.unsourced_figures import register_origin_provider
 
 #: Motivos por los que una tabla no se inserta (son las claves de la interfaz y del aviso).
 UNCONFIRMED = "unconfirmed"
@@ -358,3 +359,25 @@ def prompt_block(
     return ("### Author tables (the platform inserts them verbatim in the section shown):\n"
             f"{items}\nDo not copy, rebuild or summarise them as a table: you may refer to them in "
             "the text without repeating their figures.")
+
+
+def origin_texts(article: Any) -> List[str]:
+    """Textos de las tablas **confirmadas** del autor, para la compuerta de cifras sin origen (T34.9).
+
+    Una cifra que sale de una tabla que la persona revisó y confirmó tiene origen: es de ella. Las
+    pendientes (un PDF aún sin confirmar) y las descartadas no cuentan, igual que no se insertan.
+    """
+    out: List[str] = []
+    for table in pt.load(article):
+        if table.get("status") != pt.CONFIRMED:
+            continue
+        out.append(str(table.get("caption") or ""))
+        out.append(" ".join(str(c) for c in table.get("header") or []))
+        out.extend(" ".join(str(c) for c in row) for row in table.get("rows") or [])
+    return [t for t in out if t.strip()]
+
+
+# La compuerta no conoce las tablas: se registran como proveedor de orígenes al cargar este módulo
+# (lo importa `routers/articles.py` al arrancar, antes de que ningún pipeline evalúe nada).
+register_origin_provider(origin_texts)
+

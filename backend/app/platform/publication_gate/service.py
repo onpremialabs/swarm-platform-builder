@@ -58,12 +58,19 @@ async def _paper_type(session: AsyncSession, article: ArticleModel) -> tuple:
 
 
 def is_current(report: Optional[PublicationGateReportModel], article: ArticleModel) -> bool:
-    """¿El informe describe el texto actual del artículo y su tipo de paper (SPEC-046/AC13)?"""
-    return (
-        report is not None
-        and report.text_sha256 == text_sha256(article.body)
-        and (report.criteria or {}).get("paper_type") == getattr(article, "paper_type", None)
-    )
+    """¿El informe describe el texto actual del artículo, su tipo de paper (SPEC-046/AC13) y,
+    si evaluó cifras sin origen, el material del autor con el que se comprobaron (AC17)?"""
+    if report is None:
+        return False
+    criteria = report.criteria or {}
+    if report.text_sha256 != text_sha256(article.body):
+        return False
+    if criteria.get("paper_type") != getattr(article, "paper_type", None):
+        return False
+    from app.platform.publication_gate.unsourced_figures import origins_sha256
+
+    recorded = criteria.get("figure_origins_sha256")
+    return recorded is None or recorded == origins_sha256(article)
 
 
 async def _run_judge(citations, config: GateConfig, agent_settings, judge_call, progress=None) -> None:
@@ -117,10 +124,19 @@ async def evaluate_and_store(
             with generated.scope(await slug_for_article(session, article)):
                 await _run_judge(citations, config, agent_settings, judge_call, judge_progress)
     paper_type, unknown_type = await _paper_type(session, article)
+    figure_origins = None
+    if paper_type is not None and paper_type.unsourced_figures:
+        from app.platform.publication_gate.unsourced_figures import origin_texts
+
+        if citations is None and not citation_map_unavailable:
+            # El fragmento de la cita que acompaña a una cifra es un origen (AC17).
+            from app.platform.citations import current_citation_map
+            citations = await current_citation_map(session, article)
+        figure_origins = origin_texts(article)
     report = await evaluate_gate(
         article.body or "", sources or [], config,
         created_at=getattr(article, "created_at", None), citations=citations,
-        paper_type=paper_type, **resolver_kwargs,
+        paper_type=paper_type, figure_origins=figure_origins, **resolver_kwargs,
     )
     if unknown_type:
         # La plantilla ya no declara el tipo guardado: no se comprueba contra otro.
@@ -143,6 +159,11 @@ async def evaluate_and_store(
         # La revisión que acompañó a este texto: `can_publish` la lee de aquí, porque
         # fuera del pipeline ya no queda rastro de ella (SPEC-032/AC10).
         criteria["review"] = review
+    if figure_origins is not None:
+        # Si la propuesta, la descripción o los componentes cambian, hay que reevaluar.
+        from app.platform.publication_gate.unsourced_figures import origins_sha256
+
+        criteria["figure_origins_sha256"] = origins_sha256(article)
     if getattr(article, "paper_type", None):
         criteria["paper_type"] = article.paper_type
         if uncovered_sections is None:

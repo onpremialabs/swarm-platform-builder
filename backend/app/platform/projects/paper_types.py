@@ -11,6 +11,7 @@ Declara los tipos de paper que un proyecto sabe producir y cuál se usa cuando n
           name: Propuesta de diseño
           min_sources: 3                 # opcional; sin él, `research.min_sources`
           requires_components: true      # opcional; sin lista de componentes no se ejecuta
+          unsourced_figures: true        # opcional; la compuerta bloquea cifras sin origen (AC17)
           sections:                      # en el orden en que van en el manuscrito
             - id: problem
               titles: {es: [Problema], en: [Problem]}
@@ -64,7 +65,7 @@ _KEYS_TYPE_REQUIRED = (
     "id", "name", "sections", "forbidden_sections", "subqueries",
     "writer_instructions", "review_criteria",
 )
-_KEYS_TYPE = _KEYS_TYPE_REQUIRED + ("min_sources", "requires_components")
+_KEYS_TYPE = _KEYS_TYPE_REQUIRED + ("min_sources", "requires_components", "unsourced_figures")
 _KEYS_SECTION = ("id", "titles", "origin", "optional", "measurements")
 _KEYS_FORBIDDEN = ("id", "titles")
 _KEYS_SUBQUERY = ("section", "question")
@@ -112,6 +113,9 @@ class PaperType:
     min_sources: Optional[int] = None
     #: sin lista de componentes no se puede ejecutar con este tipo (AC8).
     requires_components: bool = False
+    #: la compuerta bloquea cada cifra del cuerpo que no venga del material del autor ni de una
+    #: fuente citada (AC17). Apagado por defecto: un tipo que no lo declara no cambia.
+    unsourced_figures: bool = False
 
 
 @dataclass(frozen=True)
@@ -295,6 +299,8 @@ def _full_type(raw: dict, type_id: str, where: str) -> PaperType:
     criteria = _list(raw["review_criteria"], f"{where}.review_criteria")
     requires_components = raw.get("requires_components", False)
     _require(isinstance(requires_components, bool), f"'{where}.requires_components' debe ser true o false")
+    unsourced_figures = raw.get("unsourced_figures", False)
+    _require(isinstance(unsourced_figures, bool), f"'{where}.unsourced_figures' debe ser true o false")
     return PaperType(
         id=type_id,
         name=_text(raw["name"], f"{where}.name"),
@@ -307,6 +313,7 @@ def _full_type(raw: dict, type_id: str, where: str) -> PaperType:
         review_criteria=tuple(_text(c, f"{where}.review_criteria") for c in criteria),
         min_sources=_min_sources(raw.get("min_sources"), f"{where}.min_sources"),
         requires_components=requires_components,
+        unsourced_figures=unsourced_figures,
     )
 
 

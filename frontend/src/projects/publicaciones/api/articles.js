@@ -42,6 +42,11 @@ export const articlesApi = {
     api.patch(`/api/v1/articles/${id}/proposal/tables/${tableId}`, changes).then(r => r.data),
   discardProposalTables: (id, ids) =>
     api.post(`/api/v1/articles/${id}/proposal/tables/discard`, { ids }).then(r => r.data),
+  // Lista de componentes (SPEC-046/AC14): proponer no guarda nada; solo confirmar la guarda.
+  getComponents: (id) => api.get(`/api/v1/articles/${id}/components`).then(r => r.data),
+  proposeComponents: (id) => api.post(`/api/v1/articles/${id}/components/propose`).then(r => r.data),
+  confirmComponents: (id, components, basedOn) =>
+    api.put(`/api/v1/articles/${id}/components`, { components, based_on: basedOn ?? null }).then(r => r.data),
   // Autor humano responsable (FW V13): sin él no se puede aprobar.
   setResponsibleAuthor: (id, userId) =>
     api.put(`/api/v1/articles/${id}/responsible-author`, { user_id: userId }).then(r => r.data),

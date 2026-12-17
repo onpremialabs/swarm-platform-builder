@@ -101,3 +101,10 @@ de revisarlas. La parte de AC22 sobre tablas (más de 20 tablas o 2 000 celdas) 
   se prefirió no darle el contenido para no invitar a reescribirlas.
 - No cubre #842 ni la compuerta de cifras (T34.9): las tablas confirmadas quedan listas como
   origen de cifras para ella.
+
+## Ajuste tras fusionar con develop (#858 y #860)
+
+- Conflictos aditivos en `routers/articles.py` (endpoints de componentes y de tablas, uno tras otro), `paper_types.py` (claves `unsourced_figures` y `measurements`) y `api/articles.js`.
+- **Las tablas confirmadas valen como origen de cifras (T34.9, AC17).** `author_tables.origin_texts` las ofrece y se registra con `register_origin_provider` al importar el módulo (lo importa `routers/articles.py` al arrancar). Pendientes y descartadas no cuentan. Cambiar las tablas cambia la huella de orígenes y obliga a reevaluar la compuerta. Test: `tests/test_author_tables_origin.py`.
+- `test_unsourced_figures.py`: el test del proveedor de orígenes asumía que no había ninguno; ahora guarda y restaura la lista en vez de vaciarla. No cambia lo que comprueba.
+- Verificación tras el merge: 374 tests dirigidos pasan; `check_i18n`, `validate_specs` y los dos builds del frontend, correctos. La suite completa no se repitió: se confía en la CI.

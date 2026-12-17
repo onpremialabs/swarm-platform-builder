@@ -3,6 +3,7 @@ import { FileText, Trash2, Upload } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { articlesApi } from '../api/articles';
 import { useT } from '../i18n/useT';
+import ComponentsFromProposal from './ComponentsFromProposal';
 
 const KNOWN = ['proposal_format_unsupported', 'proposal_unreadable', 'proposal_too_large', 'proposal_too_many_tables'];
 
@@ -82,6 +83,7 @@ export default function AuthorProposalCard({ articleId, disabled = false, onChan
           </button>
         )}
       </div>
+      {proposal && <ComponentsFromProposal key={proposal.uploaded_at} articleId={articleId} />}
     </div>
   );
 }

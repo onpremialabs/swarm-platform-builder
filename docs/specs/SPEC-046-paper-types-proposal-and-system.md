@@ -195,6 +195,22 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   (T21.6, #521) prevé para IMRaD, con otro origen (identificador del log, solo en Resultados). Se
   comparte el extractor y normalizador de cifras, no la regla: lo escribe la primera tarea que
   llegue y la otra lo reutiliza, sin dependencia que bloquee.
+  Implementado en T34.9 (`platform/figures.py` el extractor, `publication_gate/unsourced_figures.py`
+  el criterio). Decisiones que AC17 no fijaba:
+  - **Identificador y activación.** El criterio es `unsourced_figures`; lo activa el tipo con
+    `unsourced_figures: true` en `template.yaml` (los dos tipos nuevos), así que la compuerta no
+    nombra tipos y un tipo que no lo declara, o ninguno, queda igual (AC3). Responsable: el Redactor.
+  - **Origen «fragmento de la cita que la acompaña».** Vale el `excerpt` de una cita del mapa cuya
+    frase (`claim`) es la de la cifra; el fragmento de otra cita no sirve.
+  - **Tablas confirmadas.** Aún no existen (T34.8): entran por `register_origin_provider`, que
+    aporta textos de origen sin tocar la compuerta.
+  - **Informe vigente.** El informe guarda la huella de los orígenes (`figure_origins_sha256`); si
+    cambia la propuesta, la descripción o la lista de componentes, deja de ser vigente y hay que
+    reevaluar. Sin los orígenes el criterio queda `not_verified` (no se aprueba por ausencia).
+  - **Otras exclusiones**, por ser numeración o identificadores: citas numéricas («[12]»), rótulos
+    («Tabla 2», «Sección 3.1», «versión 1.2») y el nombre de un autor seguido de año sin paréntesis.
+    Un año fuera de una cita («en 2024») sí es una cifra. «1.234» es ambiguo (miles o decimal): vale
+    cualquiera de las dos lecturas.
 - **Criterio de compuerta.** `imrad_structure` conserva su identificador para no invalidar informes
   guardados; la etiqueta que ve la persona pasa a ser «Estructura del tipo».
 - **`article_outline`.** Si la persona escribe una estructura propia, hoy no se exigen secciones
@@ -255,7 +271,32 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
 - **Mínimo de fuentes.** Cada tipo declara su `min_sources`; si no lo declara, vale el del
   proyecto (3 por defecto). Sigue siendo de la plantilla: el autor no lo baja desde el artículo.
 - **Lista de componentes.** Se propone desde la propuesta del autor (#841) y la persona la
-  confirma. Mientras #841 no exista, la escribe a mano.
+  confirma; también puede escribirla a mano.
+- **Propuesta de la lista (T34.7).** La hace un modelo por el dispatcher único (`call_llm` con
+  `resolve_agent_model`/`resolve_agent_temperature` del agente `components`, temperatura 0,1 si no
+  se fija otra), no una heurística: los nombres de componente son texto libre en cualquier idioma y
+  formato. El código **acota** lo que devuelve: cada componente trae una cita que debe aparecer
+  literalmente (salvo mayúsculas y espacios) en la propuesta, o se descarta y se cuenta;
+  `implemented` solo con esa cita y cualquier otro valor queda `planned`; nombres de 1 a 200
+  caracteres, sin duplicados, máximo 50. La cita es una comprobación de que el componente existe en
+  el texto, no de que el estado sea cierto: por eso la interfaz muestra la cita junto a cada
+  componente y avisa de que revise el estado. La propuesta del autor va delimitada como dato y
+  recortada a 30 000 caracteres. API (autor o admin, proyecto activo, solo artículos cuyo tipo
+  guardado es propio y no el por defecto):
+  `POST /api/v1/articles/{id}/components/propose` **no guarda nada** y devuelve
+  `{components, dropped, truncated, reason, based_on}`; si el modelo falla responde 200 con la lista
+  vacía y `reason` (`model_unavailable`, `invalid_output`, `no_components`), así que no bloquea nada;
+  `PUT .../components` es lo único que escribe `articles.components` (lo confirma o corrige la
+  persona) y, si trae `based_on` y la propuesta cambió entretanto, da 409 `proposal_changed`;
+  `GET .../components` devuelve la lista vigente y los límites. Sin propuesta, 409
+  `proposal_missing`; con un tipo sin componentes, 409 `type_without_components`; una lista vacía
+  con un tipo que la exige, 422 `components_required`. Una ejecución solo usa `articles.components`
+  o lo que la petición manda explícitamente, nunca una propuesta; subir otra propuesta o quitarla
+  anula la lista confirmada (T34.10). La interfaz es una sección dentro de la tarjeta «Propuesta del
+  autor» (`ComponentsFromProposal.jsx`), que reutiliza el editor de lista del modal
+  (`ComponentListEditor.jsx`). Límite conocido: el modal de ejecución crea el artículo al lanzar y
+  el tipo se elige ahí, así que la lista propuesta se ofrece sobre un artículo ya creado cuyo tipo la
+  usa; no hay forma de cambiar el tipo desde la página del artículo.
 - **Cambio de tipo.** El tipo de un artículo ya redactado solo cambia reejecutando el pipeline,
   y eso anula la aprobación.
 - **Interfaz del modal (T34.5).** Los tipos salen de `GET /api/v1/flows/paper-types`, que lee

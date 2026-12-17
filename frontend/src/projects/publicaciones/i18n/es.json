@@ -376,6 +376,7 @@
       "reference_structure": "Las referencias están completas",
       "retractions": "Sin referencias retractadas",
       "placeholders": "Sin marcadores de posición",
+      "unsourced_figures": "Las cifras tienen origen",
       "imrad_structure": "Estructura del tipo",
       "citation_support": "Las citas respaldan lo que se afirma"
     },
@@ -401,6 +402,8 @@
     },
     "actionFailed": "No se pudo completar la acción",
     "evidence": {
+      "figure": "«{figure}» (línea {line}) no viene de la propuesta, la descripción, los componentes, las tablas ni una fuente citada: {sentence}",
+      "originsUnavailable": "No se pudo reunir el material del autor con el que comprobar las cifras.",
       "citation": "Cita {key}: {reason}",
       "missing": "«{title}»: falta {fields}",
       "pattern": "{pattern} (línea {line}, columna {column})",
@@ -423,6 +426,8 @@
       "editText": "Editar el texto"
     },
     "summary": {
+      "figuresFound": "{n} cifra(s) sin origen: la propuesta del autor, la descripción, los componentes, las tablas y la fuente citada no las contienen.",
+      "noFiguresFound": "Todas las cifras del texto vienen del material del autor o de una fuente citada.",
       "resolved": "{ok} de {total} referencias resueltas en Crossref/OpenAlex.",
       "suppliedWarn": "«{title}»: documento aportado por el autor, sin identificador (aviso, no bloquea).",
       "suppliedBlock": "«{title}»: documento aportado por el autor, sin identificador (bloquea).",
@@ -875,6 +880,39 @@
     },
     "title": "Trazabilidad y observabilidad",
     "waitingEvents": "Esperando eventos del pipeline…"
+  },
+  "proposalComponents": {
+    "title": "Componentes del sistema",
+    "help": "Propón la lista de componentes a partir de la propuesta. Es solo una sugerencia: nada se usa hasta que la confirmes, y puedes corregirla antes.",
+    "confirmedTitle": "Lista confirmada",
+    "noneConfirmed": "Aún no hay una lista confirmada.",
+    "propose": "Proponer desde la propuesta",
+    "proposing": "Proponiendo…",
+    "editConfirmed": "Editar lista confirmada",
+    "draftTitle": "Propuesta de lista (sin confirmar)",
+    "draftHelp": "Revisa cada componente y su estado. Los marcados como implementados solo lo son si la propuesta lo dice: ante la duda, déjalos como planificados.",
+    "confirm": "Confirmar lista",
+    "confirming": "Confirmando…",
+    "discard": "Descartar",
+    "confirmed": "Lista de componentes confirmada",
+    "dropped_one": "Se descartó {count} candidato del modelo por no tener una cita en la propuesta.",
+    "dropped_other": "Se descartaron {count} candidatos del modelo por no tener una cita en la propuesta.",
+    "truncated": "El modelo propuso más componentes de los admitidos; se muestran los primeros.",
+    "loading": "Cargando la lista de componentes…",
+    "loadError": "No se pudo cargar la lista de componentes.",
+    "retry": "Reintentar",
+    "errors": {
+      "model_unavailable": "El modelo no está disponible ahora. Puedes escribir la lista a mano.",
+      "invalid_output": "El modelo no devolvió una lista utilizable. Puedes escribirla a mano o reintentarlo.",
+      "no_components": "No se encontraron componentes con respaldo en la propuesta. Puedes escribirlos a mano.",
+      "proposal_changed": "La propuesta cambió mientras editabas: vuelve a proponer la lista.",
+      "components_required": "Este tipo necesita al menos un componente con su estado.",
+      "too_many_components": "Hay demasiados componentes: el máximo es {max}.",
+      "component_name_too_long": "El nombre de un componente supera los {maxName} caracteres.",
+      "proposal_missing": "Sube primero la propuesta del autor.",
+      "type_without_components": "El tipo de paper de este artículo no usa lista de componentes.",
+      "fallback": "No se pudo completar la operación con la lista de componentes."
+    }
   },
   "proposal": {
     "title": "Propuesta del autor",

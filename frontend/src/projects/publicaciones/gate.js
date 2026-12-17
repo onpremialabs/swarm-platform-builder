@@ -21,6 +21,7 @@ export const CRITERION_LABELS = translated({
   retractions: 'gate.criteria.retractions',
   placeholders: 'gate.criteria.placeholders',
   imrad_structure: 'gate.criteria.imrad_structure',
+  unsourced_figures: 'gate.criteria.unsourced_figures',
   citation_support: 'gate.criteria.citation_support',
 });
 
@@ -92,6 +93,8 @@ export function evidenceLines(criterion) {
     } else if (e.reason) out.push(e.title ? tr('gate.evidence.reason', { title: e.title, reason: e.reason }) : e.reason);
     else if (e.missing) out.push(tr('gate.evidence.missing', { title: e.title, fields: e.missing.join(', ') }));
     else if (e.pattern) out.push(tr('gate.evidence.pattern', { pattern: e.pattern, line: e.line, column: e.column }));
+    else if (e.figure) out.push(tr('gate.evidence.figure', { figure: e.figure, line: e.line, sentence: e.sentence }));
+    else if (e.problem === 'origins_unavailable') out.push(tr('gate.evidence.originsUnavailable'));
     else if (e.problem) out.push(`${e.section}: ${e.problem}`);
   }
   return out;
@@ -151,6 +154,10 @@ export function summaryLines(criterion) {
           ? [tr('gate.summary.uncovered', { sections: s.uncovered.join(', ') })]
           : []),
       ];
+    case 'unsourced_figures':
+      return s.found
+        ? [tr('gate.summary.figuresFound', { n: s.found })]
+        : [tr('gate.summary.noFiguresFound')];
     default:
       return [];
   }
