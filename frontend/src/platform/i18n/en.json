@@ -573,7 +573,37 @@
       "sourcesHelp": "Select the documents the <strong>Researcher</strong> will use as sources. If you select none, it will search the whole collection.",
       "sequence": "Sequence:",
       "cancel": "Cancel",
-      "runPipeline": "Run pipeline"
+      "runPipeline": "Run pipeline",
+      "paper": {
+        "typeLabel": "Paper type",
+        "typeHelpDefault": "Each type defines the text's sections and what is required to publish it.",
+        "typeHelpCustom": "This type is written from what you provide: describe what is being proposed or described.",
+        "componentsLabel": "System components",
+        "required": "— required for this type",
+        "componentsHelp": "Each component with its real status, implemented or planned: this is what the text has to respect.",
+        "componentsHelpRequired": "This type describes a system: before running you need at least one component with its status, implemented or planned.",
+        "noComponents": "There are no components yet.",
+        "componentName": "Name of component {n}",
+        "componentStatus": "Status of component {n}",
+        "componentPlaceholder": "E.g. Ingestion API",
+        "removeComponent": "Remove component {n}",
+        "addComponent": "Add component",
+        "count": "{count} of {max}",
+        "status": {
+          "implemented": "Implemented",
+          "planned": "Planned"
+        },
+        "error": {
+          "components_required": "The “{type}” type needs the list of components. Add at least one with its status before running.",
+          "description_required": "The “{type}” type needs a description of what is proposed or described. Write it before running.",
+          "too_many_components": "There are too many components: the maximum is {max}.",
+          "component_name_too_long": "A component name is longer than {maxName} characters."
+        },
+        "loading": "Checking the project's paper types…",
+        "loadError": "The project's paper types could not be loaded.",
+        "retry": "Retry"
+      },
+      "descriptionRequired": "— required for this type"
     },
     "agentCreated": "Agent \"{name}\" created"
   },

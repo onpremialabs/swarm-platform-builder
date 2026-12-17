@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { runTarget } from '../runTarget';
 import Modal from '../components/ui/Modal';
-import { EmptyState } from '../components/ui/states';
+import { EmptyState, LoadingState } from '../components/ui/states';
 import {
   ReactFlow, Background, Controls, MiniMap,
   addEdge, useNodesState, useEdgesState, Panel,
@@ -22,6 +22,8 @@ import { useAuthStore } from '../store/authStore';
 import { loadLastRun, saveLastRun } from '../lastRun';
 import { agentsApi } from '../api/agents';
 import { flowsApi } from '../api/flows';
+import RunPaperFields from '../components/flow/RunPaperFields';
+import { isCustomType, paperRunProblem, paperRunRequest, selectedType } from '../paperRun';
 import toast from 'react-hot-toast';
 import { Trans, translate, useTranslation } from '../i18n';
 
@@ -61,6 +63,13 @@ export default function FlowDesignerPage() {
   const [runDescription, setRunDescription] = React.useState('');
   const [runOutline, setRunOutline] = React.useState('');
   const [showAdvanced, setShowAdvanced] = React.useState(false);
+  // Tipos de paper que declara el proyecto (SPEC-046 / T34.5): el selector sale de aquí, no del código.
+  const [paperCatalog, setPaperCatalog] = React.useState(null);
+  const [paperLoadError, setPaperLoadError] = React.useState(false);
+  const [paperReload, setPaperReload] = React.useState(0);
+  const [runType, setRunType] = React.useState('');
+  const [runComponents, setRunComponents] = React.useState([]);
+  const [paperProblem, setPaperProblem] = React.useState(null);
   // RAG source selection for the run
   const [runDocs, setRunDocs] = React.useState([]);
   const [selectedDocIds, setSelectedDocIds] = React.useState([]);
@@ -79,6 +88,8 @@ export default function FlowDesignerPage() {
     setRunDescription(last?.description || '');
     setRunKeywords(last?.keywords || []);
     setRunOutline(last?.outline || '');
+    setRunType(last?.paperType || '');
+    setRunComponents(last?.components || []);
     setShowAdvanced(Boolean(last?.keywords.length || last?.outline));
     setRestoredKey(lastRunKey);
   }, [userId, activeProject?.id]);
@@ -89,8 +100,9 @@ export default function FlowDesignerPage() {
     const title = existingArticleId ? loadLastRun(userId, activeProject?.id)?.title || '' : runTitle;
     saveLastRun(userId, activeProject?.id, {
       title, description: runDescription, keywords: runKeywords, outline: runOutline,
+      paperType: runType, components: runComponents,
     });
-  }, [restoredKey, runTitle, runDescription, runKeywords, runOutline]);
+  }, [restoredKey, runTitle, runDescription, runKeywords, runOutline, runType, runComponents]);
   const [models, setModels] = React.useState(['llama3.2:1b']);
   const [paletteAgents, setPaletteAgents] = React.useState([]);
   const [editAgent, setEditAgent] = React.useState(null);
@@ -355,6 +367,23 @@ export default function FlowDesignerPage() {
       .finally(() => setLoadingDocs(false));
   }, [showRunModal]);
 
+  // Los tipos de paper se piden al abrir el modal, para el proyecto activo.
+  useEffect(() => {
+    if (!showRunModal) return undefined;
+    let current = true;
+    setPaperLoadError(false);
+    flowsApi.paperTypes()
+      .then((c) => { if (current) setPaperCatalog(c); })
+      .catch(() => { if (current) { setPaperCatalog(null); setPaperLoadError(true); } });
+    return () => { current = false; };
+  }, [showRunModal, activeProject?.id, paperReload]);
+
+  const changeRunType = (id) => { setRunType(id); setPaperProblem(null); };
+  const changeRunComponents = (list) => { setRunComponents(list); setPaperProblem(null); };
+  const paperPending = !paperCatalog && !paperLoadError;
+  const customType = isCustomType(paperCatalog, runType);
+  const typeRequiresDescription = customType && selectedType(paperCatalog, runType).requires_description;
+
   const handleRunUpload = () => runFileRef.current?.click();
 
   const onRunFileSelected = async (e) => {
@@ -386,6 +415,10 @@ export default function FlowDesignerPage() {
     const titleValue = runTitle.trim();
     if (!titleValue && !existingArticleId) { toast.error(t('flowDesigner.titleRequired')); return; }
     if (errors.length > 0) { toast.error(errors[0].message); return; }
+    // AC8: lo que el tipo exige se pide **antes** de crear el artículo y de lanzar nada.
+    if (paperLoadError || !paperCatalog) { toast.error(t('flowDesigner.runModal.paper.loadError')); return; }
+    const problem = paperRunProblem(paperCatalog, runType, runDescription, runComponents);
+    if (problem) { setPaperProblem(problem); return; }
     try {
       let articleId;
       if (existingArticleId) {
@@ -437,6 +470,7 @@ export default function FlowDesignerPage() {
           keywords: runKeywords,
           contextDescription: runDescription,
           articleOutline: runOutline,
+          ...paperRunRequest(paperCatalog, runType, runComponents),
         }
       });
     } catch (err) {
@@ -604,18 +638,36 @@ export default function FlowDesignerPage() {
                 />
               </div>
 
+              {paperPending && <LoadingState compact label={t('flowDesigner.runModal.paper.loading')} />}
+              {paperLoadError && (
+                <div role="alert" style={{ fontSize: 'var(--font-size-sm)', color: 'var(--status-error)' }}>
+                  {t('flowDesigner.runModal.paper.loadError')}{' '}
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPaperReload((n) => n + 1)}>
+                    {t('flowDesigner.runModal.paper.retry')}
+                  </button>
+                </div>
+              )}
+              {paperCatalog && (
+                <RunPaperFields catalog={paperCatalog} typeId={runType} onTypeChange={changeRunType}
+                  components={runComponents} onComponentsChange={changeRunComponents} problem={paperProblem} />
+              )}
+
               <div className="input-group">
                 <label htmlFor="run-description" className="input-label">
                   {t('flowDesigner.runModal.descriptionLabel')}
-                  <span style={{ fontWeight: 400, color: 'var(--text-muted)', marginLeft: 6 }}>{t('flowDesigner.runModal.optional')}</span>
+                  <span style={{ fontWeight: 400, color: 'var(--text-muted)', marginLeft: 6 }}>
+                    {typeRequiresDescription ? t('flowDesigner.runModal.descriptionRequired') : t('flowDesigner.runModal.optional')}
+                  </span>
                 </label>
                 <textarea
                   id="run-description"
                   className="input"
+                  aria-required={typeRequiresDescription || undefined}
+                  aria-invalid={paperProblem === 'description_required' || undefined}
+                  onChange={e => { setRunDescription(e.target.value); if (paperProblem === 'description_required') setPaperProblem(null); }}
                   rows={3}
                   placeholder={t('flowDesigner.runModal.descriptionPlaceholder')}
                   value={runDescription}
-                  onChange={e => setRunDescription(e.target.value)}
                   style={{ resize: 'vertical', fontSize: 'var(--font-size-sm)' }}
                 />
                 <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)', marginTop: 4 }}>
@@ -744,7 +796,7 @@ export default function FlowDesignerPage() {
             </div>
             <div className="modal-footer">
               <button className="btn btn-ghost" onClick={() => setShowRunModal(false)}>{t('flowDesigner.runModal.cancel')}</button>
-              <button className="btn btn-primary" onClick={handleRun}>
+              <button className="btn btn-primary" onClick={handleRun} disabled={paperPending}>
                 <Play size={14} /> {t('flowDesigner.runModal.runPipeline')}
               </button>
             </div>

@@ -573,7 +573,37 @@
       "sourcesHelp": "Selecciona los documentos que el <strong>Investigador</strong> usará como fuentes. Si no seleccionas ninguno, buscará en toda la colección.",
       "sequence": "Secuencia:",
       "cancel": "Cancelar",
-      "runPipeline": "Ejecutar pipeline"
+      "runPipeline": "Ejecutar pipeline",
+      "paper": {
+        "typeLabel": "Tipo de paper",
+        "typeHelpDefault": "Cada tipo define las secciones del texto y lo que se exige para publicarlo.",
+        "typeHelpCustom": "Este tipo se redacta a partir de lo que aportes: escribe la descripción de lo que se propone o se describe.",
+        "componentsLabel": "Componentes del sistema",
+        "required": "— obligatorio con este tipo",
+        "componentsHelp": "Cada componente con su estado real, implementado o planificado: es lo que el texto debe respetar.",
+        "componentsHelpRequired": "Este tipo describe un sistema: antes de ejecutar necesitas al menos un componente con su estado, implementado o planificado.",
+        "noComponents": "Aún no hay componentes.",
+        "componentName": "Nombre del componente {n}",
+        "componentStatus": "Estado del componente {n}",
+        "componentPlaceholder": "Ej: API de ingesta",
+        "removeComponent": "Quitar el componente {n}",
+        "addComponent": "Añadir componente",
+        "count": "{count} de {max}",
+        "status": {
+          "implemented": "Implementado",
+          "planned": "Planificado"
+        },
+        "error": {
+          "components_required": "El tipo «{type}» necesita la lista de componentes. Añade al menos uno con su estado antes de ejecutar.",
+          "description_required": "El tipo «{type}» necesita una descripción de lo que se propone o se describe. Escríbela antes de ejecutar.",
+          "too_many_components": "Hay demasiados componentes: el máximo es {max}.",
+          "component_name_too_long": "El nombre de un componente supera los {maxName} caracteres."
+        },
+        "loading": "Comprobando los tipos de paper del proyecto…",
+        "loadError": "No se pudieron cargar los tipos de paper del proyecto.",
+        "retry": "Reintentar"
+      },
+      "descriptionRequired": "— obligatoria con este tipo"
     },
     "agentCreated": "Agente \"{name}\" creado"
   },

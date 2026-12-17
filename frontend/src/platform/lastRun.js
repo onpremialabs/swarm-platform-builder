@@ -13,6 +13,13 @@ export function loadLastRun(userId, projectId, storage = globalThis.localStorage
       description: texto(d.description),
       outline: texto(d.outline),
       keywords: Array.isArray(d.keywords) ? d.keywords.filter((k) => typeof k === 'string') : [],
+      // SPEC-046/T34.5: el tipo y la lista de componentes también se recuerdan. Si el proyecto ya
+      // no declara ese tipo, el formulario cae en el por defecto (`selectedType`).
+      paperType: texto(d.paperType),
+      components: Array.isArray(d.components)
+        ? d.components.filter((c) => c && typeof c.name === 'string')
+          .map((c) => ({ name: c.name, status: c.status === 'implemented' ? 'implemented' : 'planned' }))
+        : [],
     };
   // mejor-esfuerzo: almacenamiento bloqueado o dato corrupto; el formulario sale vacío
   } catch {

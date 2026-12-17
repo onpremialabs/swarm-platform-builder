@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Sequence
 
 from app.models import ArticleStatus
+from app.models.agent_run import MAX_COMPONENTS, MAX_COMPONENT_NAME
 from app.platform.projects.paper_types import PaperTypes
 
 #: Estados que describen un texto aprobado o a la espera de aprobación.
@@ -126,3 +127,27 @@ def resolve(article: Any, types: Optional[PaperTypes], req: Any, resume: bool) -
             )
 
     return RunPaper(effective, new_stored, changed, description, components)
+
+
+def catalog(types: Optional[PaperTypes]) -> Dict[str, Any]:
+    """Lo que la interfaz necesita para pedir el tipo, la descripción y los componentes (T34.5).
+
+    Sin `paper_types` el proyecto no tiene tipos y la lista va vacía. Las reglas son las de
+    `resolve`: un tipo distinto del por defecto pide descripción, y `requires_components` pide
+    la lista; así la interfaz las avisa antes de lanzar y el 422 queda como red de seguridad."""
+    limits = {"max_components": MAX_COMPONENTS, "max_component_name": MAX_COMPONENT_NAME}
+    if types is None:
+        return {"default": None, "types": [], **limits}
+    return {
+        "default": types.default,
+        "types": [
+            {
+                "id": t.id,
+                "name": t.name,
+                "requires_components": t.requires_components,
+                "requires_description": t.id != types.default,
+            }
+            for t in types.types
+        ],
+        **limits,
+    }

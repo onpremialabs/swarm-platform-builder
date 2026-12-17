@@ -202,6 +202,12 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   subsecciones.
 - **Propuesta del autor.** Es una clase de documento distinta de las fuentes: entra al contexto
   del Redactor y queda fuera de la recuperación citable (#841).
+- **Tabla de estado** (T34.4, `platform/component_status.py`). Se genera sin LLM desde
+  `AgentState.components` y se inserta al final del Redactor, antes de la lista de referencias (o
+  al final si no la hay), con un título en negrita y no como sección, para no entrar en las reglas
+  de estructura del tipo. Es idempotente y sustituye una tabla igual escrita por el modelo. El
+  Redactor y el Revisor reciben la lista con su estado en el prompt, no la tabla. El estado por
+  defecto `planned` lo fija `RunComponent`; sin lista no hay tabla ni bloque en ningún tipo.
 - **Propuesta del autor (T34.10).** Se guarda en el artículo (`proposal_filename`, `proposal_text`, `proposal_uploaded_at`), no en la biblioteca ni en el RAG: sin ficha ni índice no hay camino a `sources`, así que no se cita, no figura en Referencias y no cuenta para `min_sources`. API: `GET|POST|DELETE /api/v1/articles/{id}/proposal` (autor o admin, proyecto activo, mismo límite de 10 MB). Solo `.tex`, `.md` y `.pdf`; otro formato da 415 y un archivo sin texto legible, 400 o 422, con código `proposal_format_unsupported` o `proposal_unreadable`. El Redactor la recibe, delimitada como dato y recortada a 30 000 caracteres, con cualquier tipo. Sirve como material del autor para AC20: con propuesta ya no se exige descripción. Subir otra sustituye a la anterior y anula la lista de componentes; quitarla hace lo mismo. Las tablas confirmadas se anularán en el mismo punto (`author_proposal.clear_confirmations`) cuando T34.8 las cree. La primera subida no toca lo que se declaró a mano. Un artículo publicado no cambia su propuesta (409).
 - **Tablas del autor.** Se extraen de la propuesta (T34.10; LaTeX, Markdown o PDF), la persona las
   revisa, y se insertan al componer el
@@ -225,6 +231,20 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   confirma. Mientras #841 no exista, la escribe a mano.
 - **Cambio de tipo.** El tipo de un artículo ya redactado solo cambia reejecutando el pipeline,
   y eso anula la aprobación.
+- **Interfaz del modal (T34.5).** Los tipos salen de `GET /api/v1/flows/paper-types`, que lee
+  `paper_types` del proyecto activo (lista vacía si no declara); el modal no nombra ningún tipo.
+  El selector aparece solo con más de un tipo. La lista de componentes se ofrece con los tipos
+  distintos del por defecto; el que declara `requires_components` la exige y todo tipo propio
+  exige descripción. Se comprueba **antes** de crear el artículo, así que sin lista no hay
+  artículo ni ejecución (AC8); el 422 del servidor queda como red de seguridad y las pantallas de
+  ejecución lo explican. Los límites (50 componentes, 200 caracteres) los sirve esa misma
+  respuesta. El tipo y la lista se recuerdan con lo último escrito, por persona y proyecto.
+  El nombre del tipo es el de la plantilla y no se traduce.
+- **Oferta de candidatos (T34.5).** El evento `coverage_gap` se pinta en las dos pantallas con
+  stream. Buscar es una acción de la persona sobre las consultas de cada sección y solo crea
+  candidatos en la biblioteca; aceptarlos se hace en Documentos y para que cuenten hay que
+  reejecutar. El aviso viaja por SSE y no se guarda: al salir de la pantalla el panel se pierde y
+  queda lo que lista el informe de la compuerta.
 
 ## 5. Riesgos y mitigaciones
 

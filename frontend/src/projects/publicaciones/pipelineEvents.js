@@ -28,3 +28,31 @@ export const abstentionNotice = (data) => ({
 export const settleUnrunSteps = (steps) => steps.map((step) => (
   step.status === 'waiting' ? { ...step, status: 'not_run' } : step
 ));
+
+// SPEC-046 / AC10: el Investigador avisa con `coverage_gap` de las secciones que se quedaron sin
+// evidencia sustantiva y con qué consultas se podrían buscar candidatos verificados. El
+// pipeline NO se pausa: el aviso llega mientras corre y no cambia cómo termina. Ningún candidato
+// se cita sin que la persona lo acepte, y aceptarlo exige reejecutar.
+
+/** ¿Es el aviso de secciones sin evidencia? */
+export const isCoverageGapEvent = (data) => data?.type === 'coverage_gap';
+
+/**
+ * Secciones del aviso, saneadas: cada una con su título, sus consultas (sin repetidas ni vacías) y
+ * nada más. Un aviso sin secciones válidas devuelve `[]` y la pantalla no pinta nada.
+ */
+export const coverageGapSections = (data) => (Array.isArray(data?.sections) ? data.sections : [])
+  .filter((s) => s && typeof s.section === 'string' && s.section)
+  .map((s) => ({
+    section: s.section,
+    label: typeof s.label === 'string' && s.label ? s.label : s.section,
+    queries: [...new Set((Array.isArray(s.queries) ? s.queries : [])
+      .filter((q) => typeof q === 'string').map((q) => q.trim()).filter(Boolean))],
+  }));
+
+/** Une avisos (una reejecución puede repetir una sección): una entrada por sección. */
+export const mergeCoverageGaps = (current, incoming) => {
+  const bySection = new Map(current.map((s) => [s.section, s]));
+  incoming.forEach((s) => bySection.set(s.section, s));
+  return [...bySection.values()];
+};

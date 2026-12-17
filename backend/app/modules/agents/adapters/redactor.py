@@ -11,7 +11,7 @@ from app.platform import citations as citas
 from app.platform.citation_attribution import check_source_attribution
 from app.platform.statistical_support import check_statistical_support
 from app.platform.capabilities import subqueries as citas_cobertura
-from app.platform import author_proposal, draft_integrity, explainability, paper_type_rules, prompt_trim, review_budget
+from app.platform import author_proposal, component_status, draft_integrity, explainability, paper_type_rules, prompt_trim, review_budget
 from app.platform.llm import (
     call_llm, call_llm_stream, enlarge_output_budget, last_stop_reason,
     reset_stop_reason, resolve_agent_max_output_tokens, resolve_agent_model,
@@ -397,6 +397,11 @@ async def run_redactor(state: Dict[str, Any]) -> Dict[str, Any]:
                 f"{article_outline}"
             )
 
+    # SPEC-046/AC7: la lista de componentes con su estado; la tabla la inserta la plataforma.
+    estado_componentes = component_status.prompt_block(state.get("components"), language)
+    if estado_componentes:
+        context_parts.append(estado_componentes)
+
     if context_parts:
         context_section = "\n" + "\n\n".join(context_parts) + "\n\n"
     else:
@@ -754,6 +759,11 @@ async def run_redactor(state: Dict[str, Any]) -> Dict[str, Any]:
         for h in sin_respaldo:
             log(f"⚠️ Sin respaldo en las fuentes ({h['kind']}{': ' + str(h['value']) if h['value'] else ''}): "
                 f"«{h['sentence'][:120]}».", "warning")
+        # SPEC-046/AC7: la tabla de estado se compone aquí, sin LLM, desde la lista declarada.
+        if component_status.normalize(state.get("components")):
+            draft_text = component_status.insert_table(draft_text, state.get("components"), language)
+            leidas = citas.extract_citations(draft_text, citation_map)
+            log("📋 Tabla de estado de componentes insertada desde la lista declarada.")
         if leidas["unresolved"]:
             log(f"⚠️ Marcadores de cita sin fragmento: {', '.join(leidas['unresolved'])}", "warning")
         log(f"🔗 {leidas['valid_citations']} cita(s) vinculada(s) a fragmentos.")
