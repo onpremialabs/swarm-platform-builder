@@ -44,6 +44,10 @@ class ArticleModel(Base):
     # Tablas extraídas de la propuesta con la revisión de la persona (T34.8): lista de dicts, ver
     # `platform/proposal_tables.py`. `NULL` = sin propuesta o sin tablas.
     proposal_tables = Column(JSON(none_as_null=True))
+    # Ficha del estudio (SPEC-033/T21.1): tipo de estudio, guía de reporte y pregunta, más lo
+    # opcional. Se valida en la API (T21.2); `NULL` = artículo sin ficha. Los datos de resultados
+    # viven aparte, en `article_results_items`.
+    study_brief = Column(JSON(none_as_null=True))
     author_id = Column(SA_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     reviewer_id = Column(SA_UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
     cover_url = Column(String(1024))

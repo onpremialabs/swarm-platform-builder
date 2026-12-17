@@ -75,6 +75,12 @@ from app.models.citation_link import (
     CitationLinkModel,
     CitationLinkResponse,
 )
+from app.models.results_item import (
+    RESULTS_ITEM_KINDS,
+    ArticleResultsItemModel,
+    ResultsItemResponse,
+    content_sha256,
+)
 from app.models.agent_plan import AgentPlanModel, PLAN_STATUSES
 from app.models.project_design import ProjectDesignModel
 from app.models.context_conversation import (
@@ -158,6 +164,10 @@ __all__ = [
     "LibraryDocumentModel",
     "SearchLogModel",
     "CitationLinkModel",
+    "ArticleResultsItemModel",
+    "ResultsItemResponse",
+    "RESULTS_ITEM_KINDS",
+    "content_sha256",
     "ContextConversationModel",
     "AgentPlanModel",
     "PLAN_STATUSES",
