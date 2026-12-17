@@ -26,7 +26,13 @@ FLUJO = ["investigador", "redactor", "revisor", "formateador", "publicador"]
 COMPONENTES = [{"name": "Motor", "status": "implemented"}, {"name": "Sandbox", "status": "planned"}]
 
 
+#: Ficha mínima válida del catálogo de Paper científico (SPEC-033/T21.3: sin ella no se lanza).
+BRIEF = {"question": "¿Mejora X a Y?", "study_type": "rct", "reporting_guide": "consort"}
+
+
 async def _entorno(tipo_proyecto=ProjectUseCaseType.PAPER_CIENTIFICO, **campos):
+    if tipo_proyecto == ProjectUseCaseType.PAPER_CIENTIFICO:
+        campos.setdefault("study_brief", BRIEF)
     autora = await _usuario("autora@ejemplo.com", UserRole.REDACTOR)
     proyecto = await _proyecto("P", owner_id=autora.id)
     async with AsyncSessionLocal() as s:

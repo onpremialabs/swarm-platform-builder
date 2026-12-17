@@ -5,7 +5,7 @@ from typing import Annotated, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, UploadFile, File
 from fastapi.responses import HTMLResponse, Response
-from sqlalchemy import select
+from sqlalchemy import delete as sa_delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sqlalchemy.orm import joinedload
@@ -21,8 +21,8 @@ from app.platform import author_tables  # noqa: F401  (registra las tablas del a
 from app.routers.auth import get_current_user, require_redactor
 from app.platform.project_access import get_project_context
 from app.platform.project_context import ProjectContext
-from app.platform.projects.resolution import slug_for_article
-from pydantic import BaseModel, Field
+from app.platform.projects.resolution import slug_for_article, slug_for_project
+from pydantic import BaseModel, ConfigDict, Field
 from app.models.agent_run import MAX_COMPONENT_NAME, MAX_COMPONENTS, RunComponent
 
 
@@ -1503,6 +1503,148 @@ async def delete_author_proposal(
         raise HTTPException(status_code=409, detail="El artículo ya está publicado")
     author_proposal.clear(article)
     session.add(article)
+    await session.commit()
+    return Response(status_code=204)
+
+
+class StudyBriefRequest(BaseModel):
+    """Ficha del estudio (SPEC-033). La validación contra el catálogo es de `study_brief`."""
+    model_config = ConfigDict(extra="forbid")
+
+    question: str | None = None
+    study_type: str | None = None
+    reporting_guide: str | None = None
+    hypothesis: str | None = None
+    target_venue: str | None = None
+
+
+@router.get("/brief/catalog")
+async def get_brief_catalog(
+    token_data=Depends(get_current_user),
+    project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
+):
+    """Tipos de estudio y guías aplicables del proyecto activo; `enabled: false` sin catálogo."""
+    from app.modules.agents.domain import pipeline_templates
+    from app.platform import study_brief
+
+    paquete = pipeline_templates.package(await slug_for_project(session, project.project_id))
+    return study_brief.catalog(paquete.reporting_guides)
+
+
+@router.get("/{article_id}/brief")
+async def get_study_brief(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
+):
+    """La ficha del estudio del artículo (`null` si no hay)."""
+    article = await _article_in_project(session, article_id, token_data, project)
+    return {"brief": article.study_brief or None}
+
+
+@router.put("/{article_id}/brief")
+async def put_study_brief(
+    article_id: UUID,
+    body: StudyBriefRequest,
+    token_data=Depends(get_current_user),
+    project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
+):
+    """Guarda (sustituye) la ficha del estudio, validada contra el catálogo del proyecto (AC1/AC2)."""
+    from app.modules.agents.domain import pipeline_templates
+    from app.platform import study_brief
+
+    article = await _article_for_proposal(session, article_id, token_data, project)
+    if article.status == ArticleStatus.PUBLISHED:
+        raise HTTPException(status_code=409, detail="El artículo ya está publicado")
+    paquete = pipeline_templates.package(await slug_for_project(session, article.project_id))
+    try:
+        article.study_brief = study_brief.validate(body.model_dump(), paquete.reporting_guides)
+    except study_brief.BriefError as error:
+        raise HTTPException(status_code=error.status, detail=error.detail)
+    session.add(article)
+    await session.commit()
+    return {"brief": article.study_brief}
+
+
+async def _results_rows(session: AsyncSession, article_id: UUID) -> list:
+    from app.models import ArticleResultsItemModel
+
+    return list((await session.execute(
+        select(ArticleResultsItemModel).where(ArticleResultsItemModel.article_id == article_id)
+        .order_by(ArticleResultsItemModel.created_at, ArticleResultsItemModel.kind.desc(),
+                  ArticleResultsItemModel.item_key)
+    )).scalars().all())
+
+
+def _results_payload(rows: list) -> dict:
+    from app.platform import results_log
+
+    items = sorted(rows, key=lambda r: (r.kind != "table", int(r.item_key[1:] or 0)))
+    return {"items": [results_log.serialize(r) for r in items], "limits": results_log.LIMITS,
+            "counts": {"tables": sum(r.kind == "table" for r in rows),
+                       "metrics": sum(r.kind == "metric" for r in rows)}}
+
+
+@router.get("/{article_id}/results")
+async def get_results_log(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
+):
+    """Tablas y métricas del log de resultados, con su identificador estable y huella (AC3)."""
+    await _article_in_project(session, article_id, token_data, project)
+    return _results_payload(await _results_rows(session, article_id))
+
+
+@router.post("/{article_id}/results", status_code=201)
+async def upload_results_log(
+    article_id: UUID,
+    file: UploadFile = File(...),
+    token_data=Depends(get_current_user),
+    project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
+):
+    """Sube el log de resultados (CSV, JSON o Markdown con tablas). Sustituye al anterior."""
+    from app.models import ArticleResultsItemModel
+    from app.platform import results_log
+
+    article = await _article_for_proposal(session, article_id, token_data, project)
+    if article.status == ArticleStatus.PUBLISHED:
+        raise HTTPException(status_code=409, detail="El artículo ya está publicado")
+    raw = await file.read(results_log.MAX_BYTES + 1)
+    try:
+        items = results_log.assign(results_log.parse(file.filename, raw), file.filename, raw)
+    except results_log.ResultsError as error:
+        raise HTTPException(status_code=error.status, detail=error.detail)
+    replaced = bool(await _results_rows(session, article.id))
+    await session.execute(sa_delete(ArticleResultsItemModel).where(
+        ArticleResultsItemModel.article_id == article.id))
+    for item in items:
+        session.add(ArticleResultsItemModel(
+            article_id=article.id, uploaded_by=UUID(token_data["user_id"]), **item))
+    await session.commit()
+    return {**_results_payload(await _results_rows(session, article.id)), "replaced": replaced}
+
+
+@router.delete("/{article_id}/results", status_code=204)
+async def delete_results_log(
+    article_id: UUID,
+    token_data=Depends(get_current_user),
+    project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
+):
+    """Quita el log de resultados del artículo."""
+    from app.models import ArticleResultsItemModel
+
+    article = await _article_for_proposal(session, article_id, token_data, project)
+    if article.status == ArticleStatus.PUBLISHED:
+        raise HTTPException(status_code=409, detail="El artículo ya está publicado")
+    await session.execute(sa_delete(ArticleResultsItemModel).where(
+        ArticleResultsItemModel.article_id == article.id))
     await session.commit()
     return Response(status_code=204)
 

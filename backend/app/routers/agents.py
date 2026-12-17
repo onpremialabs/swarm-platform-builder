@@ -42,7 +42,7 @@ from app.modules.agents.domain import pipeline_templates
 from app.platform.generator import get_catalog
 from app.platform.projects import generated
 from app.platform.projects.resolution import slug_for_project
-from app.platform import paper_run, proposal_tables
+from app.platform import paper_run, proposal_tables, study_brief
 from app.platform.flow_validation import blocking, relax_dependencies, validate_sequence
 from app.core.stream_auth import issue_ticket, consume_ticket
 from app.modules.agents.application.use_cases import (
@@ -1123,6 +1123,13 @@ async def run_agent_pipeline(
         paper = paper_run.resolve(article, paquete.paper_types, req, resume)
     except paper_run.PaperRunError as exc:
         raise HTTPException(status_code=exc.status, detail=exc.detail)
+    # SPEC-033/AC1: un proyecto con catálogo de guías de reporte no lanza sin la ficha del estudio.
+    # Una reanudación continúa una ejecución que ya la pasó.
+    if not resume:
+        try:
+            study_brief.require_for_run(article, paquete.reporting_guides)
+        except study_brief.BriefError as exc:
+            raise HTTPException(status_code=exc.status, detail=exc.detail)
 
     plan_row = None
     launch_notes: list[str] = []

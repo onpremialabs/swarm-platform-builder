@@ -127,6 +127,7 @@ class ArticleResponse(BaseModel):
     approved_at: datetime | None = None
     self_approved: bool = False
     paper_type: str | None = None
+    study_brief: dict | None = None
 
     @field_validator('authors', mode='before')
     @classmethod
