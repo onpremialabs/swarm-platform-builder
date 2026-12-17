@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from app.models import ArticleStatus
 from app.models.agent_run import MAX_COMPONENTS, MAX_COMPONENT_NAME
+from app.platform import proposal_tables
 from app.platform.projects.paper_types import PaperTypes
 
 #: Estados que describen un texto aprobado o a la espera de aprobación.
@@ -125,6 +126,11 @@ def resolve(article: Any, types: Optional[PaperTypes], req: Any, resume: bool) -
                 f"El tipo '{declared.name}' necesita una descripción de lo que se propone o "
                 "se describe antes de ejecutar",
             )
+
+    # AC22: más de 20 tablas o 2 000 celdas por revisar impiden ejecutar hasta descartar las que sobran.
+    too_many = proposal_tables.limit_problem(proposal_tables.load(article))
+    if too_many is not None:
+        raise PaperRunError(422, too_many[0], too_many[1])
 
     return RunPaper(effective, new_stored, changed, description, components)
 

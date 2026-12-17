@@ -42,7 +42,7 @@ from app.modules.agents.domain import pipeline_templates
 from app.platform.generator import get_catalog
 from app.platform.projects import generated
 from app.platform.projects.resolution import slug_for_project
-from app.platform import paper_run
+from app.platform import paper_run, proposal_tables
 from app.platform.flow_validation import blocking, relax_dependencies, validate_sequence
 from app.core.stream_auth import issue_ticket, consume_ticket
 from app.modules.agents.application.use_cases import (
@@ -1298,6 +1298,7 @@ async def run_agent_pipeline(
         paper_type=paper.effective_type,
         components=paper.components,
         author_proposal=article.proposal_text or "",
+        author_tables=[t for t in proposal_tables.load(article) if t.get("status") != proposal_tables.DISCARDED],
         # Pass existing body so re-runs (e.g. only revisor+formateador) start with
         # the already-generated content instead of an empty draft.
         initial_draft_text=article.body or "",

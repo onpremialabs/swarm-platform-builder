@@ -158,14 +158,16 @@ def test_un_proveedor_de_origen_registrado_aporta_textos_sin_tocar_la_compuerta(
         title, run_description, proposal_text, components = "t", None, None, None
         tablas = "| medida | valor |\n| p95 | 480 |"
 
-    assert _cifras("El p95 fue de 480 ms.", uf.origin_texts(Con()))[0] == ["480"]
-    uf.register_origin_provider(lambda a: [getattr(a, "tablas", None)])
+    guardados = list(uf._PROVIDERS)   # otros módulos (p. ej. las tablas del autor) se registran al importarse
+    uf._PROVIDERS.clear()
     try:
+        assert _cifras("El p95 fue de 480 ms.", uf.origin_texts(Con()))[0] == ["480"]
+        uf.register_origin_provider(lambda a: [getattr(a, "tablas", None)])
         assert _cifras("El p95 fue de 480 ms.", uf.origin_texts(Con()))[0] == []
         uf.register_origin_provider(uf._PROVIDERS[-1])   # idempotente
         assert len(uf._PROVIDERS) == 1
     finally:
-        uf._PROVIDERS.clear()
+        uf._PROVIDERS[:] = guardados
 
 
 def test_sin_origenes_reunidos_no_se_aprueba_por_ausencia():

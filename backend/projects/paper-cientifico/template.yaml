@@ -262,7 +262,9 @@ gate:
 # secciones son las de `gate.structure`. Los demás declaran todo lo suyo; la lista de
 # secciones está en el orden en que van en el manuscrito. `origin` dice de dónde sale el
 # contenido: `literature` (fuentes externas), `author` (propuesta, descripción y lista
-# confirmada), `summary` (resume las demás) o `bibliography`. `min_sources` es opcional
+# confirmada), `summary` (resume las demás) o `bibliography`. `optional` la hace opcional y
+# `measurements: true` (solo en una opcional de origen `author`, una por tipo) la designa como
+# destino de las tablas que el autor marca como «mediciones» (T34.8): sin ellas no existe. `min_sources` es opcional
 # (sin él, `research.min_sources`). Se valida al cargar (platform/projects/paper_types.py).
 # CONTENIDO PENDIENTE DE REVISIÓN: las instrucciones y criterios se afinan con T34.6.
 # Con un tipo distinto del por defecto, las secciones, las sub-preguntas, `min_sources`, las
@@ -295,6 +297,7 @@ paper_types:
           titles: {es: [Evidencia preliminar], en: [Preliminary evidence]}
           origin: author
           optional: true
+          measurements: true
         - id: proposed_design
           titles: {es: [Diseño propuesto], en: [Proposed design]}
           origin: author
@@ -351,6 +354,7 @@ paper_types:
           titles: {es: [Evaluación ilustrativa], en: [Illustrative evaluation]}
           origin: author
           optional: true
+          measurements: true
         - id: limitations
           titles: {es: [Limitaciones], en: [Limitations]}
           origin: author

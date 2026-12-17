@@ -19,7 +19,7 @@ export const PROBLEM = {
 
 /** Códigos de 422 de la ejecución que la pantalla de ejecución sabe explicar. */
 export const RUN_ERROR_CODES = ['components_required', 'description_required', 'unknown_paper_type',
-  'paper_type_needs_writer', 'paper_type_changed_on_resume'];
+  'paper_type_needs_writer', 'paper_type_changed_on_resume', 'too_many_tables', 'too_many_cells'];
 
 const LIMITES = { max_components: 50, max_component_name: 200 };
 

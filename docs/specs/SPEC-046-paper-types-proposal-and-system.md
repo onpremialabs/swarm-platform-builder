@@ -224,15 +224,42 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   de estructura del tipo. Es idempotente y sustituye una tabla igual escrita por el modelo. El
   Redactor y el Revisor reciben la lista con su estado en el prompt, no la tabla. El estado por
   defecto `planned` lo fija `RunComponent`; sin lista no hay tabla ni bloque en ningún tipo.
-- **Propuesta del autor (T34.10).** Se guarda en el artículo (`proposal_filename`, `proposal_text`, `proposal_uploaded_at`), no en la biblioteca ni en el RAG: sin ficha ni índice no hay camino a `sources`, así que no se cita, no figura en Referencias y no cuenta para `min_sources`. API: `GET|POST|DELETE /api/v1/articles/{id}/proposal` (autor o admin, proyecto activo, mismo límite de 10 MB). Solo `.tex`, `.md` y `.pdf`; otro formato da 415 y un archivo sin texto legible, 400 o 422, con código `proposal_format_unsupported` o `proposal_unreadable`. El Redactor la recibe, delimitada como dato y recortada a 30 000 caracteres, con cualquier tipo. Sirve como material del autor para AC20: con propuesta ya no se exige descripción. Subir otra sustituye a la anterior y anula la lista de componentes; quitarla hace lo mismo. Las tablas confirmadas se anularán en el mismo punto (`author_proposal.clear_confirmations`) cuando T34.8 las cree. La primera subida no toca lo que se declaró a mano. Un artículo publicado no cambia su propuesta (409).
-- **Tablas del autor.** Se extraen de la propuesta (T34.10; LaTeX, Markdown o PDF), la persona las
-  revisa, y se insertan al componer el
-  manuscrito, igual que la tabla de estado. El Redactor recibe su título y su contenido para
-  comentarlas, pero no las reescribe.
-- **Revisión de tablas.** Ocurre antes de ejecutar. En cada una la persona corrige o descarta,
-  elige la sección del tipo donde va y marca si son mediciones. Se guarda con el artículo y se
-  puede retomar. Máximo 20 tablas y 2 000 celdas; la propuesta respeta el límite de subida de
-  documentos vigente.
+- **Propuesta del autor (T34.10).** Se guarda en el artículo (`proposal_filename`, `proposal_text`, `proposal_uploaded_at`), no en la biblioteca ni en el RAG: sin ficha ni índice no hay camino a `sources`, así que no se cita, no figura en Referencias y no cuenta para `min_sources`. API: `GET|POST|DELETE /api/v1/articles/{id}/proposal` (autor o admin, proyecto activo, mismo límite de 10 MB). Solo `.tex`, `.md` y `.pdf`; otro formato da 415 y un archivo sin texto legible, 400 o 422, con código `proposal_format_unsupported` o `proposal_unreadable`. El Redactor la recibe, delimitada como dato y recortada a 30 000 caracteres, con cualquier tipo. Sirve como material del autor para AC20: con propuesta ya no se exige descripción. Subir otra sustituye a la anterior y anula la lista de componentes; quitarla hace lo mismo. Las tablas y su revisión se anulan en el mismo punto (`author_proposal.clear_confirmations`, T34.8). La primera subida no toca lo que se declaró a mano. Un artículo publicado no cambia su propuesta (409).
+- **Tablas del autor (T34.8).** Se extraen **sin modelo** al subir la propuesta (`platform/proposal_tables.py`) y se
+  guardan con su revisión en `articles.proposal_tables` (JSON, migración 0025): por tabla, origen, título,
+  cabecera y filas, encabezado de la propuesta donde estaba, estado (`pending`, `confirmed`, `discarded`),
+  sección, marca «mediciones» y si se corrigió. LaTeX y Markdown se leen con exactitud y nacen
+  `confirmed`; una tabla de PDF sale de una heurística sobre el texto con su disposición (racha de al
+  menos 3 líneas con celdas separadas por 2 o más espacios) y nace `pending`: **no se usa hasta que la
+  confirma**. Lo que no se sabe leer (celdas vacías o combinadas, `\multicolumn`, macros, tablas
+  anidadas, filas con distinto número de celdas) queda `readable = false` con su texto original y no se
+  puede confirmar hasta corregirla celda a celda; nunca se rehace. Subir otra propuesta o quitarla anula
+  todo esto. Un archivo con más de 200 tablas o 20 000 celdas se rechaza al subirlo (422
+  `proposal_too_many_tables`) para acotar lo guardado.
+- **Inserción (T34.8, `platform/author_tables.py`).** Al componer el borrador, después de las
+  comprobaciones de citas y antes de la tabla de estado, el Redactor inserta cada tabla `confirmed` y
+  legible al final de la sección elegida (con sus subsecciones), con un título en negrita (el de la
+  propuesta, o «Tabla N») y las celdas tal cual (el `|` se escapa; los saltos de línea de una celda pasan
+  a espacio). No hay llamada al LLM. Una tabla sin confirmar, sin leer, sin sección elegida, con una
+  sección que el tipo no tiene o que el borrador no trae **no se inserta** y se avisa por el registro de
+  la ejecución y en `citation_check.author_tables`. Una tabla igual a la del autor que el modelo hubiera
+  reproducido se quita para no duplicarla. El Redactor recibe solo el título, las columnas y la sección
+  de cada tabla (no las celdas: el texto de la propuesta ya las trae) y la instrucción de no copiarlas.
+- **Mediciones (AC18).** La sección que recibe las tablas marcadas «mediciones» se declara en la plantilla
+  con `measurements: true` (solo en una sección opcional de origen `author`, una por tipo):
+  `preliminary_evidence` en `design_proposal` y `illustrative_evaluation` en `system_description`. Una
+  tabla marcada y confirmada va ahí aunque tenga otra sección elegida; si el modelo no escribió la
+  sección se crea en su lugar (antes de la siguiente sección que exista). Sin ninguna tabla así usable la
+  sección no existe: el prompt pide no escribirla y, si el modelo la escribe, se quita. En un tipo sin
+  sección de mediciones (el tipo por defecto) la marca no cambia el destino.
+- **Revisión de tablas (T34.8, AC16 y AC22).** Ocurre antes de ejecutar, en la página del artículo, bajo la
+  tarjeta de la propuesta: la persona corrige celdas, filas y columnas, descarta, elige la sección del
+  tipo donde va (se sugiere la del encabezado bajo el que estaba) y marca «mediciones». API:
+  `GET /articles/{id}/proposal/tables?paper_type=` (tablas, recuentos, límites y secciones del tipo),
+  `PATCH …/tables/{table_id}` y `POST …/tables/discard`. Se guarda con el artículo y se retoma. Con más de
+  20 tablas o 2 000 celdas **sin descartar**, la interfaz lo avisa y la ejecución se rechaza con 422
+  (`too_many_tables` / `too_many_cells`, `paper_run.resolve`) hasta descartar las que sobran. La
+  propuesta respeta el límite de subida de documentos vigente.
 - **Métrica EDD.** `component_status`, determinista: falla una frase que nombra un componente
   `planned` sin una marca de futuro o propuesta de una lista `es`/`en`. Es heurística: detecta el
   caso del dataset, no prueba que no existan otros.

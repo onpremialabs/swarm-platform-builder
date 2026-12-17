@@ -20,6 +20,7 @@ Declara los tipos de paper que un proyecto sabe producir y cuál se usa cuando n
               titles: {es: [Evidencia preliminar], en: [Preliminary evidence]}
               origin: author
               optional: true             # si está, va en este lugar de la lista
+              measurements: true         # opcional; recibe las tablas que el autor marca como mediciones
           forbidden_sections:            # obligatorio; `[]` si el tipo no prohíbe ninguna
             - id: results
               titles: {es: [Resultados], en: [Results]}
@@ -65,7 +66,7 @@ _KEYS_TYPE_REQUIRED = (
     "writer_instructions", "review_criteria",
 )
 _KEYS_TYPE = _KEYS_TYPE_REQUIRED + ("min_sources", "requires_components", "unsourced_figures")
-_KEYS_SECTION = ("id", "titles", "origin", "optional")
+_KEYS_SECTION = ("id", "titles", "origin", "optional", "measurements")
 _KEYS_FORBIDDEN = ("id", "titles")
 _KEYS_SUBQUERY = ("section", "question")
 
@@ -80,6 +81,9 @@ class PaperSection:
     titles: Mapping[str, Tuple[str, ...]]
     origin: str
     optional: bool = False
+    #: Recibe las tablas que la persona marcó como «mediciones» (T34.8); solo una por tipo, y
+    #: opcional: sin tablas así marcadas la sección no existe (AC18).
+    measurements: bool = False
 
 
 @dataclass(frozen=True)
@@ -219,8 +223,18 @@ def _sections(raw: Any, where: str, ids: set, owners: Dict[str, str]) -> Tuple[P
         )
         optional = entry.get("optional", False)
         _require(isinstance(optional, bool), f"'{here}.optional' debe ser true o false")
+        measurements = entry.get("measurements", False)
+        _require(isinstance(measurements, bool), f"'{here}.measurements' debe ser true o false")
+        _require(
+            not measurements or (optional and origin == "author"),
+            f"'{here}.measurements' solo puede ir en una sección opcional con origen 'author'",
+        )
         _claim(section_id, titles, ids, owners, here)
-        sections.append(PaperSection(section_id, titles, origin, optional))
+        sections.append(PaperSection(section_id, titles, origin, optional, measurements))
+    _require(
+        sum(1 for s in sections if s.measurements) <= 1,
+        f"'{where}': solo una sección puede recibir las tablas de mediciones",
+    )
     return tuple(sections)
 
 

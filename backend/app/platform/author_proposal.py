@@ -16,6 +16,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
 
+from app.platform import proposal_tables
 from app.platform.capabilities.rag import extract_text
 from app.platform.uploads import validate_upload
 
@@ -66,14 +67,28 @@ def parse(filename: str, raw: bytes) -> str:
     return text
 
 
-def store(article: Any, filename: str, text: str, now: Optional[datetime] = None) -> bool:
-    """Guarda la propuesta; devuelve si sustituyó a una anterior (y anuló lo confirmado)."""
+def read(filename: str, raw: bytes) -> tuple:
+    """Como `parse`, y además las tablas del archivo: `(texto, tablas)`. Mismos errores."""
+    text = parse(filename, raw)
+    try:
+        return text, proposal_tables.extract(filename, raw, text)
+    except proposal_tables.TablesError as error:
+        raise ProposalError(error.status, error.code, error.message) from error
+
+
+def store(
+    article: Any, filename: str, text: str, now: Optional[datetime] = None,
+    tables: Optional[list] = None,
+) -> bool:
+    """Guarda la propuesta y sus tablas extraídas; devuelve si sustituyó a una anterior (y anuló
+    lo confirmado). Las tablas nuevas llegan sin revisar de la persona, no de la propuesta previa."""
     replaced = bool(article.proposal_text)
     article.proposal_filename = Path(filename or "propuesta").name[:255]
     article.proposal_text = text
     article.proposal_uploaded_at = now or datetime.utcnow()
     if replaced:
         clear_confirmations(article)
+    article.proposal_tables = tables or None
     return replaced
 
 
@@ -88,7 +103,8 @@ def clear(article: Any) -> None:
 def clear_confirmations(article: Any) -> None:
     """Lo que la persona confirmó sobre la propuesta anterior ya no vale para la nueva."""
     article.components = None
-    # T34.8 (tablas del autor): se anulan también aquí.
+    # Las tablas confirmadas, sus correcciones y la sección elegida eran de la propuesta anterior.
+    article.proposal_tables = None
 
 
 def summary(article: Any) -> Optional[dict]:
@@ -98,6 +114,7 @@ def summary(article: Any) -> Optional[dict]:
         "filename": article.proposal_filename,
         "uploaded_at": article.proposal_uploaded_at.isoformat() if article.proposal_uploaded_at else None,
         "chars": len(article.proposal_text),
+        "tables": proposal_tables.counts(proposal_tables.load(article)),
     }
 
 

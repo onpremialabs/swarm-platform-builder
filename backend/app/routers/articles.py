@@ -1,7 +1,7 @@
 """Articles router: CRUD and workflow for articles."""
 from uuid import UUID
 
-from typing import Annotated
+from typing import Annotated, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, UploadFile, File
 from fastapi.responses import HTMLResponse, Response
@@ -17,6 +17,7 @@ from app.models import (
 from app.core.config import settings
 from app.core.database import get_session
 from app.platform.audit import AuditAction, record_audit
+from app.platform import author_tables  # noqa: F401  (registra las tablas del autor como origen de cifras, T34.9)
 from app.routers.auth import get_current_user, require_redactor
 from app.platform.project_access import get_project_context
 from app.platform.project_context import ProjectContext
@@ -1477,10 +1478,10 @@ async def upload_author_proposal(
         raise HTTPException(status_code=409, detail="El artículo ya está publicado")
     raw = await file.read(author_proposal.MAX_BYTES + 1)
     try:
-        text = author_proposal.parse(file.filename, raw)
+        text, tables = author_proposal.read(file.filename, raw)
     except author_proposal.ProposalError as error:
         raise HTTPException(status_code=error.status, detail=error.detail)
-    replaced = author_proposal.store(article, file.filename, text)
+    replaced = author_proposal.store(article, file.filename, text, tables=tables)
     session.add(article)
     await session.commit()
     await session.refresh(article)
@@ -1613,6 +1614,121 @@ async def confirm_article_components(
     session.add(article)
     await session.commit()
     return {"components": list(article.components or [])}
+
+
+class ProposalTablePatch(BaseModel):
+    """Lo que la persona cambia de una tabla de la propuesta; solo cuentan las claves enviadas."""
+
+    caption: Optional[str] = None
+    header: Optional[List[str]] = None
+    rows: Optional[List[List[str]]] = None
+    section: Optional[str] = None
+    measurements: Optional[bool] = None
+    status: Optional[str] = None
+
+
+class ProposalTablesDiscard(BaseModel):
+    ids: List[str]
+
+
+async def _tables_view(
+    session: AsyncSession, article: ArticleModel, paper_type: Optional[str] = None,
+) -> dict:
+    """Las tablas con su revisión, los límites y las secciones del tipo para elegir dónde van."""
+    from app.modules.agents.domain import pipeline_templates
+    from app.platform import author_tables, proposal_tables
+
+    package = pipeline_templates.package(await slug_for_article(session, article))
+    type_id = paper_type or article.paper_type
+    try:
+        sections = author_tables.target_sections(package, type_id)
+    except KeyError:
+        raise HTTPException(status_code=422, detail={
+            "code": "unknown_paper_type", "message": "El proyecto no declara ese tipo de paper"})
+    tables = proposal_tables.load(article)
+    for table in tables:
+        table["suggested_section"] = author_tables.suggest_section(table.get("heading", ""), sections)
+    problem = proposal_tables.limit_problem(tables)
+    return {
+        "tables": tables,
+        "counts": proposal_tables.counts(tables),
+        "limits": {"max_tables": proposal_tables.MAX_TABLES, "max_cells": proposal_tables.MAX_CELLS},
+        "problem": problem[0] if problem else None,
+        "paper_type": type_id,
+        "sections": [
+            {"id": s.id, "titles": {k: list(v) for k, v in s.titles.items()},
+             "optional": s.optional, "measurements": s.measurements}
+            for s in sections
+        ],
+    }
+
+
+@router.get("/{article_id}/proposal/tables")
+async def get_proposal_tables(
+    article_id: UUID,
+    paper_type: Optional[str] = None,
+    token_data=Depends(get_current_user),
+    project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
+):
+    """Tablas extraídas de la propuesta con su revisión (SPEC-046/AC16). `paper_type` elige las
+    secciones que se ofrecen; sin él, las del tipo del artículo."""
+    article = await _article_in_project(session, article_id, token_data, project)
+    return await _tables_view(session, article, paper_type)
+
+
+@router.patch("/{article_id}/proposal/tables/{table_id}")
+async def review_proposal_table(
+    article_id: UUID,
+    table_id: str,
+    body: ProposalTablePatch,
+    token_data=Depends(get_current_user),
+    project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
+):
+    """Corrige, confirma, descarta o ubica una tabla; la revisión se guarda con el artículo."""
+    from app.platform import proposal_tables
+
+    article = await _article_for_proposal(session, article_id, token_data, project)
+    if article.status == ArticleStatus.PUBLISHED:
+        raise HTTPException(status_code=409, detail="El artículo ya está publicado")
+    try:
+        table = proposal_tables.update(article, table_id, body.model_dump(exclude_unset=True))
+    except proposal_tables.TablesError as error:
+        raise HTTPException(status_code=error.status, detail=error.detail)
+    session.add(article)
+    await session.commit()
+    await session.refresh(article)
+    return {"table": table, "counts": proposal_tables.counts(proposal_tables.load(article))}
+
+
+@router.post("/{article_id}/proposal/tables/discard")
+async def discard_proposal_tables(
+    article_id: UUID,
+    body: ProposalTablesDiscard,
+    token_data=Depends(get_current_user),
+    project: ProjectContext = Depends(get_project_context),
+    session: AsyncSession = Depends(get_session),
+):
+    """Descarta varias tablas de una vez (para bajar de los límites de AC22)."""
+    from app.platform import proposal_tables
+
+    article = await _article_for_proposal(session, article_id, token_data, project)
+    if article.status == ArticleStatus.PUBLISHED:
+        raise HTTPException(status_code=409, detail="El artículo ya está publicado")
+    tables = proposal_tables.load(article)
+    wanted = set(body.ids)
+    if not wanted <= {t.get("id") for t in tables}:
+        raise HTTPException(status_code=404, detail={
+            "code": "table_not_found", "message": "No existe alguna de esas tablas en la propuesta"})
+    for table in tables:
+        if table.get("id") in wanted:
+            table["status"] = proposal_tables.DISCARDED
+    article.proposal_tables = tables
+    session.add(article)
+    await session.commit()
+    await session.refresh(article)
+    return {"counts": proposal_tables.counts(proposal_tables.load(article))}
 
 
 @router.post("/{article_id}/preview", response_class=HTMLResponse)

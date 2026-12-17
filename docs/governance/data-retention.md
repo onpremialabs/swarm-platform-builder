@@ -20,7 +20,7 @@ Qué guarda la plataforma, cuánto tiempo y cómo se purga. Las ventanas viven e
 |---|---|---|
 | `users` | correo, nombre, hash de contraseña, rol | **Sí** |
 | `projects`, `agent_profiles`, `saved_flows`, `project_templates` | configuración de la plataforma | No |
-| `articles` | título, cuerpo, resumen, autores, HTML maquetado, tipo de paper, descripción de la ejecución, lista de componentes y propuesta del autor —nombre, texto y fecha— (SPEC-046) | Nombres de autor |
+| `articles` | título, cuerpo, resumen, autores, HTML maquetado, tipo de paper, descripción de la ejecución, lista de componentes, propuesta del autor —nombre, texto y fecha— y las tablas extraídas de ella con la revisión de la persona —celdas, sección, estado— (SPEC-046); se borran con el artículo | Nombres de autor |
 | `library_documents` | biblioteca de investigación: DOI, título, autores, año, revista, estado de curación y de verificación (SPEC-034) | Nombres de autor; referencia a quien lo añadió |
 | `user_project_access` | qué usuario accede a qué proyecto | Referencia |
 | Figuras (`backend/app/.assets/`) | imágenes subidas a los artículos | Posible |

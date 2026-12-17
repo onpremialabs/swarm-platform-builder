@@ -206,6 +206,9 @@ def _cambiar(ruta, valor):
     (("types", 1, "sections"), [], "lista no vacía"),
     (("types", 1, "sections", 0, "origin"), "model", "origin"),
     (("types", 1, "sections", 0, "optional"), "sí", "true o false"),
+    (("types", 1, "sections", 1, "measurements"), "sí", "true o false"),
+    (("types", 1, "sections", 2, "measurements"), True, "solo puede ir en una sección opcional"),
+    (("types", 1, "sections", 0, "measurements"), True, "solo puede ir en una sección opcional"),
     (("types", 1, "sections", 0, "titles", "es"), [], "lista no vacía"),
     (("types", 1, "sections", 0, "titles", "es"), ["123"], "título no válido"),
     (("types", 1, "sections", 0, "titulos"), {}, "no se reconocen"),
@@ -226,6 +229,20 @@ def _cambiar(ruta, valor):
 ])
 def test_valores_invalidos_fallan_al_cargar(tmp_path, ruta, valor, fragmento):
     _falla(tmp_path, _cambiar(ruta, valor), fragmento)
+
+
+def test_solo_una_seccion_recibe_las_tablas_de_mediciones(tmp_path):
+    """T34.8: la sección de mediciones es opcional, de origen 'author' y única por tipo."""
+    bloque = _bloque()
+    seccion = bloque["types"][1]["sections"][1]
+    seccion["measurements"] = True
+    (tmp_path / "ok").mkdir()
+    declarado = _cargar(tmp_path / "ok", bloque).paper_types.get("proposal")
+    assert [s.id for s in declarado.sections if s.measurements] == ["evidence"]
+    bloque["types"][1]["sections"].insert(2, {
+        "id": "more", "titles": {"es": ["Más"], "en": ["More"]}, "origin": "author",
+        "optional": True, "measurements": True})
+    _falla(tmp_path, bloque, "solo una sección puede recibir")
 
 
 def test_cada_seccion_de_literatura_necesita_sub_pregunta(tmp_path):
