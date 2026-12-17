@@ -84,11 +84,13 @@ def test_las_guias_son_reales_y_sin_items_transcritos():
         assert "items" not in entrada, "no se transcriben ítems de la guía oficial"
 
 
-def test_el_brief_no_se_declara_hasta_que_exista_spec_033():
-    """SPEC-033 está `Ready` pero sin implementar: ni `study_brief` ni el endpoint existen."""
+def test_el_brief_aun_no_se_declara_en_la_plantilla():
+    """T21.1 (#516) añadió la columna `study_brief`; la plantilla sigue sin bloque `brief`.
+
+    Este guardián solo cubre la plantilla. Cuando la API del brief (T21.3, #518) lo declare
+    ahí, se actualiza aquí en la misma PR.
+    """
     assert "brief" not in yaml.safe_load((RAIZ / "template.yaml").read_text(encoding="utf-8"))
-    codigo = "".join(p.read_text(encoding="utf-8") for p in (ROOT_DIR / "app").rglob("*.py"))
-    assert "study_brief" not in codigo, "SPEC-033 ya existe: declara el brief en la plantilla"
 
 
 # ── (b) errores de carga ────────────────────────────────────────────────────
