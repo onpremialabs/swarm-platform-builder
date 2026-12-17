@@ -192,6 +192,12 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   subsecciones.
 - **Propuesta del autor.** Es una clase de documento distinta de las fuentes: entra al contexto
   del Redactor y queda fuera de la recuperación citable (#841).
+- **Tabla de estado** (T34.4, `platform/component_status.py`). Se genera sin LLM desde
+  `AgentState.components` y se inserta al final del Redactor, antes de la lista de referencias (o
+  al final si no la hay), con un título en negrita y no como sección, para no entrar en las reglas
+  de estructura del tipo. Es idempotente y sustituye una tabla igual escrita por el modelo. El
+  Redactor y el Revisor reciben la lista con su estado en el prompt, no la tabla. El estado por
+  defecto `planned` lo fija `RunComponent`; sin lista no hay tabla ni bloque en ningún tipo.
 - **Tablas del autor.** Se extraen de la propuesta (T34.10; LaTeX, Markdown o PDF), la persona las
   revisa, y se insertan al componer el
   manuscrito, igual que la tabla de estado. El Redactor recibe su título y su contenido para
