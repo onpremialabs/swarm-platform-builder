@@ -72,7 +72,9 @@ artículo ya creado cuyo tipo guardado usa componentes.
   lista vacía. Con el modelo caído, la propuesta tarda unos 13 s (reintentos del dispatcher), el
   servidor responde 200 con `model_unavailable` y la lista se escribió y confirmó a mano.
   No vi el toast de «modelo no disponible» (la captura se hizo antes de que terminara la espera) ni
-  el modo de un artículo de tipo por defecto en la interfaz (cubierto solo por test).
+  el modo de un artículo de tipo por defecto en la interfaz (cubierto solo por test). Tampoco
+  abrí en el navegador el modal de ejecución tras extraer `ComponentListEditor` de
+  `RunPaperFields.jsx`: solo compila y pasan los tests estructurales.
 
 ### Fuera de alcance / notas
 - No hay forma de elegir el tipo en un artículo existente desde su página, y el modal crea el
