@@ -181,6 +181,16 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
 - **Motor.** El tipo viaja en `AgentState`. Lo leen `subqueries.py`, `redactor.py`, `revisor.py`,
   `draft_integrity.required_sections` y la compuerta. El motor no nombra ningún tipo concreto.
 - **Secciones prohibidas.** Cada tipo puede declararlas; la compuerta las busca por título, sin LLM.
+- **Reglas por tipo** (T34.3, `platform/paper_type_rules.py`). El tipo por defecto no pasa por
+  ellas. Las sub-preguntas son las declaradas, sin que el modelo proponga otras; solo se le pide
+  su traducción. Las opcionales se reconocen en cualquier idioma. Una sección prohibida se busca en
+  encabezados `#` y en líneas enteras en negrita, en todos los idiomas. La declaración
+  «**Tipo de paper:** <nombre>» la ponen el Formateador y el Publicador en la cabecera, y la
+  compuerta bloquea si falta. Un tipo guardado que la plantilla ya no declara deja la estructura
+  `not_verified`. Un tipo distinto del por defecto sin descripción → 422 `description_required`
+  (hasta T34.10, la descripción es el único material del autor). Las secciones sin evidencia van
+  en el informe (`uncovered_sections`, se conservan al reevaluar), en la traza
+  (`research_coverage.search_offer`) y en el evento SSE `coverage_gap`.
 - **Cifras sin origen.** Criterio determinista, activado por tipo. Es la misma regla que SPEC-033
   (T21.6, #521) prevé para IMRaD, con otro origen (identificador del log, solo en Resultados). Se
   comparte el extractor y normalizador de cifras, no la regla: lo escribe la primera tarea que

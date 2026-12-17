@@ -40,6 +40,9 @@ async def _entorno(tipo_proyecto=ProjectUseCaseType.PAPER_CIENTIFICO, **campos):
 
 async def _run(autora, proyecto, art, resume=False, **body):
     body.setdefault("flow_sequence", FLUJO)
+    # Un tipo distinto del por defecto exige descripción (AC20, T34.3).
+    if body.get("paper_type") in ("design_proposal", "system_description"):
+        body.setdefault("context_description", "Lo que se propone")
     async with _nuevo_cliente() as ac:
         token = await _token(ac, autora.email)
         return await ac.post(
@@ -212,7 +215,8 @@ async def test_la_descripcion_de_sistema_exige_componentes(db, lanzados, extra):
 @pytest.mark.asyncio
 async def test_la_propuesta_no_exige_componentes(db, lanzados):
     autora, proy, art = await _entorno()
-    assert (await _run(autora, proy, art, paper_type="design_proposal")).status_code == 200
+    r = await _run(autora, proy, art, paper_type="design_proposal")
+    assert r.status_code == 200, r.text
     tipos = pipeline_templates.package("paper-cientifico").paper_types
     assert [t.id for t in tipos.types if t.requires_components] == ["system_description"]
 

@@ -12,6 +12,7 @@ import logging
 from typing import Any
 
 from app.platform.metrics import observe_gate_criterion
+from app.platform.projects.paper_types import PaperType
 
 from app.platform.publication_gate.citation_judge import citation_report
 from app.platform.publication_gate.citation_support import check_citation_support
@@ -21,7 +22,8 @@ from app.platform.publication_gate.placeholders import check_placeholders
 from app.platform.publication_gate.reference_resolver import check_reference_existence
 from app.platform.publication_gate.references import check_reference_structure
 from app.platform.publication_gate.retractions import check_retractions
-from app.platform.publication_gate.structure import check_structure
+from app.platform.publication_gate.structure import CRITERION as STRUCTURE
+from app.platform.publication_gate.structure import check_structure, check_type_structure
 from app.platform.publication_gate.types import CriterionResult
 
 
@@ -76,6 +78,7 @@ async def evaluate_gate(
     now: datetime | None = None,
     citations: list | None = None,
     citation_support_enforce: bool | None = None,
+    paper_type: PaperType | None = None,
     **resolver_kwargs: Any,
 ) -> GateReport:
     """`created_at` es el dato de creación del artículo (lo pasa el servicio; la
@@ -89,7 +92,8 @@ async def evaluate_gate(
         check_placeholders(
             text, config.placeholders, dates=config.dates, created_at=created_at, now=now
         ),
-        check_structure(text, config.sections, config.titles),
+        check_structure(text, config.sections, config.titles) if paper_type is None
+        else check_type_structure(text, paper_type),
     ]
     if config.citation_support_min_overlap is not None:
         # `citations=None` (no se pudo leer el mapa) -> not_verified, no se omite.
@@ -116,7 +120,15 @@ async def evaluate_gate(
             "Compuerta: %s → %s", c.criterion, c.status.value,
             extra={"event": "gate_criterion", "criterion": c.criterion, "status": c.status.value},
         )
-    explicaciones = explain(criteria, enriched, config.sections, config.responsible)
+    sections = config.sections if paper_type is None else [
+        s.id for s in paper_type.sections if not s.optional
+    ]
+    explicaciones = explain(criteria, enriched, sections, config.responsible)
+    if paper_type is not None:
+        # El informe nombra el tipo (SPEC-046/AC6).
+        explicaciones[STRUCTURE]["summary"]["paper_type"] = {
+            "id": paper_type.id, "name": paper_type.name,
+        }
     if config.citation_support_min_overlap is not None and "citation_support" in explicaciones:
         # AC7 (T23.4): recuento por estado y muestra para verificación humana.
         explicaciones["citation_support"]["summary"].update(

@@ -45,12 +45,19 @@ def _norm(texto: str) -> str:
     return re.sub(r"[^a-z0-9 ]+", " ", t).strip()
 
 
-def required_sections(gate: Any) -> List[Seccion]:
+def required_sections(gate: Any, paper_type: Any = None) -> List[Seccion]:
     """Secciones que debe traer el borrador según `gate.structure` (duck-typing de `GateConfig`).
 
     Cada una acepta los títulos de **todos** los idiomas declarados. `[]` si no hay compuerta
-    o no declara títulos.
+    o no declara títulos. Con un tipo de paper (SPEC-046) son las suyas: ni las opcionales
+    ni la bibliografía.
     """
+    if paper_type is not None:
+        return [
+            (s.id, tuple(sorted({_norm(t) for ts in s.titles.values() for t in ts if _norm(t)})))
+            for s in paper_type.sections
+            if not s.optional and s.origin != "bibliography"
+        ]
     if gate is None:
         return []
     titulos = getattr(gate, "titles", None) or {}

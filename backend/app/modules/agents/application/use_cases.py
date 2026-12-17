@@ -442,6 +442,13 @@ def make_node_wrapper(agent_name: str, run_fn):
 
             publish_event(article_id, end_event)
 
+            # SPEC-046/AC10: secciones sin evidencia y con qué buscar candidatos verificados.
+            oferta = (res.get("research_coverage") or {}).get("search_offer")
+            if oferta:
+                publish_event(article_id, {
+                    "type": "coverage_gap", "agent": agent_name, "sections": oferta,
+                })
+
             # SPEC-032/AC14: la compuerta bloqueó; se avisa aparte del fin del agente.
             if res.get("gate_failed"):
                 publish_event(article_id, {

@@ -141,9 +141,16 @@ export function summaryLines(criterion) {
     case 'placeholders':
       return s.found ? [tr('gate.summary.placeholdersFound', { n: s.found })] : [tr('gate.summary.noPlaceholders')];
     case 'imrad_structure':
-      return s.problems?.length
-        ? []
-        : [tr('gate.summary.sections', { sections: (s.sections || []).join(', ') })];
+      // SPEC-046: con un tipo de paper, el informe lo nombra y lista lo que quedó sin evidencia.
+      return [
+        ...(s.paper_type ? [tr('gate.summary.paperType', { type: s.paper_type.name })] : []),
+        ...(s.problems?.length
+          ? []
+          : [tr('gate.summary.sections', { sections: (s.sections || []).join(', ') })]),
+        ...(s.uncovered?.length
+          ? [tr('gate.summary.uncovered', { sections: s.uncovered.join(', ') })]
+          : []),
+      ];
     default:
       return [];
   }

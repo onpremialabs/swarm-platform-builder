@@ -4,7 +4,7 @@ from typing import Dict, Any, List
 
 from app.core.config import settings
 from app.core.database import AsyncSessionLocal
-from app.platform import library
+from app.platform import library, paper_type_rules
 from app.platform.capabilities import subqueries as subq
 from app.platform.capabilities.binding import provider
 from app.platform.capabilities.literature import evidence
@@ -39,15 +39,17 @@ def _clean_doc_title(filename: str) -> str:
 
 
 def _min_sources(state=None) -> int:
-    """N de la abstención: de `research.min_sources` en `template.yaml`, y de ningún otro sitio.
+    """N de la abstención: de `template.yaml`, y de ningún otro sitio.
 
-    Deliberadamente **no** se lee de `agent_settings` ni del artículo: el autor no puede
-    bajar el listón de evidencia que el proyecto exige (SPEC-034 AC7).
+    El `min_sources` del tipo de paper si lo declara y, si no, `research.min_sources`
+    (SPEC-046/AC12). Deliberadamente **no** se lee de `agent_settings` ni del artículo: el autor
+    no puede bajar el listón de evidencia que el proyecto exige (SPEC-034 AC7).
     """
     from app.modules.agents.domain import pipeline_templates  # perezoso: evita un ciclo de imports
     from app.platform.projects.resolution import slug_from_state
 
-    return pipeline_templates.package(slug_from_state(state)).research.min_sources
+    package = pipeline_templates.package(slug_from_state(state))
+    return package.min_sources_for((state or {}).get("paper_type"))
 
 
 def _min_substantive_fragments(state=None) -> int:
@@ -64,6 +66,32 @@ def _max_subqueries(state=None) -> int:
     from app.platform.projects.resolution import slug_from_state
 
     return pipeline_templates.package(slug_from_state(state)).research.max_subqueries
+
+
+async def _subpreguntas_del_tipo(
+    state: Dict[str, Any], paper_type, maximo: int, log,
+) -> List[Dict[str, str]]:
+    """Las sub-preguntas declaradas del tipo de paper (SPEC-046/AC9).
+
+    Al modelo solo se le pide la traducción (#834); las preguntas no las decide él.
+    """
+    preguntas = subq.plan_declared(
+        state.get("title") or "", [(q.section, q.question) for q in paper_type.subqueries], maximo)
+    try:
+        from app.platform.llm import call_llm, resolve_agent_model, resolve_agent_temperature
+
+        model = resolve_agent_model("investigador", state.get("agent_settings"))
+        temperature = resolve_agent_temperature("investigador", state.get("agent_settings"))
+        traducir = provider(state, "llm", call_llm)
+        respuesta = await traducir(
+            subq.build_translation_prompt(preguntas), model=model, timeout=120.0, num_ctx=4096,
+            temperature=temperature, max_tokens=1024,
+        )
+    except Exception as exc:
+        logger.warning("Sub-question translation failed (non-critical): %s", exc)
+        log(f"⚠️ No se pudieron traducir las sub-preguntas ({exc}).", "warning")
+        return preguntas
+    return subq.add_translations(preguntas, respuesta)
 
 
 async def _proponer_subpreguntas(state: Dict[str, Any], maximo: int, log) -> List[Dict[str, str]]:
@@ -285,9 +313,17 @@ async def run_investigador(state: Dict[str, Any]) -> Dict[str, Any]:
         ) or []
 
     # Sub-preguntas de sección (AC18): el modelo las propone solo con título y enfoque.
-    subpreguntas = await _proponer_subpreguntas(state, _max_subqueries(state), log)
+    paper_type = paper_type_rules.type_of_state(state)
+    if paper_type is None:
+        etiquetas = subq.ETIQUETAS
+        subpreguntas = await _proponer_subpreguntas(state, _max_subqueries(state), log)
+    else:
+        idioma = paper_type_rules.output_language(state)
+        etiquetas = {s.id: paper_type_rules.title(s, idioma)
+                     for s in paper_type_rules.literature_sections(paper_type)}
+        subpreguntas = await _subpreguntas_del_tipo(state, paper_type, _max_subqueries(state), log)
     log(f"🧭 {len(subpreguntas)} sub-pregunta(s) de sección: "
-        + "; ".join(f"[{q['id']}] {subq.ETIQUETAS[q['section']]}" for q in subpreguntas))
+        + "; ".join(f"[{q['id']}] {etiquetas[q['section']]}" for q in subpreguntas))
 
     # Cada fragmento declara qué consultas lo recuperaron: `title` o ids `q#` (dedup por chunk).
     por_fragmento: Dict[Any, Dict[str, Any]] = {}
@@ -459,7 +495,7 @@ async def run_investigador(state: Dict[str, Any]) -> Dict[str, Any]:
     sustantivos_citables = [
         {**i, "_doc_id": doc_id} for doc_id, items in sustantivos.items() for i in items
     ]
-    cobertura = subq.coverage(subpreguntas, sustantivos_citables)
+    cobertura = subq.coverage(subpreguntas, sustantivos_citables, etiquetas)
     sin_cobertura = [c["label"] for c in cobertura if not c["covered"]]
     por_pregunta = []
     for q in subpreguntas:
@@ -473,6 +509,18 @@ async def run_investigador(state: Dict[str, Any]) -> Dict[str, Any]:
         "coverage": cobertura,
         "uncovered_sections": [c["section"] for c in cobertura if not c["covered"]],
     }
+    if paper_type is not None:
+        # SPEC-046/AC10: se ofrece buscar candidatos con las sub-preguntas de cada sección sin
+        # evidencia. No se busca solo ni se pausa: citar un candidato exige que la persona lo
+        # acepte y reejecute.
+        research_coverage["search_offer"] = [
+            {"section": c["section"], "label": c["label"], "queries": [
+                consulta for q in subpreguntas if q["section"] == c["section"]
+                for consulta in (q["question"], q.get("translation")) if consulta
+            ] or [s.question.format(titulo=title) for s in paper_type.subqueries
+                  if s.section == c["section"]]}
+            for c in cobertura if not c["covered"]
+        ]
     if sin_cobertura:
         log(f"⚠️ Sin cobertura (sin evidencia sustantiva): {', '.join(sin_cobertura)}.", "warning")
     else:
@@ -482,7 +530,7 @@ async def run_investigador(state: Dict[str, Any]) -> Dict[str, Any]:
     sources: List[Dict[str, Any]] = []
     research_chunks: List[str] = []
     # Material por sub-pregunta, intercalado; cada fragmento declara de cuál viene.
-    etiquetas_q = {q["id"]: subq.ETIQUETAS[q["section"]] for q in subpreguntas}
+    etiquetas_q = {q["id"]: etiquetas[q["section"]] for q in subpreguntas}
     for item in _ordenar_por_subpregunta(sustantivos_citables):
         origen = (item.get("subqueries") or [subq.TITULO])[0]
         marca = f"[Sub-pregunta {origen}: {etiquetas_q[origen]}]" if origen in etiquetas_q else "[Sub-pregunta: título]"
