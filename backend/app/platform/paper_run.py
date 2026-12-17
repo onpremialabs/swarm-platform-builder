@@ -116,9 +116,9 @@ def resolve(article: Any, types: Optional[PaperTypes], req: Any, resume: bool) -
     if new_stored is not None:
         saved = article.run_description or ""
         description = (saved or description) if resume else (description or saved)
-        # Las secciones del autor salen de lo que él aporte (AC20). La propuesta subida
-        # (T34.10) todavía no existe: hoy el único material es la descripción.
-        if not description.strip():
+        # Las secciones del autor salen de lo que él aporte (AC20): la descripción o la propuesta
+        # subida (T34.10).
+        if not description.strip() and not (getattr(article, "proposal_text", None) or "").strip():
             raise PaperRunError(
                 422, "description_required",
                 f"El tipo '{declared.name}' necesita una descripción de lo que se propone o "

@@ -1297,6 +1297,7 @@ async def run_agent_pipeline(
         context_description=context_description,
         paper_type=paper.effective_type,
         components=paper.components,
+        author_proposal=article.proposal_text or "",
         # Pass existing body so re-runs (e.g. only revisor+formateador) start with
         # the already-generated content instead of an empty draft.
         initial_draft_text=article.body or "",

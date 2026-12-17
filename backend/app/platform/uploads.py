@@ -27,6 +27,7 @@ _EXTENSION_TYPES: Dict[str, Set[str]] = {
     ".pdf":  {"pdf"},
     ".txt":  {"text"},
     ".md":   {"text"},
+    ".tex":  {"text"},
     ".docx": {"zip"},
     ".png":  {"png"},
     ".jpg":  {"jpeg"},

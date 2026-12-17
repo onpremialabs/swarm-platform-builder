@@ -864,5 +864,26 @@
     },
     "title": "Traceability and observability",
     "waitingEvents": "Waiting for pipeline events…"
+  },
+  "proposal": {
+    "title": "Author proposal",
+    "help": "Upload your draft (LaTeX, Markdown or PDF). It guides the content and structure of the text, but it is not a source: it is not cited, does not appear in the bibliography and does not count towards the minimum number of sources.",
+    "current": "Current proposal: {filename}",
+    "none": "No proposal.",
+    "upload": "Upload proposal",
+    "replace": "Replace proposal",
+    "remove": "Remove",
+    "uploading": "Uploading…",
+    "uploaded": "Proposal saved",
+    "replaced": "Proposal replaced: the confirmed component list was cleared",
+    "removed": "Proposal removed",
+    "confirmReplace": "A proposal already exists. Uploading another replaces it and clears the confirmed component list. Continue?",
+    "confirmRemove": "Remove the proposal? The confirmed component list is also cleared.",
+    "errors": {
+      "proposal_format_unsupported": "Unsupported format: upload a LaTeX (.tex), Markdown (.md) or PDF file.",
+      "proposal_unreadable": "The file could not be read: it must be readable text in one of those formats.",
+      "proposal_too_large": "The file is too large (max. 10 MB).",
+      "fallback": "The proposal could not be saved."
+    }
   }
 }

@@ -817,6 +817,7 @@ class Orchestrator:
         launch_notes: Optional[List[str]] = None,
         paper_type: Optional[str] = None,
         components: Optional[List[Dict[str, str]]] = None,
+        author_proposal: str = "",
     ) -> Dict[str, Any]:
         """Execute the compiled LangGraph flow and return the final state.
 
@@ -875,6 +876,7 @@ class Orchestrator:
             article_outline=article_outline,
             paper_type=paper_type,
             components=components or [],
+            author_proposal=author_proposal or "",
             plan_id=str(plan_id) if plan_id else None,
             unattended=plan_id is not None,
         )

@@ -202,6 +202,7 @@ OPAAS (versión 0.4.0 implementada más una arquitectura propuesta):
   subsecciones.
 - **Propuesta del autor.** Es una clase de documento distinta de las fuentes: entra al contexto
   del Redactor y queda fuera de la recuperación citable (#841).
+- **Propuesta del autor (T34.10).** Se guarda en el artículo (`proposal_filename`, `proposal_text`, `proposal_uploaded_at`), no en la biblioteca ni en el RAG: sin ficha ni índice no hay camino a `sources`, así que no se cita, no figura en Referencias y no cuenta para `min_sources`. API: `GET|POST|DELETE /api/v1/articles/{id}/proposal` (autor o admin, proyecto activo, mismo límite de 10 MB). Solo `.tex`, `.md` y `.pdf`; otro formato da 415 y un archivo sin texto legible, 400 o 422, con código `proposal_format_unsupported` o `proposal_unreadable`. El Redactor la recibe, delimitada como dato y recortada a 30 000 caracteres, con cualquier tipo. Sirve como material del autor para AC20: con propuesta ya no se exige descripción. Subir otra sustituye a la anterior y anula la lista de componentes; quitarla hace lo mismo. Las tablas confirmadas se anularán en el mismo punto (`author_proposal.clear_confirmations`) cuando T34.8 las cree. La primera subida no toca lo que se declaró a mano. Un artículo publicado no cambia su propuesta (409).
 - **Tablas del autor.** Se extraen de la propuesta (T34.10; LaTeX, Markdown o PDF), la persona las
   revisa, y se insertan al componer el
   manuscrito, igual que la tabla de estado. El Redactor recibe su título y su contenido para

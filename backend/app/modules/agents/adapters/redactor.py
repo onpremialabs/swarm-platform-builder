@@ -11,7 +11,7 @@ from app.platform import citations as citas
 from app.platform.citation_attribution import check_source_attribution
 from app.platform.statistical_support import check_statistical_support
 from app.platform.capabilities import subqueries as citas_cobertura
-from app.platform import draft_integrity, explainability, paper_type_rules, prompt_trim, review_budget
+from app.platform import author_proposal, draft_integrity, explainability, paper_type_rules, prompt_trim, review_budget
 from app.platform.llm import (
     call_llm, call_llm_stream, enlarge_output_budget, last_stop_reason,
     reset_stop_reason, resolve_agent_max_output_tokens, resolve_agent_model,
@@ -364,6 +364,10 @@ async def run_redactor(state: Dict[str, Any]) -> Dict[str, Any]:
 
     # Build context section from user-provided description and outline
     context_parts = []
+    # T34.10: la propuesta del autor guía en cualquier tipo y no es una fuente.
+    propuesta = author_proposal.prompt_block(state.get("author_proposal"), language)
+    if propuesta:
+        context_parts.append(propuesta)
     if paper_type is not None:
         context_parts.append(_author_material(state, context_description, language))
     elif context_description:

@@ -68,6 +68,8 @@ class AgentState(TypedDict):
     # no declara tipos. `components` es la lista que declaró la persona.
     paper_type: Optional[str]
     components: List[Dict[str, str]]
+    # Propuesta del autor (T34.10): texto que guía al Redactor; nunca es una fuente.
+    author_proposal: str
     # Human-in-the-loop coherence gate (revisor):
     coherent: bool                  # whether the revisor judged the draft coherent
     user_decision: Optional[str]    # "add_source" | "continue" | None (per revisor pass)
