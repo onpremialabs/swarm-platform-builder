@@ -7,7 +7,7 @@ from app.core.config import settings
 from app.platform.capabilities.binding import provider
 import time
 
-from app.platform import component_status, review_budget
+from app.platform import component_status, paper_type_rules, review_budget
 from app.platform.engine.routing import EXPLICIT_DECISIONS, NO_RESPONSE
 from app.platform.projects.profiles import with_project_instructions
 from app.platform.llm import (
@@ -31,7 +31,11 @@ def _marco_del_autor(state: Dict[str, Any]) -> str:
         ("Author focus / instructions", state.get("context_description")),
         ("Requested structure", state.get("article_outline")),
     ]
-    return "".join(f"{nombre}: {valor.strip()}\n\n" for nombre, valor in partes if (valor or "").strip())
+    marco = "".join(f"{nombre}: {valor.strip()}\n\n" for nombre, valor in partes if (valor or "").strip())
+    paper_type = paper_type_rules.type_of_state(state)
+    if paper_type is not None:
+        marco += paper_type_rules.review_frame(paper_type) + "\n\n"
+    return marco
 
 
 def _estado_componentes(state: Dict[str, Any]) -> str:

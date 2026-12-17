@@ -34,20 +34,22 @@ def section_of(fragmento: Dict[str, Any], subqueries: Sequence[Dict[str, Any]]) 
     return por_id.get(m.group(1)) if m else None
 
 
-def next_drop(secciones: Sequence[Optional[str]]) -> Optional[Tuple[int, str]]:
+def next_drop(
+    secciones: Sequence[Optional[str]], prioridad: Sequence[str] = SECCIONES,
+) -> Optional[Tuple[int, str]]:
     """Índice del siguiente fragmento a quitar y el motivo, o `None` si no queda ninguno."""
     if not secciones:
         return None
-    sin = [i for i, s in enumerate(secciones) if s not in SECCIONES]
+    sin = [i for i, s in enumerate(secciones) if s not in prioridad]
     if sin:
         return sin[-1], "no_section"
-    cuenta = {s: [i for i, x in enumerate(secciones) if x == s] for s in SECCIONES}
-    # Prioridad inversa en el desempate: la última de SECCIONES se sacrifica antes.
-    candidatas = [s for s in reversed(SECCIONES) if len(cuenta[s]) > 1]
+    cuenta = {s: [i for i, x in enumerate(secciones) if x == s] for s in prioridad}
+    # Prioridad inversa en el desempate: la última se sacrifica antes.
+    candidatas = [s for s in reversed(prioridad) if len(cuenta[s]) > 1]
     if candidatas:
         s = max(candidatas, key=lambda x: len(cuenta[x]))
         return cuenta[s][-1], "section_surplus"
-    for s in reversed(SECCIONES):
+    for s in reversed(prioridad):
         if cuenta[s]:
             return cuenta[s][-1], "section_coverage_lost"
     return None
@@ -60,8 +62,11 @@ def trim_order(fragmentos: List[Dict[str, Any]], subqueries: Sequence[Dict[str, 
     """
     restantes = list(fragmentos)
     secciones = [section_of(f, subqueries) for f in restantes]
+    # Con un tipo de paper (SPEC-046) las secciones son las suyas, en el orden en que se preguntan.
+    preguntadas = tuple(dict.fromkeys(q.get("section") for q in (subqueries or []) if isinstance(q, dict)))
+    prioridad = SECCIONES if set(preguntadas) <= set(SECCIONES) else preguntadas
     while True:
-        elegido = next_drop(secciones)
+        elegido = next_drop(secciones, prioridad)
         if elegido is None:
             return
         i, motivo = elegido

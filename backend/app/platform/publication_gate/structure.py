@@ -9,11 +9,16 @@ import re
 import unicodedata
 from typing import Mapping, Optional, Sequence
 
+from app.platform import paper_type_rules
+from app.platform.projects.paper_types import PaperType
 from app.platform.publication_gate.types import CriterionResult, CriterionStatus
 
 CRITERION = "imrad_structure"
 
 _HEADING = re.compile(r"(?m)^[ \t]*#{1,6}[ \t]+(.+?)[ \t#]*$")
+#: Una línea entera en negrita también hace de encabezado: no sirve para esquivar una sección
+#: prohibida escribiéndola sin `#`.
+_BOLD_LINE = re.compile(r"(?m)^[ \t]*(?:\*\*|__)([^*_\n]{1,80})(?:\*\*|__)[ \t]*:?[ \t]*$")
 
 
 def _norm(text: str) -> str:
@@ -71,3 +76,46 @@ def check_structure(
     return CriterionResult(
         CRITERION, CriterionStatus.FAILED, [{**i, "language": mejor[0]} for i in mejor[1]]
     )
+
+
+def check_type_structure(text: str, paper_type: PaperType) -> CriterionResult:
+    """Estructura de un tipo de paper (SPEC-046/AC6).
+
+    Las secciones del tipo, en orden; una opcional puede faltar, pero no ir fuera de sitio.
+    Ninguna prohibida, en ningún idioma. Y la cabecera declara el tipo.
+    """
+    ids = [s.id for s in paper_type.sections]
+    optional = {s.id for s in paper_type.sections if s.optional}
+    headings = [(m.start(), _norm(m.group(1).strip("*_ "))) for m in _HEADING.finditer(text or "")]
+
+    best: Optional[tuple[str, list[dict]]] = None
+    for language in paper_type.sections[0].titles:
+        # Una opcional se reconoce en cualquier idioma: si no, fuera de sitio no se vería.
+        titles = {
+            s.id: [t for lang, ts in s.titles.items() if s.optional or lang == language for t in ts]
+            for s in paper_type.sections
+        }
+        issues = [
+            i for i in _check_language(headings, ids, titles)
+            if not (i["problem"] == "missing" and i["section"] in optional)
+        ]
+        if best is None or len(issues) < len(best[1]):
+            best = (language, issues)
+    language, issues = best
+    issues = [{**i, "language": language} for i in issues]
+
+    bold = [(m.start(), _norm(m.group(1))) for m in _BOLD_LINE.finditer(text or "")]
+    found = [heading for _, heading in headings + bold]
+    for section in paper_type.forbidden_sections:
+        banned = {_norm(t) for ts in section.titles.values() for t in ts}
+        if any(
+            part.strip() in banned
+            for heading in found for part in [heading, *re.split(r"\s+(?:y|and)\s+", heading)]
+        ):
+            issues.append({"section": section.id, "problem": "forbidden"})
+
+    if not paper_type_rules.declares_type(text, paper_type):
+        issues.append({"section": paper_type.id, "problem": "type_not_declared"})
+
+    status = CriterionStatus.FAILED if issues else CriterionStatus.PASSED
+    return CriterionResult(CRITERION, status, issues)

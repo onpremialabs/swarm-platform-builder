@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 #: Secciones que se cubren, en el orden en que se priorizan si `max_subqueries` es corto.
 SECCIONES = ("problem", "method", "results", "limitations")
@@ -114,40 +114,96 @@ def plan(title: str, respuesta_modelo: Optional[str], maximo: int) -> List[Dict[
     return [{"id": f"q{i}", **e} for i, e in enumerate(elegidas, 1)]
 
 
-def coverage(subqueries: List[Dict[str, str]], fragmentos: Iterable[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def plan_declared(title: str, declaradas: Sequence[Tuple[str, str]], maximo: int) -> List[Dict[str, str]]:
+    """Sub-preguntas de un tipo de paper (SPEC-046/AC9): las `(sección, plantilla)` declaradas.
+
+    No las propone el modelo: así ninguna puede salirse de las secciones del tipo. Primero una
+    por sección y después las demás, acotadas por `maximo`.
+    """
+    titulo = (title or "").strip() or "el tema del artículo"
+    primeras, resto, vistas = [], [], set()
+    for seccion, plantilla in declaradas:
+        item = {"section": seccion, "question": plantilla.format(titulo=titulo)}
+        (resto if seccion in vistas else primeras).append(item)
+        vistas.add(seccion)
+    elegidas = (primeras + resto)[: max(1, int(maximo))]
+    return [{"id": f"q{i}", **e} for i, e in enumerate(elegidas, 1)]
+
+
+def build_translation_prompt(preguntas: Sequence[Dict[str, str]]) -> str:
+    """Pide solo la traducción de las sub-preguntas declaradas (recuperación bilingüe, #834)."""
+    lista = json.dumps([{"id": q["id"], "question": q["question"]} for q in preguntas],
+                       ensure_ascii=False)
+    return (
+        "Traduce cada pregunta de búsqueda al inglés (al español si ya está en inglés).\n\n"
+        f"{lista}\n\n"
+        'Responde SOLO con un array JSON de objetos {"id": "...", "translation": "..."}. '
+        "Sin explicaciones."
+    )
+
+
+def add_translations(preguntas: List[Dict[str, str]], respuesta: Any) -> List[Dict[str, str]]:
+    """Añade a cada pregunta la traducción que devolvió el modelo (entrada no confiable)."""
+    coincidencia = re.search(r"\[.*\]", respuesta, re.S) if isinstance(respuesta, str) else None
+    try:
+        datos = json.loads(coincidencia.group(0)) if coincidencia else []
+    except (ValueError, TypeError):
+        datos = []
+    traducciones = {
+        d["id"]: re.sub(r"\s+", " ", d["translation"]).strip()[:_MAX_PREGUNTA]
+        for d in (datos if isinstance(datos, list) else [])
+        if isinstance(d, dict) and isinstance(d.get("id"), str)
+        and isinstance(d.get("translation"), str) and d["translation"].strip()
+    }
+    return [{**q, "translation": traducciones[q["id"]]} if q["id"] in traducciones else q
+            for q in preguntas]
+
+
+def coverage(
+    subqueries: List[Dict[str, str]], fragmentos: Iterable[Dict[str, Any]],
+    etiquetas: Optional[Mapping[str, str]] = None,
+) -> List[Dict[str, Any]]:
     """Cobertura por sección: cuántos fragmentos **sustantivos** llegaron por sus sub-preguntas.
 
     `fragmentos` son los ya filtrados (citables y sustantivos); cada uno declara en
     `subqueries` los ids que lo recuperaron. Una sección sin ninguno, o sin sub-pregunta
     (el tope la dejó fuera), queda `covered=False`: es lo que se declara «sin cobertura».
+    `etiquetas` (sección → nombre) son las secciones a cubrir; sin ellas, las de IMRaD.
     """
+    etiquetas = ETIQUETAS if etiquetas is None else etiquetas
     por_id = {q["id"]: q["section"] for q in subqueries}
-    cuenta = {s: 0 for s in SECCIONES}
+    cuenta = {s: 0 for s in etiquetas}
     for frag in fragmentos:
         secciones = {por_id[i] for i in (frag.get("subqueries") or []) if i in por_id}
         for seccion in secciones:
             cuenta[seccion] += 1
     return [
-        {"section": s, "label": ETIQUETAS[s], "covered": cuenta[s] > 0, "fragments": cuenta[s],
+        {"section": s, "label": etiquetas[s], "covered": cuenta[s] > 0, "fragments": cuenta[s],
          "queried": any(q["section"] == s for q in subqueries)}
-        for s in SECCIONES
+        for s in etiquetas
     ]
 
 
-def render_gaps(cobertura: Iterable[Dict[str, Any]], language: str = "es") -> str:
+def render_gaps(
+    cobertura: Iterable[Dict[str, Any]], language: str = "es", *, keep_headings: bool = False,
+) -> str:
     """Aviso para el Redactor sobre las secciones sin evidencia sustantiva ('' si no hay)."""
     huecos = [c for c in (cobertura or []) if not c.get("covered")]
     if not huecos:
         return ""
     nombres = ", ".join(c.get("label") or c.get("section") or "?" for c in huecos)
+    conservar = ""
+    if keep_headings:   # tipos de paper (SPEC-046/AC10): la sección sigue estando
+        conservar = (" Keep the heading of each of those sections." if language == "en"
+                     else " Mantén el encabezado de cada una de esas secciones.")
     if language == "en":
         return (
             "EVIDENCE WITHOUT COVERAGE (the retrieved sources have no substantive content for: "
             f"{nombres}). Do NOT fill these with your own knowledge: in those parts say, without "
             "inventing data or citations, that the available sources do not provide evidence."
-        )
+        ) + conservar
     return (
         "EVIDENCIA SIN COBERTURA (las fuentes recuperadas no tienen contenido sustantivo sobre: "
         f"{nombres}). NO rellenes esas partes con tu propio conocimiento: indica en ellas, sin "
         "inventar datos ni citas, que las fuentes disponibles no aportan evidencia."
-    )
+    ) + conservar
